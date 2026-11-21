@@ -1,0 +1,157 @@
+{
+ "name": "铝水管理偏差分析",
+ "size": [
+  1180,
+  800
+ ],
+ "user": "admin",
+ "data": {
+  "mode": "live",
+  "name": "铝水偏差实时查询",
+  "folder": "质量数据",
+  "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+  "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+  "sql": "select period_type, analysis_type, base_code, workshop_name, pressure_type, stat_month, actual_weight, theoretical_weight, deviation_weight, deviation_rate, control_standard_desc from vividime.ads_qos_molten_aluminum_deviation_analysis_d_full",
+  "columns": [
+   {
+    "name": "period_type",
+    "type": "string",
+    "label": "统计周期"
+   },
+   {
+    "name": "analysis_type",
+    "type": "string",
+    "label": "分析类型"
+   },
+   {
+    "name": "base_code",
+    "type": "string",
+    "label": "基地"
+   },
+   {
+    "name": "workshop_name",
+    "type": "string",
+    "label": "车间"
+   },
+   {
+    "name": "pressure_type",
+    "type": "string",
+    "label": "高低压"
+   },
+   {
+    "name": "stat_month",
+    "type": "string",
+    "label": "统计月份"
+   },
+   {
+    "name": "actual_weight",
+    "type": "number",
+    "label": "实际重量(t)"
+   },
+   {
+    "name": "theoretical_weight",
+    "type": "number",
+    "label": "理论重量(t)"
+   },
+   {
+    "name": "deviation_weight",
+    "type": "number",
+    "label": "偏差值(t)"
+   },
+   {
+    "name": "deviation_rate",
+    "type": "number",
+    "label": "偏差率"
+   },
+   {
+    "name": "control_standard_desc",
+    "type": "string",
+    "label": "控制标准"
+   }
+  ]
+ },
+ "elements": [
+  {
+   "kind": "text",
+   "name": "标题",
+   "text": "铝水管理偏差分析（实时取数）",
+   "pos": [
+    20,
+    12
+   ],
+   "size": [
+    700,
+    34
+   ]
+  },
+  {
+   "kind": "chart",
+   "chart": "bar",
+   "name": "各车间偏差率",
+   "title": "各车间偏差率",
+   "pos": [
+    20,
+    60
+   ],
+   "size": [
+    560,
+    320
+   ],
+   "x": [
+    "workshop_name"
+   ],
+   "y": [
+    {
+     "col": "deviation_rate",
+     "agg": "avg",
+     "label": "偏差率"
+    }
+   ]
+  },
+  {
+   "kind": "chart",
+   "chart": "line",
+   "name": "月度实际重量",
+   "title": "各月实际重量(t)",
+   "pos": [
+    20,
+    400
+   ],
+   "size": [
+    560,
+    320
+   ],
+   "x": [
+    "stat_month"
+   ],
+   "y": [
+    {
+     "col": "actual_weight",
+     "agg": "sum",
+     "label": "实际重量"
+    }
+   ]
+  },
+  {
+   "kind": "table",
+   "name": "明细表",
+   "pos": [
+    600,
+    400
+   ],
+   "size": [
+    560,
+    360
+   ],
+   "cols": [
+    "workshop_name",
+    "analysis_type",
+    "period_type",
+    "stat_month",
+    "actual_weight",
+    "theoretical_weight",
+    "deviation_rate"
+   ]
+  }
+ ]
+}

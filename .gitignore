@@ -1,0 +1,20 @@
+# ── Excel 临时锁文件：打开 xlsx 时自动生成，不属于项目内容 ──
+~$*
+
+# ── 大数据量查询结果转储 ──
+# 单文件 331~332MB，超出 GitHub 单文件 100MB 上限，不入版本库（文件仍保留在本地磁盘）
+工艺管理中心/工装管理/刀具管理/业务成本/刀具/V2/表数据/stg_mes_bom_change_d_inc.json
+工艺管理中心/工装管理/刀具管理/寿命管理/第二版/数据/stg_mes_bom_change_d_inc.json
+工艺管理中心/工装管理/刀具管理/寿命管理/第三版/源数据/stg_mes_bom_change_d_inc.json
+
+# ── Kettle 运行日志：体积大（约 360MB），不入版本库 ──
+Kettle中转配置*/**/logs/
+
+# ── CSV 数据样本：本地开发调试用的辅助数据导出，不入版本库（文件仍保留在本地磁盘）──
+*.csv
+
+# ── Python 字节码：运行 .claude/skills/*/scripts/ 时自动生成，不属于项目内容 ──
+__pycache__/
+*.pyc
+*.DS_Store
+jdy-main

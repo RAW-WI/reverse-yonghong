@@ -1,0 +1,5160 @@
+[
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/gridlayout.db",
+  "name": "gridlayout",
+  "size": [
+   580,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "ChartElem": 1,
+   "TableElem": 1,
+   "GaugeElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_APPLE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/gridlayout_en_US.db",
+  "name": "gridlayout_en_US",
+  "size": [
+   480,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "TableElem": 1,
+   "ChartElem": 1,
+   "FilterListElem": 1
+  },
+  "charts": {
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_OLIVE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/gridlayout_zh_CN.db",
+  "name": "gridlayout_zh_CN",
+  "size": [
+   480,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "TableElem": 1,
+   "ChartElem": 1,
+   "FilterListElem": 1
+  },
+  "charts": {
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_OLIVE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/tableTemplate.db",
+  "name": "tableTemplate",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "custom_438D4D8D-7168-4EAF-A7D8-69B924BE551F",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "PivotElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/tablestyle.db",
+  "name": "tablestyle",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "custom_438D4D8D-7168-4EAF-A7D8-69B924BE551F",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "PivotElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "CUSTOM_3339CA3A-8957-4D96-BC0F-E4353488F9BF_@LIGHT_HEADER_BORDERS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/tablestyleIcon.db",
+  "name": "tablestyleIcon",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "custom_438D4D8D-7168-4EAF-A7D8-69B924BE551F",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "PivotElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "CUSTOM_3339CA3A-8957-4D96-BC0F-E4353488F9BF_@LIGHT_HEADER_BORDERS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/theme preview.db",
+  "name": "theme preview",
+  "size": [
+   943,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "GaugeElem": 1,
+   "CalendarElem": 1,
+   "ChartElem": 5,
+   "ListParamElem": 2,
+   "GroupContainerElem": 3,
+   "TabElem": 1,
+   "RangeParamElem": 1,
+   "FilterTreeLabelElem": 1,
+   "CarouselElem": 1,
+   "PivotElem": 1,
+   "ComboParamElem": 1,
+   "TableElem": 1,
+   "TextElem": 1,
+   "UploaderElem": 1,
+   "TextParamElem": 1,
+   "CommitElem": 1
+  },
+  "charts": {
+   "16": 1,
+   "528": 1,
+   "513": 1,
+   "6": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_APPLE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/theme.db",
+  "name": "theme",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "TextElem": 48,
+   "ChartElem": 10,
+   "GaugeElem": 3,
+   "TabElem": 1,
+   "UploaderElem": 2,
+   "TextParamElem": 3,
+   "TableElem": 5,
+   "FilterListElem": 6,
+   "CalendarElem": 3,
+   "FilterPopupElem": 1,
+   "ImageElem": 4,
+   "AskAnalysisElem": 2,
+   "CommitElem": 2,
+   "CardGroupElem": 1,
+   "CarouselElem": 1,
+   "FilterTreeElem": 3,
+   "FilterTreeLabelElem": 3,
+   "RangeElem": 3,
+   "RangeParamElem": 1,
+   "ComboParamElem": 1,
+   "ListParamElem": 1,
+   "TreeParamElem": 1
+  },
+  "charts": {
+   "1": 7,
+   "6": 2,
+   "528": 1
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_APPLE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/theme_en_US.db",
+  "name": "theme_en_US",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "error": "unsupported tag 0 at offset 4962"
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/theme_thumbnail_en_US.db",
+  "name": "theme_thumbnail_en_US",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "FilterListElem": 1,
+   "ChartElem": 5,
+   "GaugeElem": 1,
+   "CalendarElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "514": 1,
+   "544": 1,
+   "528": 1,
+   "513": 1,
+   "6": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_OLIVE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/theme_thumbnail_zh_CN.db",
+  "name": "theme_thumbnail_zh_CN",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "ChartElem": 5,
+   "TableElem": 1,
+   "GaugeElem": 1,
+   "CalendarElem": 1,
+   "FilterListElem": 1
+  },
+  "charts": {
+   "514": 1,
+   "544": 1,
+   "6": 1,
+   "528": 1,
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_OLIVE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/9192BA8A027F6371B4ED18A5C6EED2BB/theme_zh_CN.db",
+  "name": "theme_zh_CN",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "9192BA8A027F6371B4ED18A5C6EED2BB",
+  "role": "",
+  "elements": {
+   "CalendarElem": 2,
+   "ChartElem": 16,
+   "TabElem": 1,
+   "ListParamElem": 3,
+   "ComboParamElem": 1,
+   "FilterListElem": 6,
+   "FilterTreeElem": 1,
+   "FilterPopupElem": 1,
+   "FilterTreeLabelElem": 1,
+   "TreeParamElem": 1,
+   "GaugeElem": 1,
+   "TableElem": 3,
+   "ImageElem": 8,
+   "RangeElem": 1,
+   "UploaderElem": 1,
+   "TextElem": 4,
+   "TextParamElem": 1
+  },
+  "charts": {
+   "12": 1,
+   "514": 1,
+   "544": 2,
+   "528": 3,
+   "513": 2,
+   "1": 2,
+   "6": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_APPLE_GREEN_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__DATA_INTERPRETATION__/DATA_INTERPRETATION.db",
+  "name": "DATA_INTERPRETATION",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_MACARON",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__DATA_INTERPRETATION__",
+  "role": "",
+  "elements": {
+   "ChartElem": 6,
+   "TextElem": 10,
+   "GroupContainerElem": 2,
+   "TabElem": 1,
+   "ComboParamElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "544": 1,
+   "4": 1,
+   "1": 4
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Big_screen__/__Data_visualization_analysis_file__.db",
+  "name": "__Data_visualization_analysis_file__",
+  "size": [
+   1360,
+   768
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Big_screen__",
+  "role": "大屏（深色、绝对定位、多图表）",
+  "elements": {
+   "ImageElem": 11,
+   "TextElem": 19,
+   "ChartElem": 6,
+   "GroupContainerElem": 8,
+   "TableElem": 2
+  },
+  "charts": {
+   "528": 1,
+   "544": 1,
+   "6": 1,
+   "2": 2,
+   "8": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@DARK_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Big_screen__/__Exhibition_traffic_analysis__.db",
+  "name": "__Exhibition_traffic_analysis__",
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Big_screen__",
+  "role": "大屏（深色、绝对定位、多图表）",
+  "elements": {
+   "ImageElem": 13,
+   "TextElem": 14,
+   "ChartElem": 6,
+   "GroupContainerElem": 6
+  },
+  "charts": {
+   "14": 1,
+   "1": 1,
+   "2": 2,
+   "64": 1,
+   "528": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Big_screen__/__Fitness_sharing_data_analysis__.db",
+  "name": "__Fitness_sharing_data_analysis__",
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Big_screen__",
+  "role": "大屏（深色、绝对定位、多图表）",
+  "elements": {
+   "ChartElem": 8,
+   "GroupContainerElem": 7,
+   "TextElem": 33,
+   "ImageElem": 9
+  },
+  "charts": {
+   "544": 1,
+   "513": 3,
+   "7": 1,
+   "4": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Big_screen__/__logistics_transportation_status_analysis__.db",
+  "name": "__logistics_transportation_status_analysis__",
+  "size": [
+   1366,
+   768
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Big_screen__",
+  "role": "大屏（深色、绝对定位、多图表）",
+  "elements": {
+   "ImageElem": 6,
+   "TextElem": 10,
+   "ChartElem": 5,
+   "GroupContainerElem": 2,
+   "TableElem": 1,
+   "CustomizedElem": 1
+  },
+  "charts": {
+   "16": 1,
+   "6": 2
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_GREY_@BORDERS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Internet_industry__/__Overall_situation_analysis__.db",
+  "name": "__Overall_situation_analysis__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Internet_industry__",
+  "role": "行业报表（分析型图表组合）",
+  "elements": {
+   "ChartElem": 7,
+   "TextElem": 37,
+   "GroupContainerElem": 5,
+   "ImageElem": 14,
+   "GaugeElem": 4,
+   "TabElem": 1
+  },
+  "charts": {
+   "1": 1,
+   "544": 1,
+   "2": 2,
+   "7": 1,
+   "6": 1,
+   "9": 1
+  },
+  "tabs": 1,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Internet_industry__/__Regional_Analysis__.db",
+  "name": "__Regional_Analysis__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Internet_industry__",
+  "role": "行业报表（分析型图表组合）",
+  "elements": {
+   "ChartElem": 4,
+   "GroupContainerElem": 5,
+   "TableElem": 2,
+   "ImageElem": 12,
+   "TextElem": 36,
+   "TabElem": 1
+  },
+  "charts": {
+   "1": 2,
+   "2": 1
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_BLUE_@LIGHT_HEADER_BORDERS",
+   "SYSTEM_GRAY_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Internet_industry__/__product_analysis__.db",
+  "name": "__product_analysis__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Internet_industry__",
+  "role": "行业报表（分析型图表组合）",
+  "elements": {
+   "ChartElem": 4,
+   "GroupContainerElem": 5,
+   "TextElem": 37,
+   "TableElem": 2,
+   "ImageElem": 9,
+   "TabElem": 1
+  },
+  "charts": {
+   "1": 2,
+   "544": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_BLUE_@LIGHT_HEADER_BORDERS",
+   "SYSTEM_GRAY_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Portal_case__/__Coffee_sales_statistics_analysis__.db",
+  "name": "__Coffee_sales_statistics_analysis__",
+  "size": [
+   1162,
+   768
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Portal_case__",
+  "role": "门户首页（卡片式入口、跳转）",
+  "elements": {
+   "TextElem": 25,
+   "ChartElem": 8,
+   "GroupContainerElem": 5
+  },
+  "charts": {
+   "1": 1,
+   "4": 1,
+   "544": 4,
+   "6": 1,
+   "8": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Portal_case__/pc-portal.db",
+  "name": "pc-portal",
+  "size": [
+   1366,
+   1426
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Portal_case__",
+  "role": "门户首页（卡片式入口、跳转）",
+  "elements": {
+   "ImageElem": 19,
+   "TextElem": 19,
+   "GroupContainerElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Portal_case__/portal.db",
+  "name": "portal",
+  "size": [
+   750,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Portal_case__",
+  "role": "门户首页（卡片式入口、跳转）",
+  "elements": {
+   "ImageElem": 11,
+   "TextElem": 17,
+   "GroupContainerElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Power_Industry__/__Circuit_breaker_available_factor__.db",
+  "name": "__Circuit_breaker_available_factor__",
+  "size": [
+   1136,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Power_Industry__",
+  "role": "行业报表（指标卡+趋势）",
+  "elements": {
+   "ImageElem": 7,
+   "TextElem": 10,
+   "ChartElem": 4,
+   "FilterListElem": 2
+  },
+  "charts": {
+   "2": 1,
+   "16": 1,
+   "544": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Power_Industry__/__Transformer_index__.db",
+  "name": "__Transformer_index__",
+  "size": [
+   1136,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Power_Industry__",
+  "role": "行业报表（指标卡+趋势）",
+  "elements": {
+   "ImageElem": 8,
+   "TextElem": 9,
+   "ChartElem": 4,
+   "FilterListElem": 3,
+   "GroupContainerElem": 1
+  },
+  "charts": {
+   "514": 1,
+   "1": 1,
+   "128": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Power_Industry__/__Transmission_line__.db",
+  "name": "__Transmission_line__",
+  "size": [
+   1136,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Power_Industry__",
+  "role": "行业报表（指标卡+趋势）",
+  "elements": {
+   "ImageElem": 8,
+   "TextElem": 7,
+   "ChartElem": 4,
+   "GroupContainerElem": 1,
+   "FilterListElem": 2
+  },
+  "charts": {
+   "2": 1,
+   "544": 1,
+   "13": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Power_Industry__/__Transmission_line_available_factor__.db",
+  "name": "__Transmission_line_available_factor__",
+  "size": [
+   1136,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Power_Industry__",
+  "role": "行业报表（指标卡+趋势）",
+  "elements": {
+   "ImageElem": 7,
+   "TextElem": 7,
+   "ChartElem": 4,
+   "FilterListElem": 2
+  },
+  "charts": {
+   "1": 2,
+   "6": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Public_security_industry__/__Criminal_case_visualization__.db",
+  "name": "__Criminal_case_visualization__",
+  "size": [
+   1600,
+   900
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Public_security_industry__",
+  "role": "大屏（公安/政务）",
+  "elements": {
+   "ChartElem": 10,
+   "GroupContainerElem": 10,
+   "TextElem": 52,
+   "ImageElem": 11
+  },
+  "charts": {
+   "128": 1,
+   "64": 1,
+   "8": 1,
+   "1": 3,
+   "544": 3,
+   "6": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Public_security_industry__/__Detachment_big_screen__.db",
+  "name": "__Detachment_big_screen__",
+  "size": [
+   1600,
+   900
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Public_security_industry__",
+  "role": "大屏（公安/政务）",
+  "elements": {
+   "ChartElem": 8,
+   "TextElem": 70,
+   "GroupContainerElem": 6,
+   "ImageElem": 5,
+   "GaugeElem": 1
+  },
+  "charts": {
+   "1": 1,
+   "544": 3,
+   "6": 1,
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Public_security_industry__/__Key_personnel__.db",
+  "name": "__Key_personnel__",
+  "size": [
+   1600,
+   900
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Public_security_industry__",
+  "role": "大屏（公安/政务）",
+  "elements": {
+   "ChartElem": 6,
+   "GroupContainerElem": 9,
+   "TextElem": 84,
+   "ImageElem": 9
+  },
+  "charts": {
+   "6": 1,
+   "528": 1,
+   "1": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Public_security_industry__/__Population_data__.db",
+  "name": "__Population_data__",
+  "size": [
+   1600,
+   900
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Public_security_industry__",
+  "role": "大屏（公安/政务）",
+  "elements": {
+   "ChartElem": 8,
+   "GroupContainerElem": 9,
+   "TextElem": 77,
+   "TableElem": 1,
+   "ImageElem": 9
+  },
+  "charts": {
+   "6": 1,
+   "528": 2,
+   "1": 2,
+   "544": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Public_security_industry__/__Wisdom_center_big_screen__.db",
+  "name": "__Wisdom_center_big_screen__",
+  "size": [
+   1600,
+   900
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Public_security_industry__",
+  "role": "大屏（公安/政务）",
+  "elements": {
+   "ChartElem": 7,
+   "GroupContainerElem": 9,
+   "TextElem": 81,
+   "TableElem": 1,
+   "ImageElem": 11
+  },
+  "charts": {
+   "544": 1,
+   "15": 1,
+   "528": 2,
+   "513": 1,
+   "6": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__Public_security_industry__/__traffic_condition__.db",
+  "name": "__traffic_condition__",
+  "size": [
+   1600,
+   900
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__Public_security_industry__",
+  "role": "大屏（公安/政务）",
+  "elements": {
+   "ChartElem": 7,
+   "GroupContainerElem": 9,
+   "TextElem": 65,
+   "TableElem": 1,
+   "ImageElem": 8
+  },
+  "charts": {
+   "2": 1,
+   "544": 2,
+   "1": 1,
+   "6": 1,
+   "8": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__insurance_industry_folder__/__Business_structure__.db",
+  "name": "__Business_structure__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE30",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__insurance_industry_folder__",
+  "role": "行业报表（多页签、明细+汇总）",
+  "elements": {
+   "ImageElem": 4,
+   "ChartElem": 8,
+   "TextElem": 6,
+   "GroupContainerElem": 2
+  },
+  "charts": {
+   "7": 1,
+   "544": 3,
+   "13": 1,
+   "1": 3
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Industry_case__/__insurance_industry_folder__/__Data_analysis_report__.db",
+  "name": "__Data_analysis_report__",
+  "size": [
+   1366,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Industry_case__/__insurance_industry_folder__",
+  "role": "行业报表（多页签、明细+汇总）",
+  "elements": {
+   "ChartElem": 10,
+   "TextElem": 32,
+   "GroupContainerElem": 7,
+   "ImageElem": 13,
+   "TableElem": 1
+  },
+  "charts": {
+   "13": 1,
+   "4": 1,
+   "1": 2,
+   "544": 2,
+   "8": 4
+  },
+  "tabs": 0,
+  "styles": [
+   "CUSTOM_00ED730E-5B53-4A07-961E-2CC423573FED_@CLEAN"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Market_management_system__/__Server_management__/__market_using_resource__.db",
+  "name": "__market_using_resource__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Market_management_system__/__Server_management__",
+  "role": "",
+  "elements": {
+   "TextElem": 9,
+   "ChartElem": 4,
+   "ComboParamElem": 2,
+   "TableElem": 1
+  },
+  "charts": {
+   "2": 4
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Market_management_system__/__market_management__/__market_market_param__.db",
+  "name": "__market_market_param__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Market_management_system__/__market_management__",
+  "role": "",
+  "elements": {
+   "FormTableElem": 1,
+   "TextElem": 5,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Market_management_system__/__market_management__/__market_market_state__.db",
+  "name": "__market_market_state__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Market_management_system__/__market_management__",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 2,
+   "TextElem": 6,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Market_management_system__/__market_management__/__market_share_file_deploy__.db",
+  "name": "__market_share_file_deploy__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Market_management_system__/__market_management__",
+  "role": "",
+  "elements": {
+   "TextElem": 8,
+   "TextParamElem": 2,
+   "ComboParamElem": 1,
+   "TableElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Market_management_system__/__node_management__/__market_running_param__.db",
+  "name": "__market_running_param__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Market_management_system__/__node_management__",
+  "role": "",
+  "elements": {
+   "FormTableElem": 1,
+   "ComboParamElem": 1,
+   "TextElem": 6
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Market_management_system__/__node_management__/__market_using_resource__.db",
+  "name": "__market_using_resource__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Market_management_system__/__node_management__",
+  "role": "",
+  "elements": {
+   "ChartElem": 1,
+   "ComboParamElem": 2,
+   "TextElem": 6
+  },
+  "charts": {
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__Business_financial_situation__.db",
+  "name": "__Business_financial_situation__",
+  "size": [
+   375,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "mobile",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "TextElem": 56,
+   "GroupContainerElem": 3,
+   "ImageElem": 6
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__Police_real_time_data__.db",
+  "name": "__Police_real_time_data__",
+  "size": [
+   375,
+   -1
+  ],
+  "theme": "SYSTEM_SIMPLE_BLACK",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "TableElem": 1,
+   "ExplodedElem": 1,
+   "ChartElem": 1,
+   "TextElem": 2,
+   "GroupContainerElem": 1
+  },
+  "charts": {
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_GREY_@CLEAN",
+   "SYSTEM_SKY_GREY_@DARK_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__Power_Industry__.db",
+  "name": "__Power_Industry__",
+  "size": [
+   375,
+   -1
+  ],
+  "theme": "SYSTEM_SECRET_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "ChartElem": 3,
+   "TableElem": 2,
+   "PivotElem": 1,
+   "GroupContainerElem": 3,
+   "TabElem": 1
+  },
+  "charts": {
+   "544": 1,
+   "2": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__Public_Security_Industry_Data__.db",
+  "name": "__Public_Security_Industry_Data__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "TextElem": 42,
+   "GroupContainerElem": 4,
+   "ChartElem": 4,
+   "ImageElem": 4
+  },
+  "charts": {
+   "544": 4
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__Sales_data_analysis__.db",
+  "name": "__Sales_data_analysis__",
+  "size": [
+   375,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "ChartElem": 7,
+   "GroupContainerElem": 4,
+   "GaugeElem": 2,
+   "TabElem": 1,
+   "TextElem": 9
+  },
+  "charts": {
+   "1": 2,
+   "7": 1,
+   "9": 1,
+   "2": 2,
+   "544": 1
+  },
+  "tabs": 1,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__Typical_functional_navigation__.db",
+  "name": "__Typical_functional_navigation__",
+  "size": [
+   375,
+   -1
+  ],
+  "theme": "SYSTEM_MOON_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "TextElem": 20,
+   "ImageElem": 9,
+   "GroupContainerElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__Mobile_case_file__/__insurance_industry_folder__.db",
+  "name": "__insurance_industry_folder__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE30",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__Mobile_case_file__",
+  "role": "移动端页面（竖版、单列）",
+  "elements": {
+   "ImageElem": 17,
+   "TextElem": 21,
+   "GroupContainerElem": 3,
+   "ChartElem": 10,
+   "TableElem": 1,
+   "CarouselElem": 1
+  },
+  "charts": {
+   "544": 2,
+   "8": 5,
+   "13": 1,
+   "1": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__YH_DATA_INSIGHT__/DATA_INSIGHT_TEMPLATE.db",
+  "name": "DATA_INSIGHT_TEMPLATE",
+  "size": [
+   400,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE30",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__YH_DATA_INSIGHT__",
+  "role": "",
+  "elements": {},
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__YH_PILOT__/PILOT_TEMPLATE.db",
+  "name": "PILOT_TEMPLATE",
+  "size": [
+   1430,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__YH_PILOT__",
+  "role": "",
+  "elements": {
+   "AskAnalysisElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__YH_PILOT__/PILOT_TEMPLATE_DARK.db",
+  "name": "PILOT_TEMPLATE_DARK",
+  "size": [
+   1430,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__YH_PILOT__",
+  "role": "",
+  "elements": {
+   "AskAnalysisElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_ai_file__/__audit_Auto_Model_statistical_monitoring_report__.db",
+  "name": "__audit_Auto_Model_statistical_monitoring_report__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_ai_file__",
+  "role": "",
+  "elements": {
+   "ChartElem": 1,
+   "TableElem": 1,
+   "TextElem": 4,
+   "ListParamElem": 2
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_ai_file__/__audit_Experimental_assignment_report__.db",
+  "name": "__audit_Experimental_assignment_report__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_ai_file__",
+  "role": "",
+  "elements": {
+   "FilterListElem": 1,
+   "TableElem": 1,
+   "TextElem": 4,
+   "ComboParamElem": 1,
+   "ListParamElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_ai_file__/__audit_Experimental_information_report__.db",
+  "name": "__audit_Experimental_information_report__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_ai_file__",
+  "role": "",
+  "elements": {
+   "TextParamElem": 4,
+   "TextElem": 8,
+   "ChartElem": 2,
+   "ListParamElem": 2,
+   "TableElem": 2,
+   "FilterListElem": 1
+  },
+  "charts": {
+   "2": 1,
+   "528": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_blood_info__/__audit_dashboard_relyonqry_info__.db",
+  "name": "__audit_dashboard_relyonqry_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_blood_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 7,
+   "ListParamElem": 2,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_blood_info__/__audit_qry_row_info__.db",
+  "name": "__audit_qry_row_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_blood_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 5,
+   "FilterPopupElem": 2,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_blood_info__/__audit_row_influence__.db",
+  "name": "__audit_row_influence__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_blood_info__",
+  "role": "",
+  "elements": {
+   "TextParamElem": 1,
+   "CommitElem": 1,
+   "TextElem": 4,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_hardware__/__audit_crash_info__.db",
+  "name": "__audit_crash_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_hardware__",
+  "role": "",
+  "elements": {
+   "GaugeElem": 4,
+   "TextParamElem": 2,
+   "ChartElem": 1,
+   "TextElem": 8,
+   "ComboParamElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_hardware__/__audit_node_status__.db",
+  "name": "__audit_node_status__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_hardware__",
+  "role": "",
+  "elements": {
+   "ChartElem": 5,
+   "TextElem": 7,
+   "TableElem": 1,
+   "ComboParamElem": 2
+  },
+  "charts": {
+   "2": 5
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_mapreduce_job_info__.db",
+  "name": "__audit_mapreduce_job_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 30,
+   "ChartElem": 2,
+   "TableElem": 2,
+   "GroupContainerElem": 7,
+   "CalendarElem": 2
+  },
+  "charts": {
+   "2": 2
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_file__.db",
+  "name": "__audit_market_file__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "RangeElem": 10,
+   "TextElem": 7,
+   "FilterListElem": 10,
+   "CalendarElem": 10,
+   "TableElem": 1,
+   "CommitElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_folder_info__.db",
+  "name": "__audit_market_folder_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "CommitElem": 1,
+   "FilterTreeElem": 1,
+   "TextElem": 8,
+   "ComboParamElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_folder_redistribution__.db",
+  "name": "__audit_market_folder_redistribution__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 1,
+   "TextElem": 6,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_job_info__.db",
+  "name": "__audit_market_job_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "ListParamElem": 1,
+   "TextElem": 8,
+   "ChartElem": 2,
+   "TableElem": 1,
+   "ComboParamElem": 1
+  },
+  "charts": {
+   "544": 1,
+   "528": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_node_distribution__.db",
+  "name": "__audit_market_node_distribution__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 13,
+   "CommitElem": 1,
+   "TableElem": 1,
+   "ListParamElem": 1,
+   "ComboParamElem": 3
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_node_info__.db",
+  "name": "__audit_market_node_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 26,
+   "TableElem": 4,
+   "ComboParamElem": 4
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_market_info__/__audit_market_qry_job_state__.db",
+  "name": "__audit_market_qry_job_state__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_market_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 5,
+   "ComboParamElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_abnormal_thread__.db",
+  "name": "__audit_abnormal_thread__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "TableElem": 1,
+   "TextParamElem": 2,
+   "TextElem": 2,
+   "FilterListElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_data_source_connection_info__.db",
+  "name": "__audit_data_source_connection_info__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "TextElem": 6,
+   "TextParamElem": 2,
+   "ListParamElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_error_info__.db",
+  "name": "__audit_error_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "TextElem": 9,
+   "ComboParamElem": 4,
+   "ChartElem": 2,
+   "TextParamElem": 4,
+   "TableElem": 1
+  },
+  "charts": {
+   "513": 2
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_run_resource_info__.db",
+  "name": "__audit_run_resource_info__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "FilterPopupElem": 1,
+   "TextElem": 8,
+   "ChartElem": 2,
+   "CalendarElem": 1,
+   "ComboParamElem": 4,
+   "TableElem": 2,
+   "TextParamElem": 2,
+   "CommitElem": 1
+  },
+  "charts": {
+   "513": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_run_sql_info__.db",
+  "name": "__audit_run_sql_info__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 1,
+   "TextElem": 5,
+   "TableElem": 1,
+   "TextParamElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_threadpool_info__.db",
+  "name": "__audit_threadpool_info__",
+  "size": [
+   1070,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 1,
+   "FilterListElem": 2,
+   "TableElem": 1,
+   "TextParamElem": 2,
+   "ChartElem": 2,
+   "TextElem": 2
+  },
+  "charts": {
+   "4": 1,
+   "528": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_threadpool_status__.db",
+  "name": "__audit_threadpool_status__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "TextElem": 3,
+   "FilterListElem": 2,
+   "ChartElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_software__/__audit_type_distribution__.db",
+  "name": "__audit_type_distribution__",
+  "size": [
+   1070,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_software__",
+  "role": "",
+  "elements": {
+   "ChartElem": 16,
+   "TextElem": 2
+  },
+  "charts": {
+   "528": 4,
+   "16": 12
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_function__/DBEditPerfCheck.db",
+  "name": "DBEditPerfCheck",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_system_function__",
+  "role": "",
+  "elements": {
+   "ChartElem": 1,
+   "CommitElem": 1,
+   "GroupContainerElem": 2,
+   "RangeParamElem": 1,
+   "TextElem": 4,
+   "TableElem": 1,
+   "TextParamElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_function__/__audit black list__.db",
+  "name": "__audit black list__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_system_function__",
+  "role": "",
+  "elements": {
+   "FilterListElem": 2,
+   "TextElem": 2,
+   "CommitElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_function__/__audit cache detail info__.db",
+  "name": "__audit cache detail info__",
+  "size": [
+   1070,
+   -1
+  ],
+  "theme": "SYSTEM_BUSINESS_GREY",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_system_function__",
+  "role": "",
+  "elements": {
+   "ListParamElem": 2,
+   "TableElem": 1,
+   "TextParamElem": 2,
+   "TextElem": 3
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_function__/__audit_askdata Usage__.db",
+  "name": "__audit_askdata Usage__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_system_function__",
+  "role": "",
+  "elements": {
+   "ChartElem": 7,
+   "TableElem": 1,
+   "TextElem": 2,
+   "ListParamElem": 1,
+   "FilterListElem": 1,
+   "CalendarElem": 1
+  },
+  "charts": {
+   "1": 2,
+   "16": 4,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_function__/__audit_memory_info_statistics__.db",
+  "name": "__audit_memory_info_statistics__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_system_function__",
+  "role": "",
+  "elements": {
+   "TextElem": 37,
+   "ChartElem": 2,
+   "TableElem": 1,
+   "ComboParamElem": 1
+  },
+  "charts": {
+   "2": 2
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_function__/__audit_product_running_state__.db",
+  "name": "__audit_product_running_state__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_system_function__",
+  "role": "",
+  "elements": {
+   "TableElem": 6,
+   "TextElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_system_overview__.db",
+  "name": "__audit_system_overview__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__",
+  "role": "",
+  "elements": {
+   "ReticulationElem": 12,
+   "ChartElem": 3,
+   "GroupContainerElem": 3,
+   "TableElem": 4,
+   "TextElem": 26,
+   "CalendarElem": 1
+  },
+  "charts": {
+   "2": 1,
+   "1": 1,
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_users__/__audit_dashboard_qry_market_info__.db",
+  "name": "__audit_dashboard_qry_market_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_users__",
+  "role": "",
+  "elements": {
+   "TextElem": 23,
+   "ChartElem": 3,
+   "GroupContainerElem": 5,
+   "ComboParamElem": 3
+  },
+  "charts": {
+   "2": 3
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_users__/__audit_dashboard_visit_info__.db",
+  "name": "__audit_dashboard_visit_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_users__",
+  "role": "",
+  "elements": {
+   "TextElem": 8,
+   "ChartElem": 2,
+   "FilterListElem": 1,
+   "TextParamElem": 2,
+   "TableElem": 1
+  },
+  "charts": {
+   "544": 1,
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_users__/__audit_system_active__.db",
+  "name": "__audit_system_active__",
+  "size": [
+   1070,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_users__",
+  "role": "",
+  "elements": {
+   "TextElem": 12,
+   "ChartElem": 12,
+   "GroupContainerElem": 11,
+   "TextParamElem": 1
+  },
+  "charts": {
+   "2": 12
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_users__/__audit_user_concurrency__.db",
+  "name": "__audit_user_concurrency__",
+  "size": [
+   1070,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_users__",
+  "role": "",
+  "elements": {
+   "TextElem": 8,
+   "CalendarElem": 1,
+   "TableElem": 1,
+   "ChartElem": 1
+  },
+  "charts": {
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_users__/__audit_user_login__.db",
+  "name": "__audit_user_login__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_users__",
+  "role": "",
+  "elements": {
+   "TextElem": 11,
+   "ChartElem": 1,
+   "TextParamElem": 2,
+   "TableElem": 1
+  },
+  "charts": {
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_users__/__audit_user_operating_info__.db",
+  "name": "__audit_user_operating_info__",
+  "size": null,
+  "theme": "SYSTEM_BUSINESS_GREY",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_users__",
+  "role": "",
+  "elements": {
+   "TextElem": 9,
+   "ComboParamElem": 4,
+   "TableElem": 2,
+   "GroupContainerElem": 1,
+   "ChartElem": 1,
+   "TextParamElem": 2
+  },
+  "charts": {
+   "528": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_vooltdb_market_info__/__audit_market_data_task__.db",
+  "name": "__audit_market_data_task__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_vooltdb_market_info__",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 2,
+   "ChartElem": 2,
+   "TextElem": 2,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 2
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_vooltdb_market_info__/__audit_market_file_info__.db",
+  "name": "__audit_market_file_info__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_vooltdb_market_info__",
+  "role": "",
+  "elements": {
+   "RangeElem": 10,
+   "TextElem": 7,
+   "FilterListElem": 9,
+   "CalendarElem": 10,
+   "TableElem": 1,
+   "CommitElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_vooltdb_market_info__/__audit_market_folder_infostatistics__.db",
+  "name": "__audit_market_folder_infostatistics__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_vooltdb_market_info__",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 1,
+   "CommitElem": 1,
+   "TextElem": 5,
+   "FilterListElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_vooltdb_market_info__/__audit_vooltdb_node_monitor__.db",
+  "name": "__audit_vooltdb_node_monitor__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_vooltdb_market_info__",
+  "role": "",
+  "elements": {
+   "TextElem": 20,
+   "ChartElem": 10,
+   "TextParamElem": 2,
+   "TableElem": 1,
+   "GroupContainerElem": 2,
+   "ImageElem": 2,
+   "ListParamElem": 1
+  },
+  "charts": {
+   "2": 10
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__audit_system__/__audit_vooltdb_market_info__/__audit_vooltdb_node_query__.db",
+  "name": "__audit_vooltdb_node_query__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__audit_system__/__audit_vooltdb_market_info__",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 1,
+   "ListParamElem": 1,
+   "TextParamElem": 3,
+   "ComboParamElem": 1,
+   "TableElem": 1,
+   "TextElem": 3,
+   "FilterListElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/auto_axis_contain_zero_dark.db",
+  "name": "auto_axis_contain_zero_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/auto_axis_contain_zero_light.db",
+  "name": "auto_axis_contain_zero_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/axis_line_dark.db",
+  "name": "axis_line_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/axis_line_light.db",
+  "name": "axis_line_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/axis_midpoint_0_dark.db",
+  "name": "axis_midpoint_0_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 1
+  },
+  "charts": {
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/axis_midpoint_0_light.db",
+  "name": "axis_midpoint_0_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_ICE_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 1
+  },
+  "charts": {
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/brush_checked_dark.db",
+  "name": "brush_checked_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_DARK_INDIGO_@DARK_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/brush_checked_light.db",
+  "name": "brush_checked_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/brush_unchecked_dark.db",
+  "name": "brush_unchecked_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_DARK_INDIGO_@DARK_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/brush_unchecked_light.db",
+  "name": "brush_unchecked_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/x_axis_label_dark.db",
+  "name": "x_axis_label_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/x_axis_label_light.db",
+  "name": "x_axis_label_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/x_block_line_dark.db",
+  "name": "x_block_line_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 4,
+   "TextElem": 5
+  },
+  "charts": {
+   "1": 4
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/x_block_line_light.db",
+  "name": "x_block_line_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 4,
+   "TextElem": 5
+  },
+  "charts": {
+   "1": 4
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/x_grid_line_dark.db",
+  "name": "x_grid_line_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "2": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/x_grid_line_light.db",
+  "name": "x_grid_line_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "2": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/y_axis_label_dark.db",
+  "name": "y_axis_label_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/y_axis_label_light.db",
+  "name": "y_axis_label_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/y_block_line_dark.db",
+  "name": "y_block_line_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 4,
+   "TextElem": 5
+  },
+  "charts": {
+   "1": 4
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/y_block_line_light.db",
+  "name": "y_block_line_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 4,
+   "TextElem": 5
+  },
+  "charts": {
+   "1": 4
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/y_grid_line_dark.db",
+  "name": "y_grid_line_dark",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_STAR_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "2": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__guide_db__/y_grid_line_light.db",
+  "name": "y_grid_line_light",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__guide_db__",
+  "role": "引导页",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3
+  },
+  "charts": {
+   "2": 2
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/AI自动生成验证_1795267465976_32/AI自动生成验证.db",
+  "name": "AI自动生成验证",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/AI自动生成验证_1795267465976_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 2
+  },
+  "charts": {
+   "528": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273535917_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273535917_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "SingleMarkCol": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {},
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273724631_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273724631_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273819845_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273819845_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273846713_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273846713_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273891006_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273891006_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273931214_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273931214_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273951973_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273951973_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273974169_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273974169_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795273993298_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795273993298_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "513": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274014527_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274014527_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274051141_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274051141_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274076770_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274076770_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274095200_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274095200_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274132307_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274132307_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TabElem": 1,
+   "TextElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274165006_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274165006_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TextElem": 3,
+   "TabElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274184627_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274184627_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TextElem": 3,
+   "TabElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/P111产能匹配分析_1795274216596_32/P111产能匹配分析.db",
+  "name": "P111产能匹配分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/P111产能匹配分析_1795274216596_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 2,
+   "ChartElem": 2,
+   "TextElem": 3,
+   "TabElem": 1,
+   "TableElem": 2
+  },
+  "charts": {
+   "4": 2
+  },
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/combo_single_1795273647980_32/combo_single.db",
+  "name": "combo_single",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/combo_single_1795273647980_32",
+  "role": "",
+  "elements": {
+   "SingleMarkCol": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/only_chart_1795273564680_32/only_chart.db",
+  "name": "only_chart",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/only_chart_1795273564680_32",
+  "role": "",
+  "elements": {
+   "SingleMarkCol": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/only_chart_1795273609930_32/only_chart.db",
+  "name": "only_chart",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/only_chart_1795273609930_32",
+  "role": "",
+  "elements": {
+   "SingleMarkCol": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/only_chart_1795273667046_32/only_chart.db",
+  "name": "only_chart",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/only_chart_1795273667046_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 1
+  },
+  "charts": {
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/only_chart_1795273703190_32/only_chart.db",
+  "name": "only_chart",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/only_chart_1795273703190_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 1
+  },
+  "charts": {
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/only_table_1795273566650_32/only_table.db",
+  "name": "only_table",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/only_table_1795273566650_32",
+  "role": "",
+  "elements": {
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/plain_bar_1795273637547_32/plain_bar.db",
+  "name": "plain_bar",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/plain_bar_1795273637547_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/tabs_one_1795273568499_32/tabs_one.db",
+  "name": "tabs_one",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/tabs_one_1795273568499_32",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 1,
+   "TabElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/发动机节拍看板_1795262262916_32/发动机节拍看板.db",
+  "name": "发动机节拍看板",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/发动机节拍看板_1795262262916_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "1": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/实时节拍分析_1795271256731_32/实时节拍分析.db",
+  "name": "实时节拍分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/实时节拍分析_1795271256731_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/节拍分析验证_1795269138471_32/节拍分析验证.db",
+  "name": "节拍分析验证",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/节拍分析验证_1795269138471_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "1": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271382751_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271382751_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271621303_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271621303_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271689919_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271689919_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271760605_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271760605_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271796227_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271796227_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271852771_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271852771_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271912543_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271912543_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271931515_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271931515_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795271981822_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795271981822_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795272001183_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795272001183_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template__/铝水管理偏差分析_1795272059002_32/铝水管理偏差分析.db",
+  "name": "铝水管理偏差分析",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template__/铝水管理偏差分析_1795272059002_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "2": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__template_base_file__/发动机节拍看板_1795262262916_32/发动机节拍看板.db",
+  "name": "发动机节拍看板",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__template_base_file__/发动机节拍看板_1795262262916_32",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "1": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_CANAL_BLUE_@CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__Dynamically_binding_data_columns_file__.db",
+  "name": "__Dynamically_binding_data_columns_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 1,
+   "TableElem": 1,
+   "TextElem": 3,
+   "ListParamElem": 1,
+   "ImageElem": 1,
+   "GroupContainerElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__Link_Jump_between_reports_file__.db",
+  "name": "__Link_Jump_between_reports_file__",
+  "size": [
+   -1,
+   591
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 3,
+   "ImageElem": 1,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__binddata_file__.db",
+  "name": "__binddata_file__",
+  "size": [
+   901,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 2,
+   "TableElem": 2,
+   "GroupContainerElem": 1,
+   "ImageElem": 1,
+   "TextElem": 1
+  },
+  "charts": {
+   "528": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__calculation_file__.db",
+  "name": "__calculation_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ImageElem": 1,
+   "TextElem": 17,
+   "GroupContainerElem": 6,
+   "TableElem": 7
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__chart_file__.db",
+  "name": "__chart_file__",
+  "size": [
+   901,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 35,
+   "GroupContainerElem": 32,
+   "TextElem": 31,
+   "TextParamElem": 1,
+   "ReticulationElem": 1,
+   "ImageElem": 1
+  },
+  "charts": {
+   "16": 2,
+   "1": 4,
+   "544": 1,
+   "7": 1,
+   "9": 1,
+   "128": 2,
+   "4": 4,
+   "513": 1,
+   "769": 1,
+   "2": 3,
+   "8": 1,
+   "515": 2,
+   "528": 1,
+   "531": 1,
+   "784": 1,
+   "13": 1,
+   "17": 1,
+   "14": 1,
+   "12": 1,
+   "5": 1,
+   "18": 1,
+   "11": 1,
+   "21": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__chart_plugin_file__.db",
+  "name": "__chart_plugin_file__",
+  "size": [
+   901,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "GroupContainerElem": 7,
+   "TextElem": 7,
+   "ImageElem": 1,
+   "CustomizedElem": 6
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__component_linkage_file__.db",
+  "name": "__component_linkage_file__",
+  "size": [
+   900,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 12,
+   "ChartElem": 7,
+   "ImageElem": 1,
+   "GroupContainerElem": 1,
+   "TableElem": 3
+  },
+  "charts": {
+   "1": 3,
+   "2": 2,
+   "528": 1,
+   "6": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__data_interpretation_file__.db",
+  "name": "__data_interpretation_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 3,
+   "CustomizedElem": 1,
+   "ImageElem": 1,
+   "GroupContainerElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__detail_expression_file__.db",
+  "name": "__detail_expression_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 11,
+   "ImageElem": 1,
+   "TableElem": 5
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__drill__.db",
+  "name": "__drill__",
+  "size": null,
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 7,
+   "ExplodedElem": 1,
+   "ImageElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "6": 1,
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__filter_column_file__.db",
+  "name": "__filter_column_file__",
+  "size": null,
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TableElem": 2,
+   "TextElem": 4,
+   "ChartElem": 1,
+   "ImageElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__filter_data_file__.db",
+  "name": "__filter_data_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "RangeParamElem": 1,
+   "RangeElem": 1,
+   "GaugeElem": 2,
+   "ComboParamElem": 2,
+   "PivotElem": 2,
+   "FilterPopupElem": 1,
+   "ListParamElem": 2,
+   "GroupContainerElem": 8,
+   "CommitElem": 2,
+   "TextElem": 14,
+   "ChartElem": 9,
+   "TextParamElem": 1,
+   "FilterTreeElem": 1,
+   "TableElem": 1,
+   "CalendarElem": 1,
+   "ImageElem": 1,
+   "FilterListElem": 1,
+   "ExplodedElem": 1,
+   "TreeParamElem": 1
+  },
+  "charts": {
+   "2": 2,
+   "1": 2,
+   "4": 1,
+   "9": 1,
+   "17": 1,
+   "16": 1,
+   "528": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__global_filter_file__.db",
+  "name": "__global_filter_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 2,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ImageElem": 2,
+   "TableElem": 8,
+   "TextElem": 23,
+   "PivotElem": 1,
+   "FilterListElem": 3,
+   "GroupContainerElem": 8
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__highlight_warning_file__.db",
+  "name": "__highlight_warning_file__",
+  "size": null,
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TableElem": 2,
+   "TextElem": 3,
+   "ChartElem": 1,
+   "ImageElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__jump_target_table_file__.db",
+  "name": "__jump_target_table_file__",
+  "size": [
+   -1,
+   606
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 4,
+   "ComboParamElem": 1,
+   "ImageElem": 1,
+   "TableElem": 1,
+   "GroupContainerElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__link_personalized_file__.db",
+  "name": "__link_personalized_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 3,
+   "ChartElem": 1,
+   "ImageElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__map_file__.db",
+  "name": "__map_file__",
+  "size": [
+   952,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 7,
+   "GroupContainerElem": 4,
+   "TextElem": 4,
+   "ImageElem": 1
+  },
+  "charts": {
+   "6": 7
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__map_gis_file__.db",
+  "name": "__map_gis_file__",
+  "size": [
+   952,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3,
+   "ImageElem": 1,
+   "GroupContainerElem": 2,
+   "CustomizedElem": 1
+  },
+  "charts": {
+   "15": 1,
+   "6": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__map_h3d_file__.db",
+  "name": "__map_h3d_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE30",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "CustomizedElem": 2,
+   "TextElem": 7,
+   "GroupContainerElem": 2,
+   "ImageElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__meter_file__.db",
+  "name": "__meter_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "GaugeElem": 37,
+   "TextElem": 13,
+   "ImageElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__metric_group_file__.db",
+  "name": "__metric_group_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 2,
+   "TextElem": 3,
+   "TableElem": 1,
+   "ImageElem": 1,
+   "PivotElem": 1
+  },
+  "charts": {
+   "1": 2
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__periodically_update_the_report_file__.db",
+  "name": "__periodically_update_the_report_file__",
+  "size": [
+   900,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "GroupContainerElem": 2,
+   "RangeElem": 1,
+   "ImageElem": 1,
+   "ChartElem": 2,
+   "TextElem": 2,
+   "CustomizedElem": 1
+  },
+  "charts": {
+   "1": 1,
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__personalized_content_file__.db",
+  "name": "__personalized_content_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__report_table_file__.db",
+  "name": "__report_table_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "FormTableElem": 1,
+   "TextElem": 1,
+   "CommitElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__rich_text_editor_file__.db",
+  "name": "__rich_text_editor_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "CustomizedElem": 4,
+   "ChartElem": 1,
+   "TextElem": 2,
+   "ImageElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "8": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__tab_file__.db",
+  "name": "__tab_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 12,
+   "TabElem": 6,
+   "TextElem": 8,
+   "ImageElem": 1
+  },
+  "charts": {
+   "1": 4,
+   "514": 4,
+   "528": 1,
+   "513": 1,
+   "515": 1,
+   "520": 1
+  },
+  "tabs": 6,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__table_file__.db",
+  "name": "__table_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "PivotElem": 5,
+   "TextElem": 14,
+   "ExplodedElem": 2,
+   "TableElem": 4,
+   "GroupContainerElem": 11,
+   "ImageElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS",
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__table_render_file__.db",
+  "name": "__table_render_file__",
+  "size": [
+   900,
+   -1
+  ],
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "TextElem": 7,
+   "ImageElem": 1,
+   "ChartElem": 1,
+   "GroupContainerElem": 1,
+   "TableElem": 4
+  },
+  "charts": {
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__target_line_file__.db",
+  "name": "__target_line_file__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 4,
+   "TextElem": 2,
+   "ImageElem": 1
+  },
+  "charts": {
+   "520": 1,
+   "4": 1,
+   "1": 1,
+   "2": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/__typical_function_demonstration_file__/__topN_file__.db",
+  "name": "__topN_file__",
+  "size": null,
+  "theme": "SYSTEM_OCEAN_BLUE",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "__typical_function_demonstration_file__",
+  "role": "功能演示（每种能力一份范例）",
+  "elements": {
+   "ChartElem": 1,
+   "TextElem": 4,
+   "TextParamElem": 1,
+   "ImageElem": 1,
+   "TableElem": 1,
+   "GroupContainerElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_SKY_BLUE_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/CPU.db",
+  "name": "CPU",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TextParamElem": 2,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/Data Mart Data Set Job Running Status Monitoring Detail.db",
+  "name": "Data Mart Data Set Job Running Status Monitoring Detail",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/HealthCheck-DB.db",
+  "name": "HealthCheck-DB",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TableElem": 2,
+   "TextParamElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/HealthCheck.db",
+  "name": "HealthCheck",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TextElem": 10,
+   "ComboParamElem": 1,
+   "TextParamElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/HealthCheck_vooltdb.db",
+  "name": "HealthCheck_vooltdb",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 1,
+   "TextElem": 8,
+   "TextParamElem": 2
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/Healthcheck_alive.db",
+  "name": "Healthcheck_alive",
+  "size": [
+   1280,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "ChartElem": 12,
+   "TextElem": 1,
+   "TextParamElem": 1
+  },
+  "charts": {
+   "2": 12
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/Healthcheck_basic.db",
+  "name": "Healthcheck_basic",
+  "size": [
+   1280,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TableElem": 1,
+   "ExplodedElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/Healthcheck_runtime.db",
+  "name": "Healthcheck_runtime",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 2,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TextElem": 8,
+   "FilterListElem": 2,
+   "ChartElem": 5,
+   "TableElem": 7,
+   "TextParamElem": 3,
+   "ComboParamElem": 1,
+   "ListParamElem": 1
+  },
+  "charts": {
+   "13": 3,
+   "528": 1,
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/Healthcheck_runtimeMPP.db",
+  "name": "Healthcheck_runtimeMPP",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 2,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TextElem": 10,
+   "ChartElem": 6,
+   "TableElem": 11,
+   "TextParamElem": 3,
+   "ComboParamElem": 1,
+   "ListParamElem": 1,
+   "FilterListElem": 3
+  },
+  "charts": {
+   "2": 1,
+   "13": 3,
+   "528": 1,
+   "4": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/Job Statistics.db",
+  "name": "Job Statistics",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "ChartElem": 1,
+   "CalendarElem": 1,
+   "TextElem": 3,
+   "ComboParamElem": 1,
+   "TextParamElem": 1
+  },
+  "charts": {
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/__VooltDB_Audit_system__/__audit_vooltdb_node_query_link__.db",
+  "name": "__audit_vooltdb_node_query_link__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden/__VooltDB_Audit_system__",
+  "role": "",
+  "elements": {
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/__audit_dataset_states__.db",
+  "name": "__audit_dataset_states__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/__audit_job_state__.db",
+  "name": "__audit_job_state__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 1,
+   "TextParamElem": 1,
+   "TextElem": 3,
+   "CalendarElem": 1,
+   "ChartElem": 1
+  },
+  "charts": {
+   "513": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/__audit_run_sub_table__.db",
+  "name": "__audit_run_sub_table__",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "GroupContainerElem": 1,
+   "TextElem": 5,
+   "RangeParamElem": 1,
+   "ChartElem": 1,
+   "TableElem": 2,
+   "TextParamElem": 1
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/__audit_thread_manage__.db",
+  "name": "__audit_thread_manage__",
+  "size": null,
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "ComboParamElem": 2,
+   "TextElem": 7,
+   "TableElem": 1,
+   "TextParamElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/basicInfoMPP.db",
+  "name": "basicInfoMPP",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TextElem": 26,
+   "GaugeElem": 1,
+   "ChartElem": 1,
+   "ImageElem": 8
+  },
+  "charts": {
+   "1": 1
+  },
+  "tabs": 0,
+  "styles": []
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/dbInfo.db",
+  "name": "dbInfo",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "ChartElem": 3,
+   "TextParamElem": 1,
+   "TextElem": 4,
+   "CommitElem": 1,
+   "TableElem": 1
+  },
+  "charts": {
+   "528": 3
+  },
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/healthcheck-data.db",
+  "name": "healthcheck-data",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TableElem": 3,
+   "TabElem": 1
+  },
+  "charts": {},
+  "tabs": 1,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/healthcheck-list.db",
+  "name": "healthcheck-list",
+  "size": [
+   -1,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 0,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TextParamElem": 2,
+   "TextElem": 3,
+   "CommitElem": 2,
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_CLEAN_BANDS"
+  ]
+ },
+ {
+  "path": "/Applications/vividimeBI/vividime/bihome/dashboard/audit_hidden/testexecdata.db",
+  "name": "testexecdata",
+  "size": [
+   1180,
+   -1
+  ],
+  "theme": "SYSTEM_FOREST_GREEN",
+  "layoutType": 1,
+  "device": "pc",
+  "folder": "audit_hidden",
+  "role": "",
+  "elements": {
+   "TableElem": 1
+  },
+  "charts": {},
+  "tabs": 0,
+  "styles": [
+   "SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS"
+  ]
+ }
+]

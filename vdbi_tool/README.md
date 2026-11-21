@@ -1,0 +1,289 @@
+# vdbi_tool —— 永洪 BI 报表页面生成器
+
+把「拖拽配置出来的报表页面」变成「一份 JSON / 一段 SQL 生成的 jar」。
+
+- 输入：页面名、画布尺寸、数据（手写行，或一段能查到本地 MySQL 的 SQL）、元素列表（文本/图表/表格）
+- 输出：可直接在永洪 BI 里导入的 `.jar`
+- 不依赖任何第三方库（只用 Python 标准库），也不依赖运行中的 BI 服务端
+
+配套的格式说明与逆向结论见 [`docs/逆向报告.md`](../docs/逆向报告.md)。
+
+---
+
+## 快速开始
+
+```bash
+cd vdbi_tool
+
+# 1) 看一眼示例规格
+python3 -m vdbi.cli example
+
+# 2) 直接从本地 MySQL 生成一个看板
+python3 -m vdbi.cli build ../examples/发动机节拍看板.json -o out/节拍看板.jar
+
+# 3) 结构自检
+python3 -m vdbi.cli verify out/节拍看板.jar
+
+# 4) 用产品自己的反序列化器再验一遍（需要已安装 /Applications/vividimeBI）
+./scripts/java_check.sh out/节拍看板.jar
+
+# 5) 看看任何 jar / .db / .sqry / .conn 里面是什么
+python3 -m vdbi.cli inspect ../报告页面/发动机节拍详细数据.jar
+
+# 6) 把真实 jar 解包→重序列化→重新打包，条目逐字节不变（格式自证）
+python3 -m vdbi.cli rewrite ../报告页面/发动机节拍详细数据.jar /tmp/rewritten.jar
+
+# 7) 直接推进运行中的服务端（走产品自己的导入 RPC）
+python3 -m vdbi.cli import out/节拍看板.jar --overwrite
+```
+
+运行环境：Python 3.11+（实测 3.14），macOS。要连本地 MySQL 需要 `docker` 与容器 `local-mysql84`
+（见 `配置信息.md`）。
+
+---
+
+## 规格（spec）格式
+
+```jsonc
+{
+  "name": "发动机节拍看板",          // 页面名（也是 jar 里的目录名）
+  "size": [1180, 760],               // 画布像素尺寸
+  "user": "admin",                   // creator/modifier
+  "theme": "SYSTEM_CLASSIC_BLUE",    // 主题 id
+  "id": "可选，自定义页面 id",        // 默认 <名>_<毫秒>_32
+
+  "data": {                          // 二选一：sql 或 columns+rows
+    "name": "发动机节拍明细",         // 内嵌快照名（元素 src 指向它）
+    "sql": "select production_line, cycle_time_s from engine_machining_takt",
+    "container": "local-mysql84",    // 可选，默认就是它
+    "database": "vividime",
+    "user": "root", "password": "123456",
+    "limit": 5000                    // 可选，截断行数
+  },
+
+  "elements": [ /* 见下 */ ]
+}
+```
+
+`data` 也可以不给 `sql`，直接给数据：
+
+```jsonc
+"data": {
+  "name": "销售",
+  "columns": [
+    {"name": "产品种类", "label": "产品种类", "type": "string", "dim": true},
+    {"name": "总成本",   "label": "总成本",   "type": "number", "dim": false}
+  ],
+  "rows": [["咖啡", 1234.5], ["茶", 987.6]]
+}
+```
+
+
+### 实时取数（live 模式）
+
+默认模式（快照）会把查询结果嵌进 jar，导入后页面自带数据、最多 5000 行。
+工厂场景需要「打开页面时查库」，把 `data.mode` 设为 `"live"`：
+
+```jsonc
+"data": {
+  "mode": "live",
+  "name": "铝水偏差实时查询",                 // 查询资产名
+  "folder": "质量数据",                       // 查询资产所在目录
+  "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+  "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+  "sql": "select * from vividime.ads_qos_molten_aluminum_deviation_analysis_d_full",
+  "columns": [{"name": "workshop_name", "type": "string"}, ...]   // SQL 的输出列
+}
+```
+
+live 模式下：
+
+- 不执行 `sql`、不嵌数据，`columns` 只用来声明元素可绑定的列。
+- jar 里多一个条目 `Query-16897-<folder>/<name>`，body 是「类索引 + writeData(hints=130)」，
+  与产品自己导出的 jar 完全一致（磁盘上的 `.sqry` 是裸 zlib 载荷，jar 里必须带类索引）。
+- 页面元素 `src` 写成 `AssetRef{16897, "<folder>/<name>", assetId}`；导入时服务端会给查询
+  重新分配 assetId，并**同步改写页面里的引用**（已验证）。
+- 页面不再有 `.eqry` 快照条目，数据来自数据库；`connection` 必须事先在服务端建好。
+
+已验证的一步到位流程：`build` → `verify` → `java_check` → `import`，导入后
+`bihome/query/<folder>/<name>.sqry` 与 `bihome/dashboard/__template__/<page>/<page>.db`
+同时落盘，服务端 lineage 记录 `Query` 与 `Dashboard` 的依赖关系。
+
+### 元素
+
+公共字段：`kind`、`name`（元素名，页面内唯一）、`pos` `[x,y]`、`size` `[w,h]`。
+
+| kind | 字段 | 说明 |
+|---|---|---|
+| `text` | `text` | 文本内容 |
+| `image` | — | 图片占位元素 |
+| `chart` | `chart`、`x`、`y`、`title` | 图表 |
+| `table` | `cols`、`title` | 明细表 |
+
+`chart` 的 `chart` 取值 → 内部 `mtype`：
+
+| 名称 | mtype | 名称 | mtype |
+|---|---|---|---|
+| `bar` | 1 | `line` | 2 |
+| `stack_bar` | 513 | `stack_line` | 514 |
+| `bar_3d` | 257 | `area` | 8 |
+| `stack_bar_3d` | 769 | `stack_area` | 520 |
+| `pie` | 528 | `pie_3d` | 784 |
+
+`y` 是度量列表，每项 `{"col": "列名", "agg": "sum|count|avg|dcount|max|min|none", "label": "显示名"}`；
+多个 y 项就是多系列（可做组合图）。`x` 是维度列名列表。
+
+`table` 的 `cols` 是列名列表（顺序即显示顺序），列类型自动从数据推断。
+
+---
+
+## 作为 AI Agent 的工具接入
+
+工具对外的契约就是「**一个 JSON spec → 一个 jar**」，非常适合让 Agent 直接产出：
+
+```python
+from vdbi import build, verify
+
+spec = {...}                       # Agent 生成
+build.build_jar(spec, "out/看板.jar")
+assert verify.verify_jar("out/看板.jar")["ok"]
+```
+
+Agent 侧可以这样分工：
+
+1. **理解需求** → 决定要几个图、什么类型、按哪列分组、用什么聚合；
+2. **取数**：`data.sql` 直接给 SQL（工具内部 `docker exec mysql` 执行），或自己算好 `rows` 传进来；
+3. **排版**：按 1180 宽 / 12 栅格算 `pos`/`size`；
+4. **自检**：`verify` 必须 `ok: true`；有产品安装时再跑 `scripts/java_check.sh`。
+
+命令行同样可以：
+
+```bash
+python3 -m vdbi.cli build spec.json -o out.jar && python3 -m vdbi.cli verify out.jar
+```
+
+---
+
+## 代码结构
+
+```
+vdbi/g5io.py          二进制编解码（唯一与格式强相关的模块）
+vdbi/index_data.json  类索引 → 类名（1367 条）
+vdbi/build.py         规格 → 页面 AST → jar
+vdbi/inspect.py       jar/.db/.sqry/.conn → 可读树
+vdbi/verify.py        生成物结构自检
+vdbi/cli.py           命令行
+vdbi/png.py           占位缩略图（纯标准库）
+vdbi/templates/page_base.bin   空白页面骨架（从真实导出页清空而来）
+java/VdbiCheck.java   用 product.jar 校验生成物（最强校验）
+tests/test_vdbi.py    端到端自测
+```
+
+`g5io.py` 的 API：
+
+```python
+parse(bytes, hints=2) / serialize(node)            # jar 条目（带 classIndex）
+parse_data(bytes, hints=2) / write_data(entries)   # .db/.sqry/.conn 的明文载荷
+decode_db(raw) / encode_db(entries)                # 上面 + zlib
+S/B/BY/I/L/SH/DIM/PT/ARR/INFO/MAP_STD/ASSETREF     # AST 构造助手
+map_dict / map_get / map_set                       # map 节点读写
+```
+
+---
+
+## 验证
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+覆盖：
+
+1. 样本 jar 的页面 + metaInfo **逐字节往返**；
+2. 真实 `.db`/`.conn` **重新编码逐字节一致**；
+3. 生成 jar 的结构自检（元素类、引用、快照、往返）；
+4. 各图表类型的 `mtype` 落点；
+5. 内嵌快照的数据与输入一致；
+6. 连 MySQL 生成 → 自检 → **产品反序列化器读入 `unread=0`**。
+
+---
+
+
+### 参数化查询（页面筛选）
+
+查询可声明参数，SQL 里用 `<NAME> … ?{NAME} … </NAME>` 包住可选条件：
+
+```jsonc
+"data": {
+  "mode": "live",
+  "sql": "select * from t where 1=1 <LINE> and production_line = ?{LINE} </LINE>",
+  "params": [{"name": "LINE", "dtype": 2}]
+}
+```
+
+- 参数无值时整块消失；`?{NAME}` 由产品替换成带引号的字面量（别再自己加引号）；
+- 块前必须有 `where`（`where 1=1` 最省事）；
+- 页面打开时会弹「参数」对话框要求填值，填完即执行过滤后的 SQL。
+
+## 跨版本（10.x / 11.x）
+
+页面文件的线格式带版本差异，工具里用「版本档（wire profile）」区分：
+
+| 版本 | AssetRef 类索引 | AssetRef 尾部 | 说明 |
+| --- | --- | --- | --- |
+| 10.x | 670 | 无 | 本机 `10.2.5` 的导出格式，也是 `build` 目前产出的格式 |
+| 11.x | 681 | 2 字节（样本恒为 `00 01`） | 工厂 `11.0.6b` 的导出格式 |
+
+```python
+from vdbi import g5io as G
+G.set_version_profile("11.0")   # 读工厂样本；"10.2" 复位
+```
+
+`inspect` 会自动尝试两档并打印实际命中的档位（`wire profile: 11.0`）。
+对工厂样本 `焊接.jar` 的全部 12 个条目（页面 / metaInfo / 主题 / 6 个表格样式）已做
+**解析→重序列化逐字节一致**的回归（`tests/test_vdbi.py::VersionProfileTest`）。
+
+**已确认**（用户在其工厂 11.0 站点实测）：用 10.2 导出的页面可以直接导入 11.0 并正常使用。
+因此 `build` 保持产出 10.2 格式即可，工厂环境不需要单独一份 11.0 产物；11.0 档位主要用于
+`inspect` 读取工厂导出的样本。
+
+兼容性是**单向**的：11.0 的服务端能读 10.2 的包（产品带 `g5/bc/dashboard/Dashboard3_1…10_2`
+兼容层），反过来不行——用本机 10.2 的 `product.jar` 解析 11.0 的页面会直接
+`ClassNotRegisterException: 类没有注册：“681”`。
+
+## 已知边界
+
+- **只有 jar 模式是验证过的**：数据以快照形式写进页面，导入后即可看图，不再连库。
+- **自动导入依赖桌面端的登录态**：`cli import` 用的是产品自己的 `ImportContext`/`ImportProc`
+  RPC（`proc=9&req=818&action=importJar` → `importAsset`），在**桌面版**上服务端还要求存在
+  「桌面登录」（`DesktopLoginMgr`，来自 `loginWithPwd` RPC 或自动登录文件）。传
+  `--desktop-account/--desktop-password` 时，`cli import` 会在需要时自己调 `loginWithPwd`
+  完成登录再重试（等价于点桌面客户端里的「登录」）：
+
+  ```bash
+  python3 -m vdbi.cli import out.jar --overwrite \
+      --desktop-account 18064251902 --desktop-password 'Yonghong123456.'
+  ```
+  Web 版（工厂场景）没有这个限制，用的就是浏览器自己的会话。
+- 「实时取数」模式已端到端验证：jar 里带 `Query-16897-<folder>/<name>` 条目，导入后服务端把它
+  落成 `bihome/query/<folder>/<name>.sqry`，打开页面时由服务端用 JDBC 执行 SQL（见
+  `docs/实时取数验证.md`）。前置条件只有一个：`connection` 指向的连接资产已经在服务端存在。
+- 图表外观（配色、图例位置、坐标轴样式）目前沿用模板默认值；`ChartInfo` 的字段表还没有全部展开。
+- **饼图（`mtype=528`）外观还没定型**：本机 10.2.5 的组件库里饼图都是「分组饼」（一个分组一张饼），
+  生成的页面会渲染成「每个类别一个小饼」而不是一张扇形饼；柱/折线/面积/表格均已正常。
+  工厂 11.x 的组件库更全，拿到那边的饼图组件模板后可以补上。
+- 主题只支持产品自带主题 id（`SYSTEM_CLASSIC_BLUE` 等），自定义主题需要额外写 `theme/` 资产。
+
+## 页面知识库（kb/）
+
+`../kb/` 是从本机自带的 94 个页面 + 209 个组件统计出来的语料，回答「字段叫什么、什么类型、
+常见取值」，不用每次翻示例：
+
+```bash
+cd vdbi_tool
+python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 01..08 文档
+```
+
+入口见 [kb/README.md](../kb/README.md)；`vdbi/kbdoc.py` 里的 `MTYPES`/`MOPT`/`AGG`
+就是这份语料的浓缩常量，写 spec 时直接按它填。
+

@@ -1,0 +1,182 @@
+"""Command line interface: ``python -m vdbi <command>``."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+
+from . import build, inspect as insp
+
+
+def cmd_learn(args):
+    from . import catalog, kb, kbdoc
+
+    home = os.path.join(args.bihome, "dashboard")
+    base = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "kb"))
+    first = kb.build(base)
+    kbdoc.build(base)
+    second = catalog.main(home, base)
+    print(json.dumps({"fields": {k: len(v) if isinstance(v, (list, dict)) else v
+                                 for k, v in first.items()},
+                      "pages": second}, ensure_ascii=False, indent=1))
+
+
+def cmd_build(args):
+    spec = json.load(open(args.spec, "r", encoding="utf-8"))
+    if args.out:
+        spec.setdefault("_out", args.out)
+    out = args.out or (spec["name"] + ".jar")
+    result = build.build_jar(spec, out, args.bihome)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
+def cmd_inspect(args):
+    print(insp.describe(args.path))
+
+
+def cmd_data(args):
+    """Emit a ``data`` block for a spec from a TSV/CSV export."""
+    header, rows = build.load_rows(args.tsv)
+    columns = build.infer_columns(header, rows)
+    if args.no_header:
+        columns = [{"name": "c%d" % i, "label": "c%d" % i, "type": "string", "dim": True}
+                   for i in range(len(header))]
+    block = {"name": args.name, "columns": columns, "rows": rows}
+    print(json.dumps(block, ensure_ascii=False, indent=2))
+
+
+def cmd_rewrite(args):
+    """Re-serialise every binary entry of a jar (round-trip proof / re-pack)."""
+    import zipfile
+
+    from . import g5io as G
+
+    changed = []
+    with zipfile.ZipFile(args.src) as zf, zipfile.ZipFile(args.dst, "w", zipfile.ZIP_DEFLATED) as out:
+        for name in zf.namelist():
+            data = zf.read(name)
+            if name == "metaInfo" or name.startswith("Dashboard-"):
+                rebuilt = G.serialize(G.parse(data))
+                if rebuilt != data:
+                    changed.append(name)
+                data = rebuilt
+            info = zipfile.ZipInfo(name, date_time=time.localtime()[:6])
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.flag_bits |= 0x800
+            info.external_attr = 0o600 << 16
+            out.writestr(info, data)
+    print(json.dumps({"src": args.src, "dst": args.dst, "entries_changed": changed,
+                      "identical": not changed}, ensure_ascii=False, indent=2))
+
+
+def cmd_example(args):
+    print(json.dumps(EXAMPLE, ensure_ascii=False, indent=2))
+
+
+def cmd_import(args):
+    """Upload a jar to a running BI server and import it (the product's own RPC)."""
+    from . import importsv
+
+    try:
+        result = importsv.import_jar(args.jar, server=args.server, user=args.user,
+                                     password=args.password, overwrite=args.overwrite,
+                                     desktop_account=args.desktop_account,
+                                     desktop_password=args.desktop_password)
+    except importsv.ImportError_ as exc:
+        print(json.dumps({"ok": False, "code": exc.code, "detail": exc.detail},
+                         ensure_ascii=False, indent=2))
+        return 1
+    print(json.dumps({"ok": True, **result}, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_verify(args):
+    from . import verify
+
+    print(json.dumps(verify.verify_jar(args.path), ensure_ascii=False, indent=2))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="vdbi", description="Build vividime dashboard jars from JSON specs")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("build", help="build a page jar from a JSON spec")
+    p.add_argument("spec")
+    p.add_argument("-o", "--out", default=None)
+    p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("learn", help="re-mine the shipped pages into kb/ (fields + catalogue)")
+    p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
+    p.set_defaults(func=cmd_learn)
+
+    p = sub.add_parser("inspect", help="dump a jar / .db / .sqry / .conn")
+    p.add_argument("path")
+    p.set_defaults(func=cmd_inspect)
+
+    p = sub.add_parser("data", help="turn a TSV/CSV file into a spec data block")
+    p.add_argument("tsv")
+    p.add_argument("--name", default="查询1")
+    p.add_argument("--no-header", action="store_true")
+    p.set_defaults(func=cmd_data)
+
+    p = sub.add_parser("rewrite", help="re-serialise a jar's binary entries (round-trip proof)")
+    p.add_argument("src")
+    p.add_argument("dst")
+    p.set_defaults(func=cmd_rewrite)
+
+    p = sub.add_parser("example", help="print an example spec")
+    p.set_defaults(func=cmd_example)
+
+    p = sub.add_parser("verify", help="re-parse a generated jar and check its structure")
+    p.add_argument("path")
+    p.set_defaults(func=cmd_verify)
+
+    p = sub.add_parser("import", help="upload a generated jar into a running BI server")
+    p.add_argument("jar")
+    p.add_argument("--server", default="http://127.0.0.1:8090")
+    p.add_argument("--user", default="admin")
+    p.add_argument("--password", default="g5")
+    p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--desktop-account", default=None,
+                   help="desktop (club) account, used when the server asks for a desktop login")
+    p.add_argument("--desktop-password", default=None)
+    p.set_defaults(func=cmd_import)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+EXAMPLE = {
+    "name": "发动机节拍看板",
+    "size": [1000, 700],
+    "user": "admin",
+    "theme": "SYSTEM_CLASSIC_BLUE",
+    "data": {
+        "name": "发动机节拍",
+        "columns": [
+            {"name": "station_name", "label": "工位", "type": "string", "dim": True},
+            {"name": "shift", "label": "班次", "type": "string", "dim": True},
+            {"name": "cycle_time_s", "label": "节拍(秒)", "type": "number", "dim": False},
+        ],
+        "rows": [
+            ["OP10", "白班", 41.4],
+            ["OP20", "白班", 52.9],
+            ["OP30", "夜班", 47.2],
+        ],
+    },
+    "elements": [
+        {"kind": "text", "name": "标题", "pos": [40, 20], "size": [600, 40], "text": "发动机节拍看板"},
+        {"kind": "chart", "chart": "bar", "name": "图表1", "pos": [40, 80], "size": [600, 300],
+         "x": ["station_name"], "y": [{"col": "cycle_time_s", "agg": "avg", "label": "平均节拍"}],
+         "title": "各工位平均节拍"},
+        {"kind": "table", "name": "表格1", "pos": [40, 400], "size": [600, 240],
+         "cols": ["station_name", "shift", "cycle_time_s"], "title": "明细"},
+    ],
+}
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,126 @@
+{
+ "name": "实时节拍分析",
+ "size": [
+  1180,
+  760
+ ],
+ "user": "admin",
+ "theme": "SYSTEM_CLASSIC_BLUE",
+ "data": {
+  "mode": "live",
+  "name": "节拍实时查询",
+  "folder": "AI实时查询",
+  "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+  "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+  "sql": "select production_line, part_type, shift, cycle_time_s, standard_takt_s, is_qualified from vividime.engine_machining_takt",
+  "columns": [
+   {
+    "name": "production_line",
+    "type": "string"
+   },
+   {
+    "name": "part_type",
+    "type": "string"
+   },
+   {
+    "name": "shift",
+    "type": "string"
+   },
+   {
+    "name": "cycle_time_s",
+    "type": "number"
+   },
+   {
+    "name": "standard_takt_s",
+    "type": "number"
+   },
+   {
+    "name": "is_qualified",
+    "type": "bool"
+   }
+  ]
+ },
+ "elements": [
+  {
+   "kind": "text",
+   "name": "标题",
+   "pos": [
+    40,
+    20
+   ],
+   "size": [
+    700,
+    40
+   ],
+   "text": "实时取数验证（连库查询）"
+  },
+  {
+   "kind": "chart",
+   "chart": "bar",
+   "name": "各产线平均节拍",
+   "pos": [
+    40,
+    80
+   ],
+   "size": [
+    540,
+    320
+   ],
+   "x": [
+    "production_line"
+   ],
+   "y": [
+    {
+     "col": "cycle_time_s",
+     "agg": "avg",
+     "label": "平均节拍(秒)"
+    }
+   ],
+   "title": "各产线平均节拍"
+  },
+  {
+   "kind": "chart",
+   "chart": "pie",
+   "name": "零件类型占比",
+   "pos": [
+    600,
+    80
+   ],
+   "size": [
+    520,
+    320
+   ],
+   "x": [
+    "part_type"
+   ],
+   "y": [
+    {
+     "col": "cycle_time_s",
+     "agg": "count",
+     "label": "工单数"
+    }
+   ],
+   "title": "零件类型占比"
+  },
+  {
+   "kind": "table",
+   "name": "明细表",
+   "pos": [
+    40,
+    420
+   ],
+   "size": [
+    1080,
+    300
+   ],
+   "cols": [
+    "production_line",
+    "part_type",
+    "shift",
+    "cycle_time_s",
+    "is_qualified"
+   ],
+   "title": "实时明细"
+  }
+ ]
+}

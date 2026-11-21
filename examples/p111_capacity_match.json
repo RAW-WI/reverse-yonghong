@@ -1,0 +1,387 @@
+{
+ "name": "P111产能匹配分析",
+ "size": [
+  1180,
+  780
+ ],
+ "user": "admin",
+ "theme": "SYSTEM_CLASSIC_BLUE",
+ "data": {
+  "mode": "live",
+  "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+  "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+  "queries": [
+   {
+    "name": "P111一线产能趋势",
+    "folder": "质量数据",
+    "sql": "select stat_month_label, stat_month, demand_total, capacity_total, gap from vividime.ads_qos_p111_capacity_trend where line_group='电控一线' order by stat_month",
+    "columns": [
+     {
+      "name": "stat_month_label",
+      "type": "string"
+     },
+     {
+      "name": "demand_total",
+      "type": "number"
+     },
+     {
+      "name": "capacity_total",
+      "type": "number"
+     },
+     {
+      "name": "gap",
+      "type": "number"
+     }
+    ]
+   },
+   {
+    "name": "P111一线产能明细",
+    "folder": "质量数据",
+    "sql": "select sort_no as 序号, item as 项目, `2025年8月`, `2025年9月`, `2025年10月`, `2025年11月`, `2025年12月`, `2026年1月`, `2026年2月`, `2026年3月`, `2026年4月`, `2026年5月`, `2026年6月`, `2026年7月` from vividime.ads_qos_p111_capacity_matrix where line_group='电控一线' order by sort_no",
+    "columns": [
+     {
+      "name": "序号",
+      "type": "number"
+     },
+     {
+      "name": "项目",
+      "type": "string"
+     },
+     {
+      "name": "2025年8月",
+      "type": "string"
+     },
+     {
+      "name": "2025年9月",
+      "type": "string"
+     },
+     {
+      "name": "2025年10月",
+      "type": "string"
+     },
+     {
+      "name": "2025年11月",
+      "type": "string"
+     },
+     {
+      "name": "2025年12月",
+      "type": "string"
+     },
+     {
+      "name": "2026年1月",
+      "type": "string"
+     },
+     {
+      "name": "2026年2月",
+      "type": "string"
+     },
+     {
+      "name": "2026年3月",
+      "type": "string"
+     },
+     {
+      "name": "2026年4月",
+      "type": "string"
+     },
+     {
+      "name": "2026年5月",
+      "type": "string"
+     },
+     {
+      "name": "2026年6月",
+      "type": "string"
+     },
+     {
+      "name": "2026年7月",
+      "type": "string"
+     }
+    ]
+   },
+   {
+    "name": "P111二三线产能趋势",
+    "folder": "质量数据",
+    "sql": "select stat_month_label, stat_month, demand_total, capacity_total, gap from vividime.ads_qos_p111_capacity_trend where line_group='电控二三线' order by stat_month",
+    "columns": [
+     {
+      "name": "stat_month_label",
+      "type": "string"
+     },
+     {
+      "name": "demand_total",
+      "type": "number"
+     },
+     {
+      "name": "capacity_total",
+      "type": "number"
+     },
+     {
+      "name": "gap",
+      "type": "number"
+     }
+    ]
+   },
+   {
+    "name": "P111二三线产能明细",
+    "folder": "质量数据",
+    "sql": "select sort_no as 序号, item as 项目, `2025年8月`, `2025年9月`, `2025年10月`, `2025年11月`, `2025年12月`, `2026年1月`, `2026年2月`, `2026年3月`, `2026年4月`, `2026年5月`, `2026年6月`, `2026年7月` from vividime.ads_qos_p111_capacity_matrix where line_group='电控二三线' order by sort_no",
+    "columns": [
+     {
+      "name": "序号",
+      "type": "number"
+     },
+     {
+      "name": "项目",
+      "type": "string"
+     },
+     {
+      "name": "2025年8月",
+      "type": "string"
+     },
+     {
+      "name": "2025年9月",
+      "type": "string"
+     },
+     {
+      "name": "2025年10月",
+      "type": "string"
+     },
+     {
+      "name": "2025年11月",
+      "type": "string"
+     },
+     {
+      "name": "2025年12月",
+      "type": "string"
+     },
+     {
+      "name": "2026年1月",
+      "type": "string"
+     },
+     {
+      "name": "2026年2月",
+      "type": "string"
+     },
+     {
+      "name": "2026年3月",
+      "type": "string"
+     },
+     {
+      "name": "2026年4月",
+      "type": "string"
+     },
+     {
+      "name": "2026年5月",
+      "type": "string"
+     },
+     {
+      "name": "2026年6月",
+      "type": "string"
+     },
+     {
+      "name": "2026年7月",
+      "type": "string"
+     }
+    ]
+   }
+  ]
+ },
+ "elements": [
+  {
+   "kind": "text",
+   "name": "标题",
+   "text": "3、P111产能匹配分析",
+   "pos": [
+    20,
+    4
+   ],
+   "size": [
+    520,
+    34
+   ]
+  },
+  {
+   "kind": "text",
+   "name": "一线图标题",
+   "text": "电控一线（EDS2、EDS2-AB）产能匹配分析",
+   "pos": [
+    20,
+    58
+   ],
+   "size": [
+    1140,
+    26
+   ]
+  },
+  {
+   "kind": "chart",
+   "name": "一线图",
+   "query": 0,
+   "chart": "bar",
+   "pos": [
+    20,
+    84
+   ],
+   "size": [
+    1140,
+    276
+   ],
+   "x": [
+    "stat_month_label"
+   ],
+   "series": [
+    {
+     "col": "capacity_total",
+     "agg": "sum",
+     "type": "bar",
+     "label": "电控一线产能",
+     "color": "#00A0E9"
+    },
+    {
+     "col": "gap",
+     "agg": "sum",
+     "type": "bar",
+     "label": "产能缺口",
+     "color": "#FFC000"
+    },
+    {
+     "col": "demand_total",
+     "agg": "sum",
+     "type": "line",
+     "label": "需求合计",
+     "color": "#2E75B6"
+    }
+   ]
+  },
+  {
+   "kind": "table",
+   "name": "一线表",
+   "query": 1,
+   "pos": [
+    20,
+    370
+   ],
+   "size": [
+    1140,
+    320
+   ],
+   "cols": [
+    "序号",
+    "项目",
+    "2025年8月",
+    "2025年9月",
+    "2025年10月",
+    "2025年11月",
+    "2025年12月",
+    "2026年1月",
+    "2026年2月",
+    "2026年3月",
+    "2026年4月",
+    "2026年5月",
+    "2026年6月",
+    "2026年7月"
+   ],
+   "line_num": false
+  },
+  {
+   "kind": "text",
+   "name": "二三线图标题",
+   "text": "电控二、三线（EDS2-B、EDS2-AC）产能匹配分析",
+   "pos": [
+    20,
+    58
+   ],
+   "size": [
+    1140,
+    26
+   ]
+  },
+  {
+   "kind": "chart",
+   "name": "二三线图",
+   "query": 2,
+   "chart": "bar",
+   "pos": [
+    20,
+    84
+   ],
+   "size": [
+    1140,
+    276
+   ],
+   "x": [
+    "stat_month_label"
+   ],
+   "series": [
+    {
+     "col": "capacity_total",
+     "agg": "sum",
+     "type": "bar",
+     "label": "产能合计",
+     "color": "#00A0E9"
+    },
+    {
+     "col": "gap",
+     "agg": "sum",
+     "type": "bar",
+     "label": "产能缺口",
+     "color": "#FFC000"
+    },
+    {
+     "col": "demand_total",
+     "agg": "sum",
+     "type": "line",
+     "label": "需求合计",
+     "color": "#2E75B6"
+    }
+   ]
+  },
+  {
+   "kind": "table",
+   "name": "二三线表",
+   "query": 3,
+   "pos": [
+    20,
+    370
+   ],
+   "size": [
+    1140,
+    320
+   ],
+   "cols": [
+    "序号",
+    "项目",
+    "2025年8月",
+    "2025年9月",
+    "2025年10月",
+    "2025年11月",
+    "2025年12月",
+    "2026年1月",
+    "2026年2月",
+    "2026年3月",
+    "2026年4月",
+    "2026年5月",
+    "2026年6月",
+    "2026年7月"
+   ],
+   "line_num": false
+  }
+ ],
+ "tabs": [
+  {
+   "label": "电控一线",
+   "elements": [
+    "一线图标题",
+    "一线图",
+    "一线表"
+   ]
+  },
+  {
+   "label": "电控二、三线",
+   "elements": [
+    "二三线图标题",
+    "二三线图",
+    "二三线表"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,299 @@
+{
+ "name": "型砂分析",
+ "size": [
+  1366,
+  860
+ ],
+ "user": "admin",
+ "theme": "SYSTEM_CLASSIC_BLUE",
+ "data": {
+  "mode": "live",
+  "folder": "质量数据",
+  "name": "型砂分析明细查询",
+  "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+  "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+  "sql": "select `id` as `序号`, `factory_name` as `工厂名称`, `workshop_name` as `车间名称`, `production_line` as `生产线`, `process_code` as `工序代码`, `device_id` as `设备号`, `inspect_time` as `检测日期`, `batch` as `批次`, `sand_type` as `覆膜砂型号`, `gas_volume_1` as `发气量1`, `gas_volume_2` as `发气量2`, `gas_volume_3` as `发气量3`, `gas_volume_avg` as `发气量_均值`, `strength_1` as `常温抗弯强度1`, `strength_2` as `常温抗弯强度2`, `strength_3` as `常温抗弯强度3`, `strength_avg` as `常温抗弯强度_均值`, `inspection_type` as `检测类型`, `qualified` as `是否合格`, `strength_hot_1` as `热态抗弯强度1`, `strength_hot_2` as `热态抗弯强度2`, `strength_hot_3` as `热态抗弯强度3`, `strength_hot_avg` as `热态抗弯强度_均值`, `granularity_20` as `粒度20`, `granularity_30` as `粒度30`, `granularity_40` as `粒度40`, `granularity_50` as `粒度50`, `granularity_70` as `粒度70`, `granularity_100` as `粒度100`, `granularity_140` as `粒度140`, `granularity_200` as `粒度200`, `granularity_270` as `粒度270`, `granularity_batholith` as `粒度底盘`, `granularity_sum_sand` as `砂总量`, `granularity_sum` as `粒度`, `before_loss_ignition` as `灼减前`, `after_loss_ignition` as `灼减后`, `loss_ignition` as `灼减量`, `liquidity_1` as `流动性1`, `melting_point_1` as `熔点1`, `operator` as `操作者`, `import_time` as `录入时间`, `mes_mark` as `MesMark` from vividime.ads_qos_sand_analysis where 1=1 <STIME> and inspect_time >= ?{STIME} </STIME> <ETIME> and inspect_time <= ?{ETIME} </ETIME> <LINE> and production_line = ?{LINE} </LINE> <TYPE> and inspection_type = ?{TYPE} </TYPE> order by inspect_time desc",
+  "columns": [
+   {
+    "name": "序号",
+    "type": "string"
+   },
+   {
+    "name": "工厂名称",
+    "type": "string"
+   },
+   {
+    "name": "车间名称",
+    "type": "string"
+   },
+   {
+    "name": "生产线",
+    "type": "string"
+   },
+   {
+    "name": "工序代码",
+    "type": "string"
+   },
+   {
+    "name": "设备号",
+    "type": "string"
+   },
+   {
+    "name": "检测日期",
+    "type": "string"
+   },
+   {
+    "name": "批次",
+    "type": "string"
+   },
+   {
+    "name": "覆膜砂型号",
+    "type": "string"
+   },
+   {
+    "name": "发气量1",
+    "type": "string"
+   },
+   {
+    "name": "发气量2",
+    "type": "string"
+   },
+   {
+    "name": "发气量3",
+    "type": "string"
+   },
+   {
+    "name": "发气量_均值",
+    "type": "string"
+   },
+   {
+    "name": "常温抗弯强度1",
+    "type": "string"
+   },
+   {
+    "name": "常温抗弯强度2",
+    "type": "string"
+   },
+   {
+    "name": "常温抗弯强度3",
+    "type": "string"
+   },
+   {
+    "name": "常温抗弯强度_均值",
+    "type": "string"
+   },
+   {
+    "name": "检测类型",
+    "type": "string"
+   },
+   {
+    "name": "是否合格",
+    "type": "string"
+   },
+   {
+    "name": "热态抗弯强度1",
+    "type": "string"
+   },
+   {
+    "name": "热态抗弯强度2",
+    "type": "string"
+   },
+   {
+    "name": "热态抗弯强度3",
+    "type": "string"
+   },
+   {
+    "name": "热态抗弯强度_均值",
+    "type": "string"
+   },
+   {
+    "name": "粒度20",
+    "type": "string"
+   },
+   {
+    "name": "粒度30",
+    "type": "string"
+   },
+   {
+    "name": "粒度40",
+    "type": "string"
+   },
+   {
+    "name": "粒度50",
+    "type": "string"
+   },
+   {
+    "name": "粒度70",
+    "type": "string"
+   },
+   {
+    "name": "粒度100",
+    "type": "string"
+   },
+   {
+    "name": "粒度140",
+    "type": "string"
+   },
+   {
+    "name": "粒度200",
+    "type": "string"
+   },
+   {
+    "name": "粒度270",
+    "type": "string"
+   },
+   {
+    "name": "粒度底盘",
+    "type": "string"
+   },
+   {
+    "name": "砂总量",
+    "type": "string"
+   },
+   {
+    "name": "粒度",
+    "type": "string"
+   },
+   {
+    "name": "灼减前",
+    "type": "string"
+   },
+   {
+    "name": "灼减后",
+    "type": "string"
+   },
+   {
+    "name": "灼减量",
+    "type": "string"
+   },
+   {
+    "name": "流动性1",
+    "type": "string"
+   },
+   {
+    "name": "熔点1",
+    "type": "string"
+   },
+   {
+    "name": "操作者",
+    "type": "string"
+   },
+   {
+    "name": "录入时间",
+    "type": "string"
+   },
+   {
+    "name": "MesMark",
+    "type": "string"
+   }
+  ],
+  "params": [
+   {
+    "name": "STIME",
+    "dtype": 2
+   },
+   {
+    "name": "ETIME",
+    "dtype": 2
+   },
+   {
+    "name": "LINE",
+    "dtype": 2
+   },
+   {
+    "name": "TYPE",
+    "dtype": 2
+   }
+  ]
+ },
+ "elements": [
+  {
+   "kind": "text",
+   "name": "标题",
+   "text": "型砂分析",
+   "pos": [
+    20,
+    10
+   ],
+   "size": [
+    300,
+    34
+   ]
+  },
+  {
+   "kind": "text",
+   "name": "条件提示",
+   "text": "参数：开始时间 / 结束时间 / 铸造产线 / 检测类型（页面打开时填，或点「刷新参数」）",
+   "pos": [
+    20,
+    50
+   ],
+   "size": [
+    1000,
+    26
+   ],
+   "color": "#888888"
+  },
+  {
+   "kind": "table",
+   "name": "明细表",
+   "query": 0,
+   "pos": [
+    20,
+    86
+   ],
+   "size": [
+    1320,
+    750
+   ],
+   "cols": [
+    "序号",
+    "工厂名称",
+    "车间名称",
+    "生产线",
+    "工序代码",
+    "设备号",
+    "检测日期",
+    "批次",
+    "覆膜砂型号",
+    "发气量1",
+    "发气量2",
+    "发气量3",
+    "发气量_均值",
+    "常温抗弯强度1",
+    "常温抗弯强度2",
+    "常温抗弯强度3",
+    "常温抗弯强度_均值",
+    "检测类型",
+    "是否合格",
+    "热态抗弯强度1",
+    "热态抗弯强度2",
+    "热态抗弯强度3",
+    "热态抗弯强度_均值",
+    "粒度20",
+    "粒度30",
+    "粒度40",
+    "粒度50",
+    "粒度70",
+    "粒度100",
+    "粒度140",
+    "粒度200",
+    "粒度270",
+    "粒度底盘",
+    "砂总量",
+    "粒度",
+    "灼减前",
+    "灼减后",
+    "灼减量",
+    "流动性1",
+    "熔点1",
+    "操作者",
+    "录入时间",
+    "MesMark"
+   ],
+   "line_num": false,
+   "col_width": 110,
+   "rows_per_page": 200
+  }
+ ]
+}
