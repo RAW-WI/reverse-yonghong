@@ -1,0 +1,81 @@
+{
+  "name": "电压趋势",
+  "size": [
+    1180,
+    680
+  ],
+  "user": "admin",
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "data": {
+    "mode": "live",
+    "name": "电压趋势实时查询",
+    "folder": "质量数据",
+    "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+    "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+    "sql": "select date_format(t.stat_date, '%y%m') as 月份, max(case when t.bus_name = '1#母线' then t.voltage end) as 母线1电压, max(case when t.bus_name = '2#母线' then t.voltage end) as 母线2电压 from vividime.ads_qos_voltage_trend t group by date_format(t.stat_date, '%y%m') order by 月份",
+    "columns": [
+      {
+        "name": "月份",
+        "type": "string",
+        "label": "月份"
+      },
+      {
+        "name": "母线1电压",
+        "type": "number",
+        "label": "1#母线电压(V)"
+      },
+      {
+        "name": "母线2电压",
+        "type": "number",
+        "label": "2#母线电压(V)"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "kind": "text",
+      "name": "标题",
+      "text": "电压趋势",
+      "pos": [
+        20,
+        12
+      ],
+      "size": [
+        700,
+        34
+      ],
+      "font_size": 18
+    },
+    {
+      "kind": "chart",
+      "chart": "line",
+      "name": "电压趋势折线图",
+      "title": "各母线月度电压（V）2025-12～2026-11｜蓝 1#母线 · 橙 2#母线",
+      "pos": [
+        20,
+        58
+      ],
+      "size": [
+        1120,
+        580
+      ],
+      "x": [
+        "月份"
+      ],
+      "y": [
+        {
+          "col": "母线1电压",
+          "agg": "avg",
+          "label": "1#母线电压",
+          "color": "#2E86DE"
+        },
+        {
+          "col": "母线2电压",
+          "agg": "avg",
+          "label": "2#母线电压",
+          "color": "#E67E22"
+        }
+      ]
+    }
+  ]
+}

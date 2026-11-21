@@ -1,0 +1,164 @@
+{
+  "name": "型砂分析-参数版",
+  "filter_bar": false,
+  "data": {
+    "name": "型砂参数查询",
+    "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+    "sql": "select `id` as `序号`, `factory_name` as `工厂名称`, `workshop_name` as `车间名称`, `production_line` as `生产线`, `inspect_time` as `检测日期`, `inspection_type` as `检测类型`, `sand_type` as `覆膜砂型号`, `gas_volume_1` as `发气量1`, `strength_1` as `常温抗弯强度1` from vividime.ads_qos_sand_analysis where 1=1 <production_line> and `production_line` = ?{production_line} </production_line> <inspection_type> and `inspection_type` = ?{inspection_type} </inspection_type> order by `inspect_time` desc",
+    "mode": "live",
+    "params": [
+      {
+        "name": "production_line",
+        "dtype": 2
+      },
+      {
+        "name": "inspection_type",
+        "dtype": 2
+      }
+    ],
+    "columns": [
+      {
+        "name": "序号",
+        "logical": "string"
+      },
+      {
+        "name": "工厂名称",
+        "logical": "string"
+      },
+      {
+        "name": "车间名称",
+        "logical": "string"
+      },
+      {
+        "name": "生产线",
+        "logical": "string"
+      },
+      {
+        "name": "检测日期",
+        "logical": "string"
+      },
+      {
+        "name": "检测类型",
+        "logical": "string"
+      },
+      {
+        "name": "覆膜砂型号",
+        "logical": "string"
+      },
+      {
+        "name": "发气量1",
+        "logical": "string"
+      },
+      {
+        "name": "常温抗弯强度1",
+        "logical": "string"
+      }
+    ],
+    "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+    "folder": "质量数据"
+  },
+  "elements": [
+    {
+      "kind": "text",
+      "name": "标题",
+      "text": "型砂分析（参数版）",
+      "pos": [
+        16,
+        10
+      ],
+      "size": [
+        460,
+        34
+      ],
+      "font_size": 18
+    },
+    {
+      "kind": "list",
+      "name": "产线参数",
+      "col": "生产线",
+      "label": "铸造产线",
+      "param": "production_line",
+      "values": [
+        "铸造一线"
+      ],
+      "default_first": true,
+      "pos": [
+        16,
+        56
+      ],
+      "size": [
+        200,
+        34
+      ]
+    },
+    {
+      "kind": "combo",
+      "name": "类型参数",
+      "col": "检测类型",
+      "label": "检测类型",
+      "param": "inspection_type",
+      "values": [
+        "砂型分析"
+      ],
+      "default_first": true,
+      "pos": [
+        230,
+        56
+      ],
+      "size": [
+        200,
+        34
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "明细表",
+      "pos": [
+        16,
+        100
+      ],
+      "size": [
+        1330,
+        760
+      ],
+      "columns": [
+        {
+          "name": "序号",
+          "logical": "string"
+        },
+        {
+          "name": "工厂名称",
+          "logical": "string"
+        },
+        {
+          "name": "车间名称",
+          "logical": "string"
+        },
+        {
+          "name": "生产线",
+          "logical": "string"
+        },
+        {
+          "name": "检测日期",
+          "logical": "string"
+        },
+        {
+          "name": "检测类型",
+          "logical": "string"
+        },
+        {
+          "name": "覆膜砂型号",
+          "logical": "string"
+        },
+        {
+          "name": "发气量1",
+          "logical": "string"
+        },
+        {
+          "name": "常温抗弯强度1",
+          "logical": "string"
+        }
+      ]
+    }
+  ]
+}

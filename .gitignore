@@ -17,4 +17,6 @@ Kettle中转配置*/**/logs/
 __pycache__/
 *.pyc
 *.DS_Store
-jdy-main
+
+# ── 第三方参考源码 jdy-main/：外部项目拷贝，不属于本仓库内容，整个目录不入版本库 ──
+jdy-main/

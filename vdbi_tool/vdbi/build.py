@@ -415,7 +415,8 @@ COMBO_DONOR_ELEMENT = "Chart24"
 PARAM_DONOR_PAGE = os.path.join(DEFAULT_BIHOME, "dashboard",
                                 "__typical_function_demonstration_file__", "__filter_data_file__.db")
 PARAM_DONOR = {"list": "select1", "date": "dateFilter1", "commit": "submit1",
-               "filterlist": "selectList1", "tree": "treeParam1"}
+               "filterlist": "selectList1", "tree": "treeParam1",
+               "combo": "droplist1", "textparam": "input1"}
 #: ``g5.chart.aesthetic.DefColorGuide`` (a plain ARGB int32 on ``color``)
 I_COLOR_GUIDE = 503
 #: ``g5.db.chart.ColorInfo``
@@ -456,6 +457,19 @@ def _paint(ycol, mtype: int, color=None):
         G.set_(info, "color", G.INFO(I_COLOR_GUIDE, [("color", G.I(argb(color)))]))
     else:
         G.set_(guide, "color", G.I(argb(color)))
+
+
+def _tip_format(spec):
+    """Tooltip template in the product's syntax: ``列名:{col['输出列名']}``."""
+    xs = spec.get("x") or []
+    lines = []
+    if xs:
+        lines.append("%s:{col['%s']}" % (xs[0], xs[0]))
+    for measure in spec.get("y", []):
+        if isinstance(measure, str):
+            measure = {"col": measure}
+        lines.append("%s:{col['%s']}" % (measure.get("label", measure["col"]), measure["col"]))
+    return "\n".join(lines)
 
 
 def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
@@ -508,7 +522,30 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         _ensure_colinfo(sub, measure["col"], column_types.get(measure["col"], "number"))
         G.set_(sub, "uname", G.S(measure.get("label", measure["col"])))
         G.set_(sub, "total", G.INFO(AGG[measure.get("agg", "sum")], []))
+        # every measure inherits the *same* DefColorGuide from the template, so a
+        # multi-series chart paints all lines in one colour unless the spec names
+        # one (y[].color).  Same helper the combo-chart path uses.
+        _paint(y, mtype, measure.get("color"))
+        # the cloned mark still carries the donor page's tooltip text
+        # ("产品种类:{col['产品种类']}"); point it at *this* chart's columns.
+        mopt = G.get(y, "mopt")
+        if mopt is not None:
+            tip = _tip_format(spec)
+            for key in ("defTipFormat", "tipFmt"):
+                if G.get(mopt, key) is not None:
+                    G.set_(mopt, key, G.S(tip))
         ycols.append(y)
+    # ---- legend ---------------------------------------------------------
+    # The donor template omits LegendOpt.visible, which the product reads as
+    # "hidden"; a multi-measure chart then shows coloured lines nobody can name.
+    if cinfo is not None:
+        legends_opt = G.get(cinfo, "legends")
+        if legends_opt is not None:
+            G.set_(legends_opt, "visible", G.B(True))
+        for pair in G.get(cinfo, "legend") or []:
+            opt = G.get(pair, "opt")
+            if opt is not None:
+                G.set_(opt, "visible", G.B(True))
     if spec.get("series"):
         return make_combo_chart(spec, qref, column_types, bihome)
 
@@ -688,13 +725,19 @@ def make_table(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     # refreshes the table.  The shipped demo pages never carry this key.
     model = (model[0], model[1], [(k, v) for (k, v) in model[2] if k != "exc"])
     G.set_(node, "model", model)
-    # ``rtqinfo`` is the asset a 319 refresh re-executes.  It is a *plain
-    # AssetRef*, so it must be replaced wholesale (never patched via set_),
-    # and it must carry the same assetId as ``qinfos[0].src`` or the refresh
-    # resolves a different/absent asset.
-    model = (model[0], model[1],
-             [(k, deep(G.get(qi, "src")) if k == "rtqinfo" else v) for (k, v) in model[2]])
-    G.set_(node, "model", model)
+    # ``rtqinfo`` is a ``QInfo`` wrapper (not a bare AssetRef): keep its shape
+    # and only re-point the nested ``src`` at the same asset as ``qinfos[0]``.
+    # Replacing it with a bare AssetRef makes the server reject the page with
+    # ``AssetRef cannot be cast to QInfo``.
+    rt = _find_child(model, "rtqinfo")
+    if rt is not None:
+        # ``rtqinfo`` is the QInfo the first execution / 319 refresh uses.  Its
+        # ``src`` and its ``cols`` must both match the binding in ``qinfos[0]``:
+        # a stale column list makes the server skip the element at page open.
+        G.set_(rt, "src", deep(G.get(qi, "src")))
+        cols = G.get(qi, "cols")
+        if cols is not None:
+            G.set_(rt, "cols", deep(cols))
     return node
 
 
@@ -737,12 +780,22 @@ def _rename_cols(node, name, dtype="string"):
 I_PARAM_INFO = 52   # g5.db.ParamInfo
 
 
-def INFO_PARAM_INFO(name, col=None):
-    """Page-level parameter declaration (``Dashboard.params``)."""
+def INFO_PARAM_INFO(name, col=None, values=None, multi=False):
+    """Page-level parameter declaration (``Dashboard.params``).
+
+    ``values`` seeds the parameter so the page can run once on open (the
+    product otherwise waits for the user to submit).  This is the same field
+    the UI's 「默认值」 checkbox writes.
+    """
     dtype = 2
-    entries = [("isAdvance", G.B(False)), ("editable", G.B(True)), ("name", G.S(name)),
-               ("direct", G.BY(1)), ("dtype", G.BY(dtype)), ("strategy", G.B(True)),
-               ("defaultType", G.BY(0))]
+    entries = [("isAdvance", G.B(False)), ("editable", G.B(True))]
+    if values:
+        entries.append(("values", G.ARR([G.S(v) for v in values])))
+    entries += [("name", G.S(name)), ("direct", G.BY(1)), ("dtype", G.BY(dtype)),
+                ("strategy", G.B(True))]
+    if multi:
+        entries.append(("multi", G.B(True)))
+    entries.append(("defaultType", G.BY(0)))
     return G.INFO(I_PARAM_INFO, entries)
 
 
@@ -777,6 +830,63 @@ def make_filter(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     return node
 
 
+def make_param(spec, kind, qref, column_types):
+    """A *parameter* control（列表参数 / 下拉参数 / 日期参数）。
+
+    Cloned from the shipped 「不同控件示例」 page so the widget keeps the
+    product's **default style** (no colour/font overrides) — restyling later
+    can then be done once in the theme.  Only the bound column and the seeded
+    values are rewritten.
+    """
+    tpl = {"list": "param_list.bin", "combo": "param_combo.bin",
+           "date": "param_date.bin", "textparam": "param_date.bin"}[kind]
+    node = G.parse(open(os.path.join(TPL_DIR, tpl), "rb").read())
+    model = G.get(node, "model")
+    G.set_(model, "name", G.S(spec["name"]))
+    if G.get(model, "title") is not None and spec.get("label"):
+        G.set_(model, "title", G.S(spec["label"]))
+    _place_filter(node, spec)
+    holder = G.get(model, "pqinfo")
+    if holder is not None:
+        G.set_(holder, "src", deep(qref))
+        _rename_cols(holder, spec["col"], column_types.get(spec["col"], "string"))
+        gcol = G.get(holder, "value")
+        gcol = G.get(gcol, "col") if gcol is not None else None
+        if gcol is not None:
+            for key in ("view", "dlvl"):
+                if G.get(gcol, key) is not None:
+                    G.set_(gcol, key, G.S("") if key == "view" else G.SH(0))
+        attrs = G.get(model, "attrs")
+        vals = spec.get("values")
+        if vals is None and spec.get("value") is not None:
+            vals = [spec["value"]]
+        if vals is not None:
+            sl = G.get(model, "selectList")
+            if sl is not None:
+                proto = None
+                for _k, _v in (G.get(sl, "vals") or ("arr", []))[1]:
+                    proto = _v
+                    break
+                items = []
+                for v in vals:
+                    if proto is not None:
+                        item = deep(proto); G.set_(item, "val", G.S(str(v)))
+                    else:
+                        item = G.INFO(92, [("val", G.S(str(v))), ("type", G.I(1))])
+                    items.append(item)
+                G.set_(sl, "vals", G.ARR(items))
+                G.set_(sl, "dtype", G.I(0)); G.set_(sl, "lbdtype", G.I(0))
+                if G.get(model, "totalRows") is not None:
+                    G.set_(model, "totalRows", G.I(len(vals)))
+            dv = G.get(model, "defValAttrs") or (G.get(attrs, "defValAttrs") if attrs is not None else None)
+            if dv is not None:
+                G.set_(dv, "defalutSel", G.B(bool(spec.get("default_first", True))))
+        if attrs is not None and G.get(attrs, "submit") is not None:
+            G.set_(attrs, "submit", G.B(True))
+    _rebind_assets(model, qref)
+    return node
+
+
 def make_commit(spec, params, bihome=DEFAULT_BIHOME):
     """A 查询/提交 button that refreshes every parameter listed in ``params``."""
     node = load_page_element(PARAM_DONOR_PAGE, PARAM_DONOR["commit"])
@@ -791,6 +901,8 @@ def make_commit(spec, params, bihome=DEFAULT_BIHOME):
     G.set_(info, "name", G.S(spec.get("label", "查询")))
     G.set_(info, "selectedOptions", G.MAP_STD(
         [(name, G.S(uid)) for name, uid in params]))
+    G.set_(info, "commitType", G.I(2))
+    G.set_(model, "commitModel", G.INFO(1575, [("commitType", G.I(2)), ("name", G.S(""))]))
     G.set_(model, "commitModels", G.ARR([info]))
     return node
 
@@ -847,6 +959,10 @@ def make_element(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         return make_filter(spec, qref, column_types, bihome)
     if kind == "filterlist":
         return make_filter(dict(spec, filter="filterlist"), qref, column_types, bihome)
+    if kind == "combo":
+        return make_param(spec, "combo", qref, column_types)
+    if kind == "textparam":
+        return make_param(spec, "textparam", qref, column_types)
     if kind == "barfilter":
         return filterbar.make_filter(spec.get("filter", "filterlist"), spec, qref)
     if kind == "barcommit":
@@ -902,12 +1018,24 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
         ct_i = column_types[index] if isinstance(column_types, list) else column_types
         node = make_element(item, qref_i, ct_i, bihome)
         depth += 3
-        G.set_(G.get(node, "model"), "depth", G.SH(depth))
+        mdl = G.get(node, "model")
+        G.set_(mdl, "depth", G.SH(depth))
+        if G.get(mdl, "id") is None:
+            G.set_(mdl, "id", G.S(str(uuid.uuid4())))
         elems.append((item["name"], node))
         models[item["name"]] = G.get(node, "model")
-        if item.get("kind") in ("list", "date", "filterlist", "tree") and not filter_bar:
-            params.append((item["name"], G.val(G.get(node, "id"))))
-            param_infos.append(INFO_PARAM_INFO(item["name"], item.get("col")))
+        if item.get("kind") in ("list", "date", "filterlist", "tree",
+                                "combo", "textparam") and not filter_bar:
+            # the page parameter is named after the *query* parameter; the
+            # element keeps its own name (same-name would raise
+            # InvalidDependenceException on the server).
+            pname = item.get("param") or item["name"]
+            params.append((pname, G.val(G.get(mdl, "id"))))
+            default = item.get("default")
+            param_infos.append(INFO_PARAM_INFO(
+                pname, item.get("col"),
+                values=None if default in (None, "") else [default],
+                multi=bool(item.get("multi"))))
         leaves["Element/%s.element" % item["name"]] = G.INFO(I_INFO_FILE, [("changeTS", G.L(ts))])
     if param_infos:
         G.set_(base, "params", G.ARR(param_infos))
@@ -916,7 +1044,10 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
     if commit and (params or filter_bar):
         node = filterbar.make_commit(commit) if filter_bar else make_commit(commit, params, bihome)
         depth += 3
-        G.set_(G.get(node, "model"), "depth", G.SH(depth))
+        mdl = G.get(node, "model")
+        G.set_(mdl, "depth", G.SH(depth))
+        if G.get(mdl, "id") is None:
+            G.set_(mdl, "id", G.S(str(uuid.uuid4())))
         elems.append((commit["name"], node))
         models[commit["name"]] = G.get(node, "model")
         leaves["Element/%s.element" % commit["name"]] = G.INFO(I_INFO_FILE, [("changeTS", G.L(ts))])

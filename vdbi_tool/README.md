@@ -6,7 +6,12 @@
 - 输出：可直接在永洪 BI 里导入的 `.jar`
 - 不依赖任何第三方库（只用 Python 标准库），也不依赖运行中的 BI 服务端
 
-配套的格式说明与逆向结论见 [`docs/逆向报告.md`](../docs/逆向报告.md)。
+配套文档：
+
+- [`docs/报表开发手册.md`](../docs/报表开发手册.md)：**照着做就能出页面**（spec 速查 / 参数 vs 过滤 / 12 条坑 / 验证流程）
+- [`docs/筛选组件实现.md`](../docs/筛选组件实现.md)：筛选控件反编译级源码分析（351→401→319→SQL）
+- [`docs/逆向报告.md`](../docs/逆向报告.md)：二进制格式、机制、跨版本、验证方式
+- [`kb/09-套路库.md`](../kb/09-套路库.md)：句式与模板（§11 参数化、§12 数据筛选）
 
 ---
 
@@ -224,6 +229,34 @@ python3 -m unittest discover -s tests -v
 - 参数无值时整块消失；`?{NAME}` 由产品替换成带引号的字面量（别再自己加引号）；
 - 块前必须有 `where`（`where 1=1` 最省事）；
 - 页面打开时会弹「参数」对话框要求填值，填完即执行过滤后的 SQL。
+
+### 画布筛选条（下拉/日期 + 查询按钮）
+
+`"filter_bar": true` 时按「参考 `报告页面/发动机节拍详细数据.jar`」的配方生成筛选条页面：
+
+```jsonc
+{
+  "filter_bar": true,
+  "elements": [
+    {"kind": "text", "name": "标题", "text": "…", "pos": [16,10], "size": [520,30]},
+    {"kind": "barfilter", "filter": "filterlist", "name": "产线过滤", "col": "生产线",
+     "title": "铸造产线", "pos": [16,56], "size": [236,34]},
+    {"kind": "barfilter", "filter": "date", "name": "日期过滤", "col": "检测日期",
+     "col_type": "date", "title": "检测日期", "pos": [516,56], "size": [236,34]},
+    {"kind": "table", "name": "明细表", "pos": [16,104], "size": [1330,760], "columns": "all"}
+  ],
+  "commit": {"name": "查询", "label": "查 询", "pos": [770,56], "size": [88,34]}
+}
+```
+
+要点：
+- 页面标量自动写 `hasFilterArea=False / filterArea=1 / filterAreaSize=0 / commitType=-1`；
+- 过滤器 `fqinfo.src` 与表格 `qinfos[0].src` 自动绑到同一个查询资产，`col` 用查询结果列名；
+- 表格 `TableModel` 必须**没有** `exc`（`QDBModel.exclude()`），否则服务端不会把筛选并进 SQL；
+  `make_table` 已修（改完 model 必须 `G.set_(node, "model", model)` 写回，否则静默失效）；
+- 生成 → `import` 后在页面上选值再点「查 询」，`mysql-general.log` 里能看到
+  `WHERE  `production_line` =  '铸造一线'`；
+- 已知差异：筛选条形态的首屏表格要等一次「查 询」才出数（参考 jar 在本机同样如此）；要开页即有数请用参数化查询。
 
 ## 跨版本（10.x / 11.x）
 
