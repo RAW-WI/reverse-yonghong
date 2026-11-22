@@ -1,0 +1,119 @@
+{
+  "name": "电压趋势5min分色",
+  "size": [
+    1400,
+    780
+  ],
+  "user": "admin",
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "filter_bar": false,
+  "data": {
+    "mode": "live",
+    "name": "电压趋势5min分色查询3",
+    "folder": "质量数据",
+    "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+    "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+    "sql": "select date_format(t.ts, '%H:%i') as 时间,\n       max(case when t.production_line = '电控一线' and t.voltage <= 235 then t.voltage end) as 一线正常,\n       max(case when t.production_line = '电控一线' and t.voltage >  235 then t.voltage end) as 一线超限,\n       max(case when t.production_line = '电控二线' and t.voltage <= 235 then t.voltage end) as 二线正常,\n       max(case when t.production_line = '电控二线' and t.voltage >  235 then t.voltage end) as 二线超限,\n       max(case when t.production_line = '电控三线' and t.voltage <= 235 then t.voltage end) as 三线正常,\n       max(case when t.production_line = '电控三线' and t.voltage >  235 then t.voltage end) as 三线超限\nfrom vividime.ads_qos_voltage_5min t\nwhere date(t.ts) = curdate()\ngroup by date_format(t.ts, '%H:%i')\norder by 1",
+    "columns": [
+      {
+        "name": "时间",
+        "logical": "string"
+      },
+      {
+        "name": "一线正常",
+        "logical": "number"
+      },
+      {
+        "name": "一线超限",
+        "logical": "number"
+      },
+      {
+        "name": "二线正常",
+        "logical": "number"
+      },
+      {
+        "name": "二线超限",
+        "logical": "number"
+      },
+      {
+        "name": "三线正常",
+        "logical": "number"
+      },
+      {
+        "name": "三线超限",
+        "logical": "number"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "kind": "text",
+      "name": "标题",
+      "text": "电压趋势（5min，今天）｜蓝 一线 · 绿 二线 · 紫 三线 · 红 = 超限段(>235V)",
+      "pos": [
+        16,
+        10
+      ],
+      "size": [
+        1100,
+        30
+      ],
+      "font_size": 18
+    },
+    {
+      "kind": "chart",
+      "chart": "line",
+      "name": "电压趋势图",
+      "title": "电压趋势（5min，今天）｜蓝 一线 · 绿 二线 · 紫 三线 · 红 = 超限段(>235V)",
+      "pos": [
+        16,
+        50
+      ],
+      "size": [
+        1360,
+        700
+      ],
+      "x": [
+        "时间"
+      ],
+      "y": [
+        {
+          "col": "一线正常",
+          "agg": "max",
+          "label": "一线正常",
+          "color": "#2E86DE"
+        },
+        {
+          "col": "一线超限",
+          "agg": "max",
+          "label": "一线超限",
+          "color": "#E74C3C"
+        },
+        {
+          "col": "二线正常",
+          "agg": "max",
+          "label": "二线正常",
+          "color": "#27AE60"
+        },
+        {
+          "col": "二线超限",
+          "agg": "max",
+          "label": "二线超限",
+          "color": "#E74C3C"
+        },
+        {
+          "col": "三线正常",
+          "agg": "max",
+          "label": "三线正常",
+          "color": "#8E44AD"
+        },
+        {
+          "col": "三线超限",
+          "agg": "max",
+          "label": "三线超限",
+          "color": "#E74C3C"
+        }
+      ]
+    }
+  ]
+}

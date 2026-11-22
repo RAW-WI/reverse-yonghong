@@ -320,3 +320,10 @@ python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 
 入口见 [kb/README.md](../kb/README.md)；`vdbi/kbdoc.py` 里的 `MTYPES`/`MOPT`/`AGG`
 就是这份语料的浓缩常量，写 spec 时直接按它填。
 
+---
+
+## Agent skill（Claude Code / Codex 用）
+
+从数据到绘制页面的完整能力已打包成技能：`.claude/skills/vividime-report/SKILL.md`
+（`references/spec.md` 全字段、`references/recipes.md` 配方、`references/pitfalls.md` 28 条坑、`references/verification.md` 验证手册）。
+其它 agent（codex 等）从仓库根 `AGENTS.md` 进入。

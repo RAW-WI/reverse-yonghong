@@ -1,0 +1,175 @@
+{
+  "name": "电压趋势5min",
+  "size": [
+    1400,
+    780
+  ],
+  "user": "admin",
+  "theme": "SYSTEM_CLASSIC_BLUE",
+  "filter_bar": true,
+  "data": {
+    "mode": "live",
+    "name": "电压趋势5min_筛选v5",
+    "folder": "质量数据",
+    "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+    "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+    "sql": "select date_format(t.ts, '%H:%i') as 时间,\n       date(t.ts) as 日期,\n       date_format(t.ts, '%Y-%m-%d') as 日期文本,\n       t.production_line as 产线,\n       max(case when t.production_line = '电控一线' then t.voltage end) as 一线电压,\n       max(case when t.production_line = '电控一线' and t.voltage > 235 then t.voltage end) as 一线超限,\n       max(case when t.production_line = '电控二线' then t.voltage end) as 二线电压,\n       max(case when t.production_line = '电控二线' and t.voltage > 235 then t.voltage end) as 二线超限,\n       max(case when t.production_line = '电控三线' then t.voltage end) as 三线电压,\n       max(case when t.production_line = '电控三线' and t.voltage > 235 then t.voltage end) as 三线超限\nfrom vividime.ads_qos_voltage_5min t\nwhere date(t.ts) = curdate()\ngroup by date_format(t.ts, '%H:%i'), date(t.ts), date_format(t.ts, '%Y-%m-%d'), t.production_line\norder by 时间",
+    "columns": [
+      {
+        "name": "时间",
+        "logical": "string"
+      },
+      {
+        "name": "日期",
+        "logical": "string"
+      },
+      {
+        "name": "日期文本",
+        "logical": "string"
+      },
+      {
+        "name": "产线",
+        "logical": "string"
+      },
+      {
+        "name": "一线电压",
+        "logical": "number"
+      },
+      {
+        "name": "一线超限",
+        "logical": "number"
+      },
+      {
+        "name": "二线电压",
+        "logical": "number"
+      },
+      {
+        "name": "二线超限",
+        "logical": "number"
+      },
+      {
+        "name": "三线电压",
+        "logical": "number"
+      },
+      {
+        "name": "三线超限",
+        "logical": "number"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "kind": "text",
+      "name": "标题",
+      "text": "电压趋势（5 分钟粒度，今天）｜蓝 电控一线 · 绿 电控二线 · 紫 电控三线 · 红 超限(>235V)",
+      "pos": [
+        16,
+        10
+      ],
+      "size": [
+        1100,
+        30
+      ],
+      "font_size": 18
+    },
+    {
+      "kind": "barfilter",
+      "name": "产线过滤",
+      "col": "产线",
+      "label": "产线",
+      "pos": [
+        16,
+        52
+      ],
+      "size": [
+        230,
+        34
+      ],
+      "filter": "filterlist",
+      "col_type": "string"
+    },
+    {
+      "kind": "barfilter",
+      "name": "日期过滤",
+      "col": "日期文本",
+      "label": "日期(文本)",
+      "pos": [
+        260,
+        52
+      ],
+      "size": [
+        260,
+        34
+      ],
+      "filter": "filterlist",
+      "col_type": "string"
+    },
+    {
+      "kind": "chart",
+      "chart": "line",
+      "name": "电压趋势图",
+      "title": "电压趋势（5 分钟粒度，今天）｜蓝 电控一线 · 绿 电控二线 · 紫 电控三线 · 红 超限(>235V)",
+      "pos": [
+        16,
+        100
+      ],
+      "size": [
+        1360,
+        650
+      ],
+      "x": [
+        "时间"
+      ],
+      "y": [
+        {
+          "col": "一线电压",
+          "agg": "max",
+          "label": "一线电压",
+          "color": "#2E86DE"
+        },
+        {
+          "col": "一线超限",
+          "agg": "max",
+          "label": "一线超限",
+          "color": "#E74C3C"
+        },
+        {
+          "col": "二线电压",
+          "agg": "max",
+          "label": "二线电压",
+          "color": "#27AE60"
+        },
+        {
+          "col": "二线超限",
+          "agg": "max",
+          "label": "二线超限",
+          "color": "#E74C3C"
+        },
+        {
+          "col": "三线电压",
+          "agg": "max",
+          "label": "三线电压",
+          "color": "#8E44AD"
+        },
+        {
+          "col": "三线超限",
+          "agg": "max",
+          "label": "三线超限",
+          "color": "#E74C3C"
+        }
+      ]
+    }
+  ],
+  "commit": {
+    "name": "查询",
+    "label": "查 询",
+    "pos": [
+      534,
+      52
+    ],
+    "size": [
+      88,
+      34
+    ]
+  }
+}

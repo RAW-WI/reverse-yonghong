@@ -20,6 +20,7 @@ without any database connection – that is precisely how the product exports
 from __future__ import annotations
 
 import copy
+import datetime
 import glob
 import json
 import os
@@ -68,6 +69,8 @@ MTYPE = {
     "stack_area": 520,
     "pie": 528,
     "pie_3d": 784,
+    "point": 540,
+    "scatter": 540,
 }
 
 # aggregation tokens (g5.meta.t.impl.*)
@@ -330,6 +333,7 @@ MOPT = {
     528: 536, 784: 536,                                             # pie
     544: 539,                                                       # ring / donut
     540: 540,                                                       # point
+    541: 540,                                                       # scatter (point opt)
 }
 
 
@@ -618,6 +622,23 @@ def set_chart_title(model, text: str):
             G.set_(target, "rttitle", G.S(text))
 
 
+_THIN_LINE_CACHE = {}
+
+
+def _thin_line_mark(bihome: str = DEFAULT_BIHOME):
+    """The plain line mark used by the standalone line chart (thin stroke, no
+    per-point markers).  The combination-chart donor draws its lines as a chain
+    of large beads, which is wrong for a 288-slot trend line."""
+    key = bihome
+    if key in _THIN_LINE_CACHE:
+        return deep(_THIN_LINE_CACHE[key])
+    node = load_element("chart", bihome, MTYPE["line"])
+    qi = G.get(G.get(node, "model"), "qinfos")[1][0]
+    mark = deep(G.get(qi, "ycols")[1][0])
+    _THIN_LINE_CACHE[key] = mark
+    return deep(mark)
+
+
 def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     """Combination chart (bars + line in one frame), cloned from a real combo."""
     node = load_page_element(COMBO_DONOR_PAGE, COMBO_DONOR_ELEMENT)
@@ -649,11 +670,19 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         by_type.setdefault(G.val(G.get(candidate, "mtype")), candidate)
     marks = []
     for index, item in enumerate(spec.get("series", [])):
+        # inside a combination chart the *point* mark is mtype 4 (the shipped
+        # combo donor carries one), not the standalone scatter type 540.
         series_type = MTYPE.get(item.get("type", "bar"), MTYPE["bar"])
+        if item.get("type") in ("point", "scatter"):
+            series_type = 4
         # pick a donor mark of the *same* mtype: indexing by position gives a
         # point mark to a bar series and the chart draws triangles instead.
-        donor = by_type.get(series_type) or by_type.get(MTYPE["bar"]) or donor_y[0]
-        mark = deep(donor)
+        if series_type in (2, 514):
+            # plain thin line mark instead of the donor's beaded line
+            mark = _thin_line_mark(bihome)
+        else:
+            donor = by_type.get(series_type) or by_type.get(MTYPE["bar"]) or donor_y[0]
+            mark = deep(donor)
         sub = G.get(mark, "subcol")
         if sub is None:
             sub = G.INFO(I_MEASURE, [])
@@ -661,6 +690,30 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         _ensure_colinfo(sub, item["col"], column_types.get(item["col"], "number"))
         G.set_(sub, "uname", G.S(item.get("label", item["col"])))
         G.set_(sub, "total", G.INFO(AGG[item.get("agg", "sum")], []))
+        # aopt (axis options) lives on the mark's *sub-column*.  A mark that
+        # came without ``visible`` (point/line donors) hides the whole y axis,
+        # so force it on.
+        aopt = G.get(sub, "aopt") or G.get(mark, "aopt")
+        if aopt is not None and G.get(aopt, "visible") is None:
+            aopt[2].insert(0, ("visible", G.B(True)))
+        if spec.get("no_zero"):
+            sopt = G.get(aopt, "sopt")
+            if sopt is not None and G.get(sopt, "autoAxisContainZero") is not None:
+                G.set_(sopt, "autoAxisContainZero", G.B(False))
+        # the combo donor's line marks carry a marker ``size`` block: a 288-slot
+        # line then renders as a chain of beads.  Lines want plain strokes.
+        if series_type in (2, 514) and not item.get("markers"):
+            for key in ("size", "size2"):
+                blk = G.get(mark, key)
+                inner = G.get(blk, "size") if blk is not None else None
+                if inner is not None:
+                    for f in ("largest", "size", "smallest"):
+                        if G.get(inner, f) is not None:
+                            G.set_(inner, f, G.BY(0))
+        if series_type == 4 and item.get("point_size"):
+            mopt = G.get(mark, "mopt")
+            if mopt is not None and G.get(mopt, "size") is not None:
+                G.set_(mopt, "size", G.BY(int(item["point_size"])))
         _paint(mark, series_type, item.get("color"))
         mopt = G.get(mark, "mopt")
         if mopt is not None and series_type in (1, 257, 513, 769, 1537, 1793):
@@ -780,14 +833,18 @@ def _rename_cols(node, name, dtype="string"):
 I_PARAM_INFO = 52   # g5.db.ParamInfo
 
 
-def INFO_PARAM_INFO(name, col=None, values=None, multi=False):
+def INFO_PARAM_INFO(name, col=None, values=None, multi=False, dtype=2):
     """Page-level parameter declaration (``Dashboard.params``).
 
     ``values`` seeds the parameter so the page can run once on open (the
     product otherwise waits for the user to submit).  This is the same field
     the UI's 「默认值」 checkbox writes.
+
+    ``dtype`` is the *value* type the product writes for the same widget:
+    ``2`` for text/list parameters and ``12`` for a date parameter (verified
+    against the shipped 「不同控件示例」 page: its ``input1`` date parameter is
+    declared with ``dtype=12``).
     """
-    dtype = 2
     entries = [("isAdvance", G.B(False)), ("editable", G.B(True))]
     if values:
         entries.append(("values", G.ARR([G.S(v) for v in values])))
@@ -830,6 +887,22 @@ def make_filter(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     return node
 
 
+def param_value(spec):
+    """Concrete value for a parameter control.
+
+    ``"today"``/``"curdate"`` are resolved **at build time** to ``YYYY-MM-DD``:
+    the product never leaves a declared parameter unset (an empty value makes
+    DefGQuery short-circuit to an empty grid without touching the database),
+    so a "default = today" page has to seed the date explicitly.
+    """
+    v = spec.get("value")
+    if v is None:
+        v = spec.get("default")
+    if isinstance(v, str) and v.strip().lower() in ("today", "curdate"):
+        return datetime.date.today().isoformat()
+    return v
+
+
 def make_param(spec, kind, qref, column_types):
     """A *parameter* control（列表参数 / 下拉参数 / 日期参数）。
 
@@ -846,6 +919,31 @@ def make_param(spec, kind, qref, column_types):
     if G.get(model, "title") is not None and spec.get("label"):
         G.set_(model, "title", G.S(spec["label"]))
     _place_filter(node, spec)
+    if kind == "textparam":
+        # a TextParamModel has no pqinfo: its value lives in ``model.val``.
+        # Leave it empty unless the spec seeds one, so an "optional block"
+        # query parameter stays unset (and the <PARAM>…</PARAM> block is
+        # dropped) until the user actually picks a date.
+        G.set_(model, "val", G.S(str(param_value(spec) or "")))
+        # ``dtype``/``fInput.type``: 12 = timestamp, 13 = date-only widget.
+        ed = int(spec.get("elem_dtype", 12))
+        G.set_(model, "dtype", G.BY(ed))
+        fi = G.get(model, "fInput")
+        if fi is not None:
+            G.set_(fi, "type", G.BY(ed))
+        # ``finput: 0`` turns the same TextParamModel into a plain text box: the
+        # date picker of this widget never writes the picked day back into the
+        # page parameter, a text box does commit on Enter/blur.
+        if spec.get("finput") is not None and fi is not None:
+            G.set_(fi, "type", G.BY(int(spec["finput"])))
+        # ``def1`` is a *relative* default (val=3/pre=N/lvl=5 -> "today - N
+        # days"): the widget shows that date instead of ``model.val``, so the
+        # offset has to be rewritten to 0 for a "default = today" picker.
+        # Leaving ``def1`` out altogether makes the server skip the data query.
+        dv = G.get(model, "def1")
+        if dv is not None:
+            G.set_(dv, "pre", G.BY(int(spec.get("relative_pre", 0))))
+            G.set_(dv, "lvl", G.BY(5))
     holder = G.get(model, "pqinfo")
     if holder is not None:
         G.set_(holder, "src", deep(qref))
@@ -1031,11 +1129,12 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
             # InvalidDependenceException on the server).
             pname = item.get("param") or item["name"]
             params.append((pname, G.val(G.get(mdl, "id"))))
-            default = item.get("default")
+            default = param_value(item)
             param_infos.append(INFO_PARAM_INFO(
                 pname, item.get("col"),
-                values=None if default in (None, "") else [default],
-                multi=bool(item.get("multi"))))
+                values=None if default in (None, "") else [str(default)],
+                multi=bool(item.get("multi")),
+                dtype=int(item.get("dtype", 2))))
         leaves["Element/%s.element" % item["name"]] = G.INFO(I_INFO_FILE, [("changeTS", G.L(ts))])
     if param_infos:
         G.set_(base, "params", G.ARR(param_infos))
@@ -1193,7 +1292,8 @@ def build_jar(spec, out_path: str, bihome: str = DEFAULT_BIHOME) -> dict:
             qid = str(uuid.uuid4())
             live = G.ASSETREF(16897, qpath, qid)
             body = query.encode_query_entry(query.sql_query_entries(
-                data["sql"], columns, conn_path, conn_id, qid))
+                data["sql"], columns, conn_path, conn_id, qid,
+                params=data.get("params")))
             query_entries.append(("Query-16897-%s" % qpath, body))
 
     page = build_page(spec, query_name, column_types, bihome, live=live)
