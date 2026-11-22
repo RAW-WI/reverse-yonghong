@@ -24,6 +24,7 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime < examples/电压趋势5min-建表.sql
 
 # 1) 写 spec（从 examples/ 抄最近的同类页面，改 SQL/列/元素）
+#    索引：examples/README.md（按「明细表/图表/筛选/参数/页签」分类，标了 ✅/⚠️）
 #    examples/电压趋势5min.json   → 折线 + 超限分色 + 默认今天
 #    examples/型砂分析-筛选.json   → 明细表 + 筛选条
 #    examples/型砂分析.json        → 参数化查询(?{NAME} 可选块)
@@ -88,4 +89,5 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 - [references/pitfalls.md](references/pitfalls.md) —— 20 条坑：现象 → 根因 → 修法
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
+- [examples/README.md](../../../examples/README.md) —— 现有 11 份 spec 的分类索引（按「我要做…」挑样例）
 - 深度背景：仓库 `docs/报表开发手册.md`、`docs/筛选组件实现.md`、`docs/逆向报告.md`

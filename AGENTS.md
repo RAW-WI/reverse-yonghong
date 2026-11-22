@@ -11,6 +11,11 @@
 - [`references/pitfalls.md`](.claude/skills/vividime-report/references/pitfalls.md) —— 28 条坑（先查这里再动手）
 - [`references/verification.md`](.claude/skills/vividime-report/references/verification.md) —— 验证 / 日志 / 错误码 / 反编译
 
+## 挑样例
+
+现有 spec 的分类索引在 [`examples/README.md`](examples/README.md)（| 我要做… | 直接抄 |）。
+新页面最快路径：复制一张同类 ✅ 样例 → 改 `data.name`/`data.sql`/`columns`/坐标 → build → import → 截图。
+
 ## 最小工作流
 
 ```bash

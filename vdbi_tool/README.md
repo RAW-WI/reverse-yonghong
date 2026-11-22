@@ -327,3 +327,5 @@ python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 
 从数据到绘制页面的完整能力已打包成技能：`.claude/skills/vividime-report/SKILL.md`
 （`references/spec.md` 全字段、`references/recipes.md` 配方、`references/pitfalls.md` 28 条坑、`references/verification.md` 验证手册）。
 其它 agent（codex 等）从仓库根 `AGENTS.md` 进入。
+
+现有示例的分类索引：`../examples/README.md`（明细表 / 图表 / 筛选 / 参数 / 页签，含 ✅ 状态与截图）。
