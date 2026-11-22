@@ -8,6 +8,7 @@ import sys
 import time
 
 from . import build, inspect as insp
+from . import workspace as workspace_mod
 
 
 def cmd_learn(args):
@@ -98,6 +99,31 @@ def cmd_verify(args):
     print(json.dumps(verify.verify_jar(args.path), ensure_ascii=False, indent=2))
 
 
+def cmd_workspace(args):
+    """页面工作区：把「输入 / 产物 / 上下文」收进 <页面目录>/yonghong/。"""
+    if args.status:
+        info = workspace_mod.workspace_status(args.page_dir)
+        info["ok"] = bool(info["exists"]) and not info["problems"]
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return 0 if info["ok"] else 1
+    work, created = workspace_mod.init_workspace(
+        args.page_dir,
+        title=args.title or "",
+        page_name=args.page_name or "",
+        table=args.table or "",
+        purpose=args.purpose or "",
+        from_spec=args.from_spec or "",
+        force=args.force,
+    )
+    print(json.dumps({
+        "ok": True, "workdir": work, "created": created,
+        "next": ["改 spec.json 的 data.sql / columns / elements",
+                 "跑 yonghong/build.sh 生成 out/*.jar",
+                 "本机自测才 import；工厂平台由用户手动导入"],
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="vdbi", description="Build vividime dashboard jars from JSON specs")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -144,6 +170,17 @@ def main(argv=None):
                    help="desktop (club) account, used when the server asks for a desktop login")
     p.add_argument("--desktop-password", default=None)
     p.set_defaults(func=cmd_import)
+
+    p = sub.add_parser("workspace", help="init/inspect the per-page yonghong/ workdir (spec, jar, context)")
+    p.add_argument("page_dir", help="页面目录（其下会建 yonghong/）")
+    p.add_argument("--title", help="页面标题（默认取目录名）")
+    p.add_argument("--page-name", help="BI 里显示的页面名（默认同 title）")
+    p.add_argument("--table", help="目标表名（写进 README 与 spec 骨架）")
+    p.add_argument("--purpose", help="一句话业务目的（写进 README）")
+    p.add_argument("--from", dest="from_spec", help="复制一份已有 spec 作为起点，如 examples/型砂分析-筛选.json")
+    p.add_argument("--force", action="store_true", help="覆盖已存在的 README/spec/build.sh")
+    p.add_argument("--status", action="store_true", help="只体检：文件是否齐、jar 是否比 spec 旧")
+    p.set_defaults(func=cmd_workspace)
 
     args = parser.parse_args(argv)
     return args.func(args)

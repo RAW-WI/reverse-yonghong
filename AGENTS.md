@@ -11,6 +11,19 @@
 - [`references/pitfalls.md`](.claude/skills/vividime-report/references/pitfalls.md) —— 31 条坑（先查这里再动手）
 - [`references/verification.md`](.claude/skills/vividime-report/references/verification.md) —— 验证 / 日志 / 错误码 / 反编译
 
+## 产物目录（每页一个 `yonghong/`）
+
+还原/新建一页时，把 **README.md（上下文卡）/ NOTES.md（决策日志）/ spec.json / build.sh / data / out / img**
+全部放在 `<页面目录>/yonghong/`，让没有历史上下文的 agent 接手时能直接看懂。
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --table "…" --purpose "…" [--from examples/xxx.json]
+PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --status   # 体检：jar 是否比 spec 旧
+```
+
+细则见 [`references/workspace.md`](.claude/skills/vividime-report/references/workspace.md)。
+
 ## 挑样例
 
 现有 spec 的分类索引在 [`examples/README.md`](examples/README.md)（| 我要做… | 直接抄 |）。
@@ -51,7 +64,7 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
 
 打开 `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` 截图确认。
 
-## 不允许违反的 7 条
+## 不允许违反的 8 条
 
 1. 一次 `build` 对应一次导入：本地自测时 build 后必须紧跟 `import`；交工厂时 jar 必须与最终 spec 同源，禁止旧 jar 配新 spec。
 2. 改 SQL 必须换 `data.name`（服务端不覆盖同名查询资产）。
@@ -59,7 +72,8 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
 4. 过滤器 `col` 写**查询输出列名**。
 5. `?{NAME}` 参数 `dtype` 用 2（字符串），不要 12。
 6. MySQL 一律带 `--default-character-set=utf8mb4`。
-7. **不要对工厂平台自动导入或自动点操作**：内网不允许随意新增模板；脚本只负责产出 jar，导入由用户手动完成，线上核对只做只读截图。
+7. **每页产物只放 `<页面目录>/yonghong/`**（README/NOTES/spec/out/img），不要散落在 `examples/`；改完 spec 必须跑 `build.sh` 并在 `NOTES.md` 记一行。
+8. **不要对工厂平台自动导入或自动点操作**：内网不允许随意新增模板；脚本只负责产出 jar，导入由用户手动完成，线上核对只做只读截图。
 
 ## 深度背景（改生成器或排查机制时读）
 

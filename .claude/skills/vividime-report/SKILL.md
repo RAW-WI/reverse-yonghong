@@ -61,6 +61,35 @@ bash ../scripts/java_check.sh ../examples/out/xxx.jar    # 有 JDK 时追加：�
 
 然后把「jar + spec + 建表/取数 SQL + 截图 + [references/handoff.md](references/handoff.md) 交付清单」交给用户，由用户导入并绑定数据源。
 
+## 产物目录规范：每页一个 `yonghong/`
+
+还原/新建一页报表时，**不要**把东西散在 `examples/` 和各处，统一放 `<页面目录>/yonghong/`：
+
+```
+<页面目录>/yonghong/
+  README.md   上下文卡：目标 / 上游原型 / 数据表 / 元素清单 / 当前状态 / 怎么改 / 怎么验证
+  NOTES.md    决策与变更日志（追加：为什么这么选、踩了什么坑、待办）
+  spec.json   生成器输入（唯一真源）
+  build.sh    build + verify (+java_check)
+  data/ out/ img/    SQL、jar、截图
+```
+
+开工先建：
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --table "…" --purpose "…" [--from examples/xxx.json]
+# 体检：PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --status
+```
+
+规矩：
+- **接手先读** `README.md` → `NOTES.md` → 再动 `spec.json`；
+- 每次改完 spec 跑 `build.sh`，并把「改了什么/为什么」追加到 `NOTES.md`（这是给下一个人/agent 的唯一线索）；
+- jar 只在 `out/`，截图只在 `img/`；交付就是这两个 + `README.md`；
+- 通用坑仍写回 [references/pitfalls.md](references/pitfalls.md)，这里只记本页特有的。
+
+详见 [references/workspace.md](references/workspace.md)。
+
 ## 三个工作流
 
 ### A. 明细表 + 筛选条（用户点筛选 → SQL 出现 WHERE）
@@ -125,6 +154,7 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 - [references/pitfalls.md](references/pitfalls.md) —— 31 条坑：现象 → 根因 → 修法（含工厂交付 3 条）
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
 - [references/handoff.md](references/handoff.md) —— **交付给工厂的清单**（用户手动导入、绑定数据源、验收点、回滚）
+- [references/workspace.md](references/workspace.md) —— **产物目录规范**（每页一个 `yonghong/`：README 骨架、NOTES 用法、接手检查单）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
 - [examples/README.md](../../../examples/README.md) —— 现有 11 份 spec 的分类索引（按「我要做…」挑样例）
 - 深度背景：仓库 `docs/报表开发手册.md`、`docs/筛选组件实现.md`、`docs/逆向报告.md`
