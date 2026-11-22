@@ -80,4 +80,14 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
 - `docs/报表开发手册.md` —— 全流程手册（含 §9 图表、§10 5min/超限/日期参数的实测结论）
 - `docs/筛选组件实现.md` —— 筛选链路源码级解读（351→401→319→WHERE）
 - `docs/逆向报告.md` —— 二进制格式与类索引
+- `docs/Windows逆向环境.md` —— Windows 本机逆向工具链与已知坑
 - `vdbi_tool/README.md` —— CLI 与模块说明
+
+## Windows 本机备忘
+
+- `python3` 会被 Windows 商店的 0 字节别名挡住；用 `py` 代替
+  （或在 设置 → 应用 → 应用执行别名 关闭 `python` / `python3`）。
+- `vdbi build` 真实页面需要 `--bihome <bihome目录>`：组件模板来自 vividime 安装的
+  `dashboard/__component__`，本机需从 Mac 拷一份。
+- 本机未装 Docker/MySQL：`data.sql` 取数与 `vdbi import` 不可用；
+  工厂交付路径仍然可用（只 build + verify，由用户手动导入）。

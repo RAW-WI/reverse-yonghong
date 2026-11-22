@@ -1,0 +1,25 @@
+{
+  "exportedAt": "2026-11-22T11:10:26.405Z",
+  "source": "https://yonghong11.changan.com.cn/bi/sso",
+  "root": "工艺管理中心",
+  "total": 2,
+  "ok": 2,
+  "skipped": 0,
+  "failed": 0,
+  "files": [
+    {
+      "path": "工艺管理中心/产能规划/P计划产能分析/发动机/发动机",
+      "file": "D:\\likong_work\\ChongQing\\changan\\dataphin\\reverse-yonghong\\报告页面\\工厂已有页面导出\\工艺管理中心\\产能规划\\P计划产能分析\\发动机\\发动机.jar",
+      "size": 196315,
+      "sha256": "556062215b14baeef9c0498ed9cdcaa6065c76f4f8639f4d4bda7d23b49079e9",
+      "status": "ok"
+    },
+    {
+      "path": "工艺管理中心/产能规划/P计划产能分析/新能源/电池",
+      "file": "D:\\likong_work\\ChongQing\\changan\\dataphin\\reverse-yonghong\\报告页面\\工厂已有页面导出\\工艺管理中心\\产能规划\\P计划产能分析\\新能源\\电池.jar",
+      "size": 94354,
+      "sha256": "b496a06802a31b4a39d58f6be603eaf4056814019aa6063c716e4f35ed3009a6",
+      "status": "ok"
+    }
+  ]
+}
