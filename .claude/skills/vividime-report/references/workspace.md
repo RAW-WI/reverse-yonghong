@@ -65,6 +65,12 @@ PYTHONPATH=. python3 -m vdbi.cli workspace \
 7. 产物清单
 8. 接手检查单（git log → NOTES 待办 → 跑 build.sh → 再动 spec）
 
+## 版本库注意事项
+
+上游页面目录（如 `jdy-main/`）常被 `.gitignore` 忽略，`yonghong/` 会随之不进版本库——
+此时 `README.md` §8 检查单第 1 步跳过 `git log`，以 `NOTES.md` 为唯一变更记录。
+若希望产物入库，在 `.gitignore` 里放行：`!jdy-main/**/yonghong/`（jar 较大时可只放行 `spec.json`/`README.md`/`NOTES.md`）。
+
 ## 与其他规范的关系
 
 - **交付**：工厂只能人工导入，清单见 [handoff.md](handoff.md)；本目录的 `out/*.jar` + `README.md` 就是交付物。

@@ -95,7 +95,7 @@ python3 -m vdbi.cli verify {jar_rel}          # ok=true, problems=[]
 
 ## 8. 接手检查单
 
-1. `git log -3 -- .` 看最近改了什么；
+1. `git log -3 -- .` 看最近改了什么（若本页目录被 .gitignore 忽略则跳这一步，只看 `NOTES.md`）；
 2. `NOTES.md` 的「待办」里有没有与你任务冲突的项；
 3. 跑一遍 `build.sh`，确认 `verify` 仍 `ok=true`；
 4. 再动 spec；改完把结论追加到 `NOTES.md`。
