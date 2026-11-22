@@ -1,0 +1,38 @@
+{
+  "exportedAt": "2026-11-22T11:51:38.939Z",
+  "source": "https://yonghong11.changan.com.cn/bi/sso",
+  "root": "工艺管理中心",
+  "total": 5,
+  "ok": 1,
+  "skipped": 0,
+  "failed": 4,
+  "files": [
+    {
+      "path": "工艺管理中心/工艺技术管理/工艺节拍/机加/产线历史",
+      "status": "failed",
+      "error": "download timeout"
+    },
+    {
+      "path": "工艺管理中心/工艺技术管理/工艺节拍/机加/工艺节拍",
+      "file": "D:\\likong_work\\ChongQing\\changan\\dataphin\\reverse-yonghong\\报告页面\\工厂已有页面导出\\工艺管理中心\\工艺技术管理\\工艺节拍\\机加\\工艺节拍.jar",
+      "size": 165037,
+      "sha256": "2445850f40a0a27c79288e6e09469b9292a91f1816af9518e858b67e7b4c1f1b",
+      "status": "ok"
+    },
+    {
+      "path": "工艺管理中心/工艺业务管理/验收评审/质保期评审管理",
+      "status": "failed",
+      "error": "download timeout"
+    },
+    {
+      "path": "工艺管理中心/工艺业务管理/组件/质保期评审-弹窗-导入",
+      "status": "failed",
+      "error": "download timeout"
+    },
+    {
+      "path": "工艺管理中心/工装管理/模具管理/项目管理录入",
+      "status": "failed",
+      "error": "download timeout"
+    }
+  ]
+}
