@@ -47,3 +47,10 @@
 26. **杀掉 vividimeDesktop 会停 Jetty**：BI 服务由桌面端托管。
 27. **`G.parse_data` 解请求体越界**：请求体尾部有 `id/isH5/_fireTS_` 等字段。修法：`G.Reader` + `parse_entries(r, 2)`。
 28. **`G.set_` 改完不生效**：`set_` 只对传入节点生效；改 `model` 后必须 `G.set_(node,"model",model)` 写回（历史上 `exc` 没删掉就是这个原因）。
+
+## 交付 / 环境（工厂内网）
+
+29. ★ **对工厂平台自动 import 会真的建资源**：内网不允许随意新增模板。修法：本地只 build+verify，jar 交用户手动导入（见 [handoff.md](handoff.md)）。
+30. **连接/assetId 跨环境失效**：`data.connection`、`connectionId`、查询 `assetId` 都是环境相关的；本机示例值到工厂一定解析不到。修法：交付说明写「导入后绑定贵方数据源」，或先拿用户提供的连接信息再 build。
+31. **无头浏览器在平台上点操作**：可能误建/误改生产资源。修法：只读（截图、读 DOM）；需要 SQL 证据时请用户导出日志。
+

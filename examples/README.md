@@ -3,7 +3,8 @@
 每个 `*.json` 都是一页报表的完整 spec，配套 `out/*.jar` 是生成物（可直接 import）。
 状态含义：✅ 已端到端验证（页面出数 + 关键交互进 SQL）；⚠️ 实验/有已知缺陷；📦 仅产物（无 spec 或仅供导入验证）。
 
-> 新写页面时的最快路径：**找一张同类 ✅ 样例 → 复制 → 改 `data.name`/`data.sql`/`columns`/元素坐标 → build → import → 截图验证**。
+> 新写页面时的最快路径：**找一张同类 ✅ 样例 → 复制 → 改 `data.name`/`data.sql`/`columns`/元素坐标 → build → verify**。
+> 之后分两种落法：**本地自测**才 `import` + 截图；**交付长安工厂**是把 jar 交给用户**手动导入**并绑定数据源（见 [handoff 清单](../.claude/skills/vividime-report/references/handoff.md)）。
 
 ## 一、明细表 + 筛选条（点筛选 → SQL 出现 WHERE）
 

@@ -8,37 +8,58 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 把「建表/取数 → 写 spec → 生成 jar → 导入 BI → 验证截图」串成一条可复现流水线。
 生成器在本仓库 `vdbi_tool/`，**不要手写二进制**；页面 = JSON spec + `python3 -m vdbi.cli build`。
 
-## 环境（只读一次，必要时核对）
+## 两套环境：本地构建，工厂平台人工导入
+
+### 目标平台：长安工厂内网（默认交付目标）
+
+- 平台只给一个网页地址：`https://yonghong11.changan.com.cn`（用户浏览器登录后进入 BI 前端）。
+  **没有**本机 Jetty、不暴露 bihome 目录、不暴露 MySQL。
+- 内网**不允许随意新增模板/资源**。因此：
+  - **不要**对目标平台执行 `vdbi.cli import`（会真的建资源）；
+  - **不要**用无头浏览器在平台上点「提交 / 导入 / 新建 / 删除」；
+  - 生成的 jar 与校验结果交给用户，由用户**手动**「资源树 → 导入」并绑定数据源。
+- 需要看线上效果时：经用户同意后，用无头浏览器登录该地址做**只读**核对（截图 + 读 DOM + 看 SQL 日志），不写任何数据。
+
+### 本地开发环境（可选，仓库维护者自测用）
 
 | 项 | 值 |
 |---|---|
-| BI 服务 | `http://127.0.0.1:8090/bi/`（由桌面端 vividimeDesktop 托管的 Jetty） |
-| bihome | `/Applications/vividimeBI/vividime/bihome` |
-| MySQL | `docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime` |
-| 页面 URL | `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` |
+| BI 服务 | `http://127.0.0.1:8090/bi/`（桌面端 vividimeDesktop 托管的 Jetty；**工厂环境不存在**） |
+| bihome | `/Applications/vividimeBI/vividime/bihome`（仅本机） |
+| 本地 MySQL | `docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime` |
+| 本地页面 URL | `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` |
 
-## Quick start（4 条命令）
+**环境相关的值一律外置，不要写死**：`--server/--user/--password`（或 `VDBI_SERVER`/`VDBI_USER`/`VDBI_PASSWORD`）、`--bihome`、MySQL 命令。
+spec 里的 `data.connection` / `data.connectionId`（如 `___CONNECTION___/vividime/dataphin湖仓结果数据`、`3113cc87-…`）是**本机示例值**；交付工厂时必须换成平台侧真实连接，或明确写「导入后请把查询绑定到贵方数据源」。
+
+## Quick start
+
+本地（有本地 BI 时，自测闭环）：
 
 ```bash
 # 0) 建表 + 数据（中文一定要 utf8mb4）
 docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime < examples/电压趋势5min-建表.sql
 
-# 1) 写 spec（从 examples/ 抄最近的同类页面，改 SQL/列/元素）
-#    索引：examples/README.md（按「明细表/图表/筛选/参数/页签」分类，标了 ✅/⚠️）
-#    examples/电压趋势5min.json   → 折线 + 超限分色 + 默认今天
-#    examples/型砂分析-筛选.json   → 明细表 + 筛选条
-#    examples/型砂分析.json        → 参数化查询(?{NAME} 可选块)
-
-# 2) 生成 + 验证
+# 1) 写 spec（从 examples/README.md 挑同类页面抄，改 SQL/列/元素）
+# 2) 生成 + 结构校验（必做）
 cd vdbi_tool
 python3 -m vdbi.cli build ../examples/电压趋势5min.json -o ../examples/out/电压趋势5min.jar
 python3 -m vdbi.cli verify ../examples/out/电压趋势5min.jar      # 期望 "ok": true, "problems": []
 
-# 3) 导入（build 一次就必须 import 一次，否则 assetId 对不上）
+# 3) 仅本地自测才导入；工厂平台跳过这步，交用户手动导入
 python3 -m vdbi.cli import ../examples/out/电压趋势5min.jar --overwrite
 ```
 
-然后用浏览器/Playwright 打开页面 URL 截图，并看 `mysql-general.log` 确认 SQL 真的执行了。
+工厂交付（无本地 BI，或不允许动目标平台）：
+
+```bash
+cd vdbi_tool
+python3 -m vdbi.cli build ../examples/xxx.json -o ../examples/out/xxx.jar
+python3 -m vdbi.cli verify ../examples/out/xxx.jar
+bash ../scripts/java_check.sh ../examples/out/xxx.jar    # 有 JDK 时追加：真实类注册/解析校验
+```
+
+然后把「jar + spec + 建表/取数 SQL + 截图 + [references/handoff.md](references/handoff.md) 交付清单」交给用户，由用户导入并绑定数据源。
 
 ## 三个工作流
 
@@ -60,7 +81,7 @@ python3 -m vdbi.cli import ../examples/out/电压趋势5min.jar --overwrite
 
 ## 十条硬规则（违反必翻车）
 
-1. **一次 build 一次 import**：`build_jar` 每次生成新的 query uuid，只 build 不 import 会得到空表。
+1. **一次 build 对应一次导入**：`build_jar` 每次生成新的 query uuid。本地自测时 build 后必须紧跟 import；交给工厂时 jar 必须与最终 spec 同源，**禁止用旧 jar 配新 spec**。
 2. **改 SQL 必须换 `data.name`**：服务端不覆盖同名查询资产，否则仍跑旧 SQL（报 `Unknown column …` 或旧数据）。
 3. **元素名不能与查询参数同名**（`InvalidDependenceException`）；同页元素名唯一。
 4. **SQL 必须带中文别名**，不要 `select *`（会被重建成 `SELECT 序号 AS LONG_COL_0` → `Unknown column`）。
@@ -70,24 +91,40 @@ python3 -m vdbi.cli import ../examples/out/电压趋势5min.jar --overwrite
 8. **表格要能滚出全部行**：`pageScrollType=0` + `fitWidth=false` + `paged=false`；服务端导入会丢掉零值字段（首屏可能空，点一次「查询」即出数）。
 9. **`commitType=2` 才是「提交」**；`9` 是「清空过滤」。
 10. **时间/日期类过滤在 10.2 有缺陷**：Calendar 过滤器提交后退化成 `DefGQuery` 空网格且不发 SQL；日期参数控件选值不回写。默认今天请写进 SQL（`date(ts)=curdate()`）。
+11. **不要对工厂平台自动导入/自动点操作**：内网不允许随意新增模板。脚本只负责产出 jar，导入由用户手动完成。
+12. **连接不要跨环境复用**：`data.connection`/`connectionId` 是环境相关的；交付时写清楚「导入后需绑定贵方数据源」，或让用户提供其连接信息再生成。
+13. **无头浏览器只做只读核对**：可截图/读 DOM/看日志，不得点提交、导入、新建、删除。
 
-## 验证（每页必做）
+## 验证（分两级，工厂环境只做第一级 + 只读核对）
+
+**第一级：本地必做（不需要 BI、不需要平台权限）**
 
 ```bash
-cd vdbi_tool && python3 -m vdbi.cli verify <jar>            # 结构自检
+cd vdbi_tool
+python3 -m vdbi.cli verify <jar>              # 结构自检：ok=true, problems=[]
+bash ../scripts/java_check.sh <jar>           # 有 JDK 时追加：真实类注册 + parseData unread=0
+```
+
+- 再自查 spec 的硬约束（硬规则 1~10）：SQL 有中文别名、过滤器 col 是输出列、`dtype=2`、`build` 后没有改过 spec 却复用旧 jar。
+- 没有本地 BI 时，**到这里就交付**；不要为了「看一眼」去动工厂平台。
+
+**第二级：本地 BI 或经用户同意的只读核对**
+
+```bash
 docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "select" | tail -3
 ```
 
-- 打开页面后必须能看到数据（或明确知道是「首屏空、点查询后出数」）。
-- 筛选/参数动作后，general log 里要出现对应 `WHERE …`（否则只是控件变了）。
+- 打开页面能看到数据（或明确知道是「首屏空、点查询后出数」）；
+- 筛选/参数动作后 general log 出现对应 `WHERE …`；
 - 截图存档到 `docs/img/` 或 `examples/out/`。
 
 ## 参考（按需加载，不要一次全读）
 
 - [references/spec.md](references/spec.md) —— spec 全字段与元素类型速查
 - [references/recipes.md](references/recipes.md) —— 4 个可直接复制的页面配方
-- [references/pitfalls.md](references/pitfalls.md) —— 20 条坑：现象 → 根因 → 修法
+- [references/pitfalls.md](references/pitfalls.md) —— 31 条坑：现象 → 根因 → 修法（含工厂交付 3 条）
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
+- [references/handoff.md](references/handoff.md) —— **交付给工厂的清单**（用户手动导入、绑定数据源、验收点、回滚）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
 - [examples/README.md](../../../examples/README.md) —— 现有 11 份 spec 的分类索引（按「我要做…」挑样例）
 - 深度背景：仓库 `docs/报表开发手册.md`、`docs/筛选组件实现.md`、`docs/逆向报告.md`

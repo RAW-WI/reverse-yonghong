@@ -10,7 +10,7 @@ python3 -m vdbi.cli build ../examples/<name>.json -o ../examples/out/<name>.jar
 python3 -m vdbi.cli verify ../examples/out/<name>.jar        # 期望 ok:true, problems:[]
 
 # 2) 导入并落盘
-python3 -m vdbi.cli import ../examples/out/<name>.jar --overwrite
+python3 -m vdbi.cli import ../examples/out/<name>.jar --overwrite   # 仅本地 BI；工厂平台由用户手动导入
 # 落盘位置：/Applications/vividimeBI/vividime/bihome/dashboard/__template__/<page_id>/<name>.db
 
 # 3) 打开页面（浏览器或 Playwright，headless 即可）

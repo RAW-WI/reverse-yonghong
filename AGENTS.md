@@ -8,38 +8,58 @@
 
 - [`references/spec.md`](.claude/skills/vividime-report/references/spec.md) —— spec 全字段
 - [`references/recipes.md`](.claude/skills/vividime-report/references/recipes.md) —— 可直接复制的配方
-- [`references/pitfalls.md`](.claude/skills/vividime-report/references/pitfalls.md) —— 28 条坑（先查这里再动手）
+- [`references/pitfalls.md`](.claude/skills/vividime-report/references/pitfalls.md) —— 31 条坑（先查这里再动手）
 - [`references/verification.md`](.claude/skills/vividime-report/references/verification.md) —— 验证 / 日志 / 错误码 / 反编译
 
 ## 挑样例
 
 现有 spec 的分类索引在 [`examples/README.md`](examples/README.md)（| 我要做… | 直接抄 |）。
-新页面最快路径：复制一张同类 ✅ 样例 → 改 `data.name`/`data.sql`/`columns`/坐标 → build → import → 截图。
+新页面最快路径：复制一张同类 ✅ 样例 → 改 `data.name`/`data.sql`/`columns`/坐标 → build → verify（本地再 import + 截图）。
+
+## 两套环境（先看清在哪跑）
+
+| 环境 | 有什么 | 能做什么 |
+|---|---|---|
+| **长安工厂平台**（默认交付目标） | 只有入口 `https://yonghong11.changan.com.cn`，用户浏览器登录后进入 BI 前端 | **只交付 jar**；导入/绑定数据源由用户手动做。不要脚本 import、不要无头浏览器点操作 |
+| 本地开发机（可选） | 本地 BI `http://127.0.0.1:8090/bi/`、bihome、本机 MySQL(docker) | 可 build → verify → import → 截图，闭环自测 |
+
+环境相关值全部外置：`--server/--user/--password`、`--bihome`、MySQL 命令；spec 里 `data.connection`/`connectionId` 是本机示例值，交付工厂时必须换或让用户导入后绑定。
 
 ## 最小工作流
 
-```bash
-# 1) 建表 + 数据（中文必须 utf8mb4）
-docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime < examples/xxx-建表.sql
+**A. 交付工厂（默认，无本地 BI 也能做）**
 
-# 2) 写 spec（抄 examples/ 里同类页面改）
-# 3) 生成 / 校验 / 导入
+```bash
+cd vdbi_tool
+python3 -m vdbi.cli build ../examples/xxx.json -o ../examples/out/xxx.jar
+python3 -m vdbi.cli verify ../examples/out/xxx.jar        # ok=true, problems=[]
+bash ../scripts/java_check.sh ../examples/out/xxx.jar     # 有 JDK 时追加
+```
+
+然后按 [`references/handoff.md`](.claude/skills/vividime-report/references/handoff.md) 交付：jar + spec + 建表/取数 SQL + 截图 + 「导入后绑定数据源」说明，**由用户手动导入**。
+
+**B. 本地自测（有本地 BI 时）**
+
+```bash
+# 建表 + 数据（中文必须 utf8mb4）
+docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime < examples/xxx-建表.sql
 cd vdbi_tool
 python3 -m vdbi.cli build ../examples/xxx.json -o ../examples/out/xxx.jar
 python3 -m vdbi.cli verify ../examples/out/xxx.jar
-python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite
+python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地 BI
 ```
 
 打开 `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` 截图确认。
 
-## 不允许违反的 6 条
+## 不允许违反的 7 条
 
-1. 一次 `build` 必须紧跟一次 `import`（每次 build 的新 query uuid 要注册）。
+1. 一次 `build` 对应一次导入：本地自测时 build 后必须紧跟 `import`；交工厂时 jar 必须与最终 spec 同源，禁止旧 jar 配新 spec。
 2. 改 SQL 必须换 `data.name`（服务端不覆盖同名查询资产）。
 3. SQL 显式列 + 中文别名，禁止 `select *`。
 4. 过滤器 `col` 写**查询输出列名**。
 5. `?{NAME}` 参数 `dtype` 用 2（字符串），不要 12。
 6. MySQL 一律带 `--default-character-set=utf8mb4`。
+7. **不要对工厂平台自动导入或自动点操作**：内网不允许随意新增模板；脚本只负责产出 jar，导入由用户手动完成，线上核对只做只读截图。
 
 ## 深度背景（改生成器或排查机制时读）
 
