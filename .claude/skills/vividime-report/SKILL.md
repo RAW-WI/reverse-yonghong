@@ -157,4 +157,5 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 - [references/workspace.md](references/workspace.md) —— **产物目录规范**（每页一个 `yonghong/`：README 骨架、NOTES 用法、接手检查单）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
 - [examples/README.md](../../../examples/README.md) —— 现有 11 份 spec 的分类索引（按「我要做…」挑样例）
+- 工厂 95 页实测知识库：[kb/factory/00-index.md](../../../kb/factory/00-index.md) —— 元素骨架 / 图表 mtype / 筛选参数 / 版式 / 查询资产 / 9 条照抄配方（结论均带 N/95）
 - 深度背景：仓库 `docs/报表开发手册.md`、`docs/筛选组件实现.md`、`docs/逆向报告.md`

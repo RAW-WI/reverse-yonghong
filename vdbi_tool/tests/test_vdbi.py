@@ -73,6 +73,25 @@ class RoundTripTest(unittest.TestCase):
         self.assertEqual(G.serialize(G.parse(raw)), raw)
         self.assertEqual(G.serialize(G.parse(meta)), meta)
 
+    def test_parse_detects_11_profile(self):
+        """11.0 pages (ver first, AssetRef 681 + 2-byte trailer) auto-detect."""
+        G.set_version_profile("11.0")
+        try:
+            page = G.INFO(199, [
+                ("ver", G.S("11.0")),
+                ("src", G.ASSETREF(16902, "Dashboard/__template__/q")),
+            ])
+            raw = G.serialize(page)
+        finally:
+            G.set_version_profile("10.2")
+        node, wire = G.parse_ex(raw)
+        self.assertEqual(wire.ver, "11.0")
+        ref = G.get(node, "src")
+        self.assertEqual(ref[1]["tail"], b"\x00\x01")
+        # writer emits the 681 layout for nodes that carry the trailer, so a
+        # round trip under the default 10.2 profile is still byte-exact.
+        self.assertEqual(G.serialize(node), raw)
+
     def test_real_assets_reencode(self):
         for path in (DEMO_DB, SAMPLE_CONN):
             raw = open(path, "rb").read()

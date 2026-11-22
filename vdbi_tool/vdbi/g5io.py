@@ -28,7 +28,7 @@ value := short(tag) payload
     -18       UTF decimal                        (BigDecimal)
     -21       long millis                        (Timestamp)
     -22       linked map (same wire shape as -16)
-    670       AssetRef, custom payload (see below)
+    670/681   AssetRef, custom payload (see below); index differs per release
 
 UTF: 2-byte big-endian byte length + modified UTF-8. Strings of 21000+ chars are
 split into 21000-char chunks; every chunk except the last gets the marker
@@ -37,6 +37,12 @@ split into 21000-char chunks; every chunk except the last gets the marker
 AssetRef (g5.common.rep.AssetRef overrides writeData):
     short type, UTF path, byte(assetId == null) [UTF assetId],
     byte(desc == null) [UTF desc]        # hints == STORE (2); other hints add fields
+
+    The class index is 670 on 10.x and 681 on 11.x.  11.x also appends two opaque
+    bytes after the assetId/desc block (``00 01`` in every observed 11.0 export);
+    they are preserved verbatim in ``["tail"]`` so round trips stay byte-exact.
+    ``parse`` detects the profile from the leading ``ver`` entry, so callers do
+    not need to know which release produced a jar.
 
 AST nodes (plain tuples, cheap to build/modify):
     ('info', index, [(key, node), ...])
@@ -162,22 +168,89 @@ class Reader:
         return s
 
 
-def parse_entries(r: Reader, hints: int) -> list:
+class WireProfile:
+    """AssetRef encoding used by one product release.
+
+    Only the AssetRef class index and its trailing byte count differ between the
+    releases we have seen; every other tag is identical.
+    """
+
+    __slots__ = ("ver", "assetref_idx", "assetref_tail")
+
+    def __init__(self, ver: str, assetref_idx: int, assetref_tail: int):
+        self.ver = ver
+        self.assetref_idx = int(assetref_idx)
+        self.assetref_tail = int(assetref_tail)
+
+    def __repr__(self) -> str:
+        return "WireProfile(%r, %d, %d)" % (self.ver, self.assetref_idx, self.assetref_tail)
+
+    def __eq__(self, other) -> bool:
+        return (isinstance(other, WireProfile)
+                and (self.ver, self.assetref_idx, self.assetref_tail)
+                == (other.ver, other.assetref_idx, other.assetref_tail))
+
+    def __hash__(self) -> int:
+        return hash((self.ver, self.assetref_idx, self.assetref_tail))
+
+
+WIRE_10 = WireProfile("10.2", 670, 0)
+WIRE_11 = WireProfile("11.0", 681, 2)
+
+
+def wire_for_version(ver: str) -> WireProfile:
+    """Profile for a product version string ("11.0.6b" -> WIRE_11)."""
+    return WIRE_11 if (ver or "").strip().startswith("11") else WIRE_10
+
+
+def _current_wire() -> WireProfile:
+    if (ASSETREF_IDX, ASSETREF_TAIL) == (WIRE_10.assetref_idx, WIRE_10.assetref_tail):
+        return WIRE_10
+    if (ASSETREF_IDX, ASSETREF_TAIL) == (WIRE_11.assetref_idx, WIRE_11.assetref_tail):
+        return WIRE_11
+    return WireProfile("custom", ASSETREF_IDX, ASSETREF_TAIL)
+
+
+def detect_version(data: bytes):
+    """Return '11.0' / '10.2' from a page's leading ``ver`` entry, or None.
+
+    Pages start with ``short(classIndex)`` followed by the entries; ``ver`` is the
+    first entry on every 10.x and 11.x page seen so far.  Anything else (e.g. the
+    jar's ``metaInfo`` entry) returns None and the caller falls back to trying
+    both profiles.
+    """
+    if len(data) < 8:
+        return None
+    try:
+        r = Reader(data, 2)
+        if r.i2() != -12:                  # first value must be a string
+            return None
+        ver = r.utf()
+        if r.utf() != "ver":               # ... bound to the "ver" key
+            return None
+    except Exception:                      # noqa: BLE001 - not a recognisable page
+        return None
+    return "11.0" if ver.startswith("11") else "10.2"
+
+
+def parse_entries(r: Reader, hints: int, wire: WireProfile = None) -> list:
+    wire = wire or _current_wire()
     out = []
     while True:
         tag = r.i2()
         if tag == -3:
             return out
-        node = parse_value(r, tag, hints)
+        node = parse_value(r, tag, hints, wire)
         out.append((r.utf(), node))
 
 
-def parse_assetref(r: Reader, hints: int) -> dict:
+def parse_assetref(r: Reader, hints: int, wire: WireProfile = None) -> dict:
+    wire = wire or _current_wire()
     d = {"type": r.i2(), "path": r.utf()}
     if not r.u1():
         d["assetId"] = r.utf()
-    if ASSETREF_TAIL:                      # 11.0 layout: two extra bytes, no desc
-        d["tail"] = r.raw(ASSETREF_TAIL)
+    if wire.assetref_tail:                 # 11.x: opaque trailer, no desc/token
+        d["tail"] = r.raw(wire.assetref_tail)
         return d
     if (hints & 0x201) == 513 and not r.u1():
         d["access"] = r.utf()
@@ -193,7 +266,8 @@ def parse_assetref(r: Reader, hints: int) -> dict:
 
 #: class index of g5.common.rep.AssetRef — differs between product versions
 #: (10.x: 670, 11.0: 681).  Override with ``set_assetref_index`` when reading a
-#: jar produced by another release.
+#: jar produced by another release; ``parse`` auto-detects and does not rely on
+#: these globals.
 ASSETREF_IDX = 670
 
 #: number of trailing opaque bytes the AssetRef payload carries in this
@@ -211,18 +285,17 @@ def set_version_profile(ver: str) -> str:
     """Select the recognised wire profile for a product version string."""
     global ASSETREF_IDX, ASSETREF_TAIL
     ver = (ver or "").strip()
-    if ver.startswith("11"):
-        ASSETREF_IDX, ASSETREF_TAIL = 681, 2
-    else:
-        ASSETREF_IDX, ASSETREF_TAIL = 670, 0
+    wire = wire_for_version(ver)
+    ASSETREF_IDX, ASSETREF_TAIL = wire.assetref_idx, wire.assetref_tail
     return ver
 
 
-def parse_value(r: Reader, tag: int, hints: int):
-    if tag == ASSETREF_IDX:
-        return ("assetref", parse_assetref(r, hints))
+def parse_value(r: Reader, tag: int, hints: int, wire: WireProfile = None):
+    wire = wire or _current_wire()
+    if tag == wire.assetref_idx:
+        return ("assetref", parse_assetref(r, hints, wire))
     if tag > 0:
-        return ("info", tag, parse_entries(r, hints))
+        return ("info", tag, parse_entries(r, hints, wire))
     if tag == -2:
         return ("null",)
     if tag == -4:
@@ -230,7 +303,7 @@ def parse_value(r: Reader, tag: int, hints: int):
         items = []
         for _ in range(n):
             sub = r.i2()
-            items.append(parse_value(r, sub, hints))
+            items.append(parse_value(r, sub, hints, wire))
         return ("arr", items)
     if tag == -5:
         return ("bool", bool(r.u1()))
@@ -258,9 +331,9 @@ def parse_value(r: Reader, tag: int, hints: int):
             r.utf()
         return node
     if tag == -16:
-        return ("map16", parse_entries(r, hints))
+        return ("map16", parse_entries(r, hints, wire))
     if tag == -22:
-        return ("map22", parse_entries(r, hints))
+        return ("map22", parse_entries(r, hints, wire))
     if tag == -17:
         return ("rect", r.i2(), r.i2(), r.i2(), r.i2())
     if tag == -18:
@@ -270,20 +343,51 @@ def parse_value(r: Reader, tag: int, hints: int):
     raise ValueError("unsupported tag %d at offset %d" % (tag, r.p))
 
 
-def parse(data: bytes, hints: int = 2):
-    """Parse a jar page entry: short(classIndex) + entries + short(-3)."""
+def _parse_page(data: bytes, hints: int, wire: WireProfile):
     r = Reader(data)
     idx = r.i2()
-    entries = parse_entries(r, hints)
+    entries = parse_entries(r, hints, wire)
     if r.p != len(data):
         raise ValueError("trailing %d bytes" % (len(data) - r.p))
     return ("info", idx, entries)
 
 
-def parse_data(data: bytes, hints: int = 2):
+def parse_ex(data: bytes, hints: int = 2, wire: WireProfile = None):
+    """Parse a jar page entry and return ``(node, wire)``.
+
+    Without an explicit ``wire`` the profile is sniffed from the page's ``ver``
+    entry; if that fails the other known profile is tried before giving up
+    (``metaInfo`` and other non-page bodies have no ``ver`` entry).
+    """
+    if wire is not None:
+        return _parse_page(data, hints, wire), wire
+    detected = detect_version(data)
+    first = wire_for_version(detected) if detected else _current_wire()
+    candidates = [first]
+    for candidate in (WIRE_11, WIRE_10):
+        if candidate != first and candidate not in candidates:
+            candidates.append(candidate)
+    first_error = None
+    for candidate in candidates:
+        try:
+            return _parse_page(data, hints, candidate), candidate
+        except Exception as exc:           # noqa: BLE001 - try the other release
+            if first_error is None:
+                first_error = exc
+    raise first_error
+
+
+def parse(data: bytes, hints: int = 2, wire: WireProfile = None):
+    """Parse a jar page entry: short(classIndex) + entries + short(-3)."""
+    node, _ = parse_ex(data, hints, wire)
+    return node
+
+
+def parse_data(data: bytes, hints: int = 2, wire: WireProfile = None):
     """Parse a raw writeData payload: entries + short(-3)."""
+    wire = wire or _current_wire()
     r = Reader(data)
-    entries = parse_entries(r, hints)
+    entries = parse_entries(r, hints, wire)
     if r.p != len(data):
         raise ValueError("trailing %d bytes" % (len(data) - r.p))
     return entries
@@ -404,7 +508,17 @@ def write_entries(w: Writer, entries, hints: int):
 
 
 def write_assetref(w: Writer, d: dict, hints: int):
-    w.short(ASSETREF_IDX)
+    # Nodes parsed from an 11.x page carry the opaque trailer; emit the 681
+    # layout for them even when the caller's global profile is 10.2, so that
+    # parse -> serialize stays byte-identical across releases.
+    tail = b""
+    idx = ASSETREF_IDX
+    if ASSETREF_TAIL:
+        tail = d.get("tail", b"\x00\x01"[:ASSETREF_TAIL])
+    elif d.get("tail"):
+        idx = WIRE_11.assetref_idx
+        tail = d["tail"]
+    w.short(idx)
     w.short(d["type"])
     w.utf(d["path"])
     if "assetId" not in d:
@@ -412,8 +526,8 @@ def write_assetref(w: Writer, d: dict, hints: int):
     else:
         w.b.append(0)
         w.utf(d["assetId"])
-    if ASSETREF_TAIL:
-        w.b.extend(d.get("tail", b"\x00\x01")[:ASSETREF_TAIL])
+    if tail:
+        w.b.extend(tail)
         return
     if (hints & 0x201) == 513:
         if "access" in d:

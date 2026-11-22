@@ -82,6 +82,7 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
 - `docs/逆向报告.md` —— 二进制格式与类索引
 - `docs/Windows逆向环境.md` —— Windows 本机逆向工具链与已知坑
 - `vdbi_tool/README.md` —— CLI 与模块说明
+- `kb/factory/00-index.md` —— 工厂 95 个真实页面（11.0.6b）的实现逻辑知识库：元素/图表/筛选/版式/查询/配方，全部带 N/95 统计
 
 ## Windows 本机备忘
 

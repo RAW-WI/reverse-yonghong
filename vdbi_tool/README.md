@@ -317,6 +317,8 @@ cd vdbi_tool
 python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 01..08 文档
 ```
 
+- 工厂 95 个真实页面（vividime 11.0.6b）的实现逻辑知识库：[kb/factory/00-index.md](../kb/factory/00-index.md)
+  （按 95 页实测统计：元素 / 图表 / 筛选参数 / 版式 / 查询资产 / 9 条照抄配方）
 入口见 [kb/README.md](../kb/README.md)；`vdbi/kbdoc.py` 里的 `MTYPES`/`MOPT`/`AGG`
 就是这份语料的浓缩常量，写 spec 时直接按它填。
 

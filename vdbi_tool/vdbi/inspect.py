@@ -57,16 +57,14 @@ def dump(node, indent=0, max_depth=8):
 
 
 def _try_parse(body: bytes):
-    """Parse ``body`` with the current profile, retrying as 11.x on failure."""
-    try:
-        return G.parse(body), None
-    except Exception as first:                      # noqa: BLE001 - fall back to 11.0
-        G.set_version_profile("11.0")
-        try:
-            return G.parse(body), "11.0"
-        except Exception:                           # noqa: BLE001 - keep the first error
-            G.set_version_profile("10.2")
-            raise first
+    """Parse ``body`` and report the wire profile that succeeded.
+
+    ``g5io.parse_ex`` sniffs 11.x pages from their ``ver`` entry and falls back
+    to the other release for bodies without one (e.g. ``metaInfo``), so the
+    caller's global profile no longer has to be switched manually.
+    """
+    node, wire = G.parse_ex(body)
+    return node, wire.ver
 
 
 def describe(path: str) -> str:
