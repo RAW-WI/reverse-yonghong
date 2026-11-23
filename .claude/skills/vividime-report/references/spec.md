@@ -1,5 +1,7 @@
 # spec 参考（vividime 报表页 JSON）
 
+本文件主要描述 10.2 的 `build` 语法。11.0 的 `build11` 入口和差异见 [vdbi_tool README](../../../../vdbi_tool/README.md) 的「原生 11.0 资源部署包」。同名字段的参数与布局行为应以对应入口和验证记录为准。
+
 一份 spec 描述一页报表：`data`（取数）+ `elements`（画布元素）+ 少量页面级开关。
 生成器：`vdbi_tool/vdbi/build.py`；CLI：`python3 -m vdbi.cli build <spec> [-o out.jar]`。
 
