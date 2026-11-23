@@ -47,6 +47,10 @@ spec 里的 `data.connection` / `data.connectionId`（如 `___CONNECTION___/vivi
 
 ## Quick start
 
+> **新页面默认走 11.0 资源部署**：`workspace --dir-name YONGHONG-BI --builder build11`，
+> 然后 `build11` 生成原生 11.0 资源部署包（见工作流 E）。下面的 10.2 `build` 仅用于
+> 旧页面/报告模板导入。
+
 本地（有本地 BI 时，自测闭环）：
 
 ```bash
@@ -120,6 +124,22 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 2. 多系列 = SQL 透视成多列度量（`series` 传分组列名会崩）。
 3. 超限标红：每条线拆「正常段/超限段」两个度量，超限段统一红色（见 references/recipes.md §5）。
 4. 同一张图里不要放 288 点的高密度 bar/point 标记（会铺满或看不见）。
+
+### D. 资源导出单页 → 完整资源部署包（免手写 spec）
+1. 输入是「管理系统 → 资源部署 → 资源导出」的单页 jar（不是「导出为模板」）。
+2. `PYTHONPATH=. python3 -m vdbi.cli clone <资源导出.jar> -o <页面.jar> --format resource --name <新页面名>`。
+3. `resource`（默认）产物是 11.0 资源部署包：dashboard + SQL 查询 + 连接 + 主题/样式；单页源按完整闭包保留依赖页和两个连接，只改选中页面的名字/id。
+4. 整包 jar 有多个 `selected=true` 页面时用 `--page <路径片段>`；`--folder` 指定目标目录；`--without-connections` 可去掉连接。
+5. 报告模板 live 版用 `--format template`（单页、不带连接，目标环境需已有连接）。
+6. 只支持 11.x 资源导出；导入实测前不要承诺「一定可导入」。
+
+### E. spec → 原生 11.0 资源部署包（新页面默认）
+1. 工作区用 `workspace11`（等价于 `workspace --dir-name YONGHONG-BI --builder build11`；产物在 `<页面目录>/YONGHONG-BI/`）。
+2. spec：`data.mode="live"`、`data.sql`/`data.columns`/`data.params`；`data.connection` 写 `新动力` 或 `永洪填报`。多表/多页签用 `data.queries=[…]` + 元素 `"query": <下标>`。简单过滤用元素 `filters:[{col,op,param}]`（写入 `filter`/`filterMap0`，不写 SQL `<...>`）。
+3. `PYTHONPATH=. python3 -m vdbi.cli build11 <页面目录>/YONGHONG-BI/spec.json`，默认输出 `out/<页面名>.jar`。
+4. 产物是原生 11.0 dashboard/query/connection 的资源部署包；连接默认带 `新动力`+`永洪填报`。
+5. donor 库 `vdbi/bihome11/` 由 `scripts/make_bihome11.py` 从工厂资源导出生成；换版本后重跑。
+6. 支持文本/柱/折线/堆叠柱/饼、表格、筛选/参数/按钮、`filter_bar`；`tabs` 已支持。
 
 ## 开发规则（违反必翻车）
 

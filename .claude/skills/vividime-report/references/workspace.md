@@ -71,6 +71,22 @@ PYTHONPATH=. python3 -m vdbi.cli workspace \
 此时 `README.md` §8 检查单第 1 步跳过 `git log`，以 `NOTES.md` 为唯一变更记录。
 若希望产物入库，在 `.gitignore` 里放行：`!jdy-main/**/yonghong/`（jar 较大时可只放行 `spec.json`/`README.md`/`NOTES.md`）。
 
+## 11.0 资源部署流程（`YONGHONG-BI/`）
+
+后续新页面默认走工厂 11.0「资源部署」：工作区目录用 `YONGHONG-BI/`，生成器用 `build11`：
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" --title "…" --table "…" --purpose "…"
+PYTHONPATH=. python3 -m vdbi.cli build11 "<页面目录>/YONGHONG-BI/spec.json"
+```
+
+`workspace11` 等价于 `workspace --dir-name YONGHONG-BI --builder build11`。
+
+- 产物是原生 11.0 dashboard/query/connection 的资源部署包，不是 10.2 模板 jar。
+- spec 的 `data.mode` 必须是 `live`；`resource_folder` 默认 `AI生成`；连接默认带 `新动力` + `永洪填报`。
+- README/NOTES/spec/build.sh 的骨架与 `yonghong/` 相同；`build.sh` 自动调用 `build11` + `verify`。
+
 ## 与其他规范的关系
 
 - **交付**：工厂只能人工导入，清单见 [handoff.md](handoff.md)；本目录的 `out/*.jar` + `README.md` 就是交付物。

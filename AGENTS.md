@@ -16,6 +16,17 @@
 还原/新建一页时，把 **README.md（上下文卡）/ NOTES.md（决策日志）/ spec.json / build.sh / data / out / img**
 全部放在 `<页面目录>/yonghong/`，让没有历史上下文的 agent 接手时能直接看懂。
 
+**11.0 资源部署流程**（后续新页面默认）用 `<页面目录>/YONGHONG-BI/`：
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" --title "…" --table "…" --purpose "…"
+PYTHONPATH=. python3 -m vdbi.cli build11 "<页面目录>/YONGHONG-BI/spec.json"
+PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" --status
+```
+
+10.2 模板流程仍用默认：
+
 ```bash
 cd vdbi_tool
 PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --table "…" --purpose "…" [--from examples/xxx.json]
@@ -64,6 +75,44 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
 
 打开 `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` 截图确认。
 
+**C. 资源导出单页 → 完整资源部署包（11.0，免手写 spec）**
+
+工厂「资源部署 → 资源导出」的单页 jar 自带 dashboard + 查询资产（SQL）+ 连接 + 主题/样式。
+用 `clone --format resource` 直接产出可走「资源部署」导入的完整包（11.0 原生资产）：
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli clone \
+  "../报告页面/工厂已有页面导出/资源导出/工艺节拍.jar" \
+  -o "../报告页面/工厂已有页面导出/资源导出/工艺节拍/yonghong/out/工艺节拍-部署.jar" \
+  --format resource --name 工艺节拍-部署
+```
+
+单页源默认按完整闭包处理：保留依赖页、查询、两个连接、主题/样式，只改选中页面的名字/id。
+默认页面名 `<源名>-live`；整包 jar 有多个选中页时用 `--page` 指定。导入走「资源部署」，由用户手动完成。
+需要报告模板 live 版时用 `--format template`（不带连接）。详见 `vdbi_tool/README.md` §「从资源导出克隆完整页面」。
+
+**D. spec → 原生 11.0 资源部署包（新页面默认）**
+
+新页面从 spec 生成时，走 `build11`（不依赖 10.2 bihome，使用 `vdbi/bihome11` 的 11.0 donor）：
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli build11 "<页面目录>/YONGHONG-BI/spec.json"
+# 默认输出 <页面目录>/YONGHONG-BI/out/<页面名>.jar
+```
+
+- 产物：原生 11.0 `dashboard` + `Query-16897`（SQL/直连表）+ `Query-16903`（新动力 + 永洪填报）+ 主题/样式，
+  `metaInfo(ptype=z, over=false)`，走「资源部署」导入。
+- spec：`data.mode=live`、`data.sql`（或 `data.table`+`schema`）、`data.columns`、`data.params`、
+  `elements`；`resource_folder` 默认 `AI生成`；`data.folder` 默认页面名。
+- 多查询/多表：`data.queries=[…]`，元素用 `"query": <下标>` 绑定；页签/多表页用这个。
+- 简单过滤：元素 `filters:[{col,op,param}]`（`eq`/`in`/`gt`/`ge`/`lt`/`le`/`like`），写入元素
+  `filter`/`filterMap0`；不要写 SQL `<...>` 块。
+- 支持：文本/柱/折线/堆叠柱/饼、表格、`filterlist`/`date`、参数控件、查询按钮、`filter_bar`；`tabs` 已支持。
+- 连接默认两个都带；换工厂/版本后重跑 `PYTHONPATH=. python3 scripts/make_bihome11.py` 更新 donor 库。
+- 详见 `vdbi_tool/README.md` §「原生 11.0 资源部署包」。
+
 ## 不允许违反的 8 条
 
 1. 一次 `build` 对应一次导入：本地自测时 build 后必须紧跟 `import`；交工厂时 jar 必须与最终 spec 同源，禁止旧 jar 配新 spec。
@@ -72,7 +121,7 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
 4. 过滤器 `col` 写**查询输出列名**。
 5. `?{NAME}` 参数 `dtype` 用 2（字符串），不要 12。
 6. MySQL 一律带 `--default-character-set=utf8mb4`。
-7. **每页产物只放 `<页面目录>/yonghong/`**（README/NOTES/spec/out/img），不要散落在 `examples/`；改完 spec 必须跑 `build.sh` 并在 `NOTES.md` 记一行。
+7. **每页产物只放 `<页面目录>/yonghong/`（10.2 模板）或 `<页面目录>/YONGHONG-BI/`（11.0 资源部署）**（README/NOTES/spec/out/img），不要散落在 `examples/`；改完 spec 必须跑 `build.sh` 并在 `NOTES.md` 记一行。
 8. **不要对工厂平台自动导入或自动点操作**：内网不允许随意新增模板；脚本只负责产出 jar，导入由用户手动完成，线上核对只做只读截图。
 
 ## 深度背景（改生成器或排查机制时读）
@@ -92,3 +141,4 @@ python3 -m vdbi.cli import ../examples/out/xxx.jar --overwrite    # 只对本地
   `dashboard/__component__`，本机需从 Mac 拷一份。
 - 本机未装 Docker/MySQL：`data.sql` 取数与 `vdbi import` 不可用；
   工厂交付路径仍然可用（只 build + verify，由用户手动导入）。
+
