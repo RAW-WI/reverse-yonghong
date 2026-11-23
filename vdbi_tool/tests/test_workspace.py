@@ -76,6 +76,24 @@ class WorkspaceTest(unittest.TestCase):
         self.assertEqual(spec["name"], "新页")
         self.assertEqual(spec["data"]["name"], "q")   # 其它字段保留
 
+    def test_build11_from_spec_preserves_data_connection(self):
+        src = os.path.join(self.tmp, "src11.json")
+        with open(src, "w", encoding="utf-8") as f:
+            json.dump({"name": "旧页", "data": {"connection": "永洪填报", "name": "q",
+                       "folder": "指定目录", "columns": []}, "elements": []}, f)
+        work, _ = W.init_workspace(self.page, page_name="新页", from_spec=src, builder="build11")
+        with open(os.path.join(work, "spec.json"), encoding="utf-8") as f:
+            data = json.load(f)["data"]
+        self.assertEqual(data["connection"], "永洪填报")
+        self.assertEqual(data["folder"], "指定目录")
+
+    def test_build11_script_requires_opt_in_to_product_check(self):
+        work, _ = W.init_workspace(self.page, page_name="页面A", builder="build11")
+        with open(os.path.join(work, "build.sh"), encoding="utf-8") as f:
+            body = f.read()
+        self.assertIn('VDBI_JAVA_CHECK_11:-0', body)
+        self.assertNotIn('|| echo', body)
+
     def test_build_sh_is_executable_and_has_pythonpath(self):
         work, _ = W.init_workspace(self.page, page_name="页面A")
         sh = os.path.join(work, "build.sh")

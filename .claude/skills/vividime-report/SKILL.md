@@ -8,6 +8,15 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 把「建表/取数 → 写 spec → 生成 jar → 导入 BI → 验证截图」串成一条可复现流水线。
 生成器在本仓库 `vdbi_tool/`，**不要手写二进制**；页面 = JSON spec + `python3 -m vdbi.cli build`。
 
+## 独立页面开发节点
+
+以原型、业务口径、ADS 结构、页面规范和验收用例为输入，完成页面设计、数据绑定、jar 构建、可用环境下的验证和交付说明。输入可来自文件、工厂资源导出或上游 agent 的说明。先按 [agent-contract.md](references/agent-contract.md) 整理元素与数据映射。
+
+- 先查已验证的同类页面和工厂资源导出；新页面默认使用 11.0 资源部署流程。
+- 组件和字段映射问题先自主查样例、知识库和工具。可逆的排版决定自行完成并记入页面工作区。
+- 业务口径、表粒度、字段定义或目标环境有多种合理答案时，集中向上游反馈具体问题、影响、证据和建议选项。可继续制作标明假设的草稿，涉及未知口径的验收项标记待确认。
+- 交付时逐项对照原型与验收用例，区分结构检查、本地运行验证和工厂验证。工厂资源部署和数据源确认由用户手动完成。
+
 ## 从需求对接开始
 
 拿到原型、指标口径和出湖 DDL 草案时就建页面工作区。在 README 的元素清单中记录每张图表的行粒度、筛选范围、分子分母、ADS 物理列、查询输出别名和一个可对账的例子。同页不同粒度可用 `data.queries` 分别对接，元素的 `query` 是从 0 开始的索引。
@@ -19,7 +28,7 @@ python3 -m pip install -r requirements-preflight.txt
 python3 -m vdbi.cli preflight ../examples/电压趋势5min.json --ddl ../examples/电压趋势5min-建表.sql
 ```
 
-新工作区也可以用 `bash build.sh --ddl data/ads.sql --database vividime` 一步预检再构建。预检读取 MySQL DDL 和 spec，核对源表、列、SQL 输出和组件绑定，不执行脚本。对照 `warnings` 核实类型转换。字段齐全后仍需用样例行验证聚合、筛选和业务数值。完整的原型评审方法、能力边界与验收证据见[开发适用性评估](../../../docs/开发适用性评估.md)。
+10.2 和 11.0 工作区均可用 `bash build.sh --ddl data/ads.sql --database vividime` 一步预检再构建，先核对预检命令适用于当前 SQL 和 spec。预检读取 MySQL DDL 和 spec，核对源表、列、SQL 输出和组件绑定，不执行脚本。对照 `warnings` 核实类型转换。字段齐全后仍需用样例行验证聚合、筛选和业务数值。完整的原型评审方法、能力边界与验收证据见[开发适用性评估](../../../docs/开发适用性评估.md)。
 
 ## 两套环境：本地构建，工厂平台人工导入
 
@@ -47,7 +56,7 @@ spec 里的 `data.connection` / `data.connectionId`（如 `___CONNECTION___/vivi
 
 ## Quick start
 
-> **新页面默认走 11.0 资源部署**：`workspace --dir-name YONGHONG-BI --builder build11`，
+> **新页面默认走 11.0 资源部署**：`workspace --dir-name yonghong --builder build11`，
 > 然后 `build11` 生成原生 11.0 资源部署包（见工作流 E）。下面的 10.2 `build` 仅用于
 > 旧页面/报告模板导入。
 
@@ -78,9 +87,9 @@ bash scripts/java_check.sh ../examples/out/xxx.jar    # 有匹配的产品类库
 
 然后把「jar + spec + 建表/取数 SQL + 截图 + [references/handoff.md](references/handoff.md) 交付清单」交给用户，由用户导入并绑定数据源。
 
-## 产物目录规范：每页一个 `yonghong/`
+## 产物目录规范
 
-还原/新建一页报表时，**不要**把东西散在 `examples/` 和各处，统一放 `<页面目录>/yonghong/`：
+新页面统一放 `<页面目录>/yonghong/`。已有 `YONGHONG-BI/` 工作区继续按其现有路径维护：
 
 ```
 <页面目录>/yonghong/
@@ -95,8 +104,8 @@ bash scripts/java_check.sh ../examples/out/xxx.jar    # 有匹配的产品类库
 
 ```bash
 cd vdbi_tool
-PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --table "…" --purpose "…" [--from examples/xxx.json]
-# 体检：PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --status
+PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong --builder build11 --title "…" --table "…" --purpose "…"
+# 体检：PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong --status
 ```
 
 规矩：
@@ -107,19 +116,19 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 
 详见 [references/workspace.md](references/workspace.md)。
 
-## 三个工作流
+## 页面工作流
 
-### A. 明细表 + 筛选条（用户点筛选 → SQL 出现 WHERE）
+### A. 10.2 明细表 + 筛选条（用户点筛选 → SQL 出现 WHERE）
 1. spec 顶层加 `"filter_bar": true`。
 2. 元素：`text` 标题 + `产线筛选`（`kind:"barfilter", filter:"filterlist", col:"查询输出列名"`）+ `barfilter/filterlist` 的日期过滤（`filter:"date"`）+ `table` + `barcommit` 提交按钮。
 3. 生成器会自动写页面标量：`hasFilterArea=false / filterArea=1 / filterAreaSize=0 / commitType=-1`。
 
-### B. 参数化查询（页面打开/提交时用 `?{NAME}`）
+### B. 10.2 参数化查询（页面打开/提交时用 `?{NAME}`）
 1. `data.params: [{"name":"STIME","dtype":2}, …]`，SQL 里写 `<STIME> and ts >= ?{STIME} </STIME>`（空值整块消失）。
 2. 参数控件元素 `kind:"combo"|"list"|"textparam"`，元素名 **不能**与参数名同名；`param` 指向参数名。
 3. 默认值：`default_first: true`（取候选第一个）或 `values: [...]`。
 
-### C. 图表（折线/多系列/超限标红/柱/饼）
+### C. 10.2 图表（折线/多系列/超限标红/柱/饼）
 1. `kind:"chart", chart:"line"`，`x:["时间"]`，多个 `y:[{col,color}]`（**每条线必须给 color**）。
 2. 多系列 = SQL 透视成多列度量（`series` 传分组列名会崩）。
 3. 超限标红：每条线拆「正常段/超限段」两个度量，超限段统一红色（见 references/recipes.md §5）。
@@ -134,9 +143,9 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 6. 只支持 11.x 资源导出；导入实测前不要承诺「一定可导入」。
 
 ### E. spec → 原生 11.0 资源部署包（新页面默认）
-1. 工作区用 `workspace11`（等价于 `workspace --dir-name YONGHONG-BI --builder build11`；产物在 `<页面目录>/YONGHONG-BI/`）。
+1. 工作区用 `workspace --dir-name yonghong --builder build11`，产物在 `<页面目录>/yonghong/`。
 2. spec：`data.mode="live"`、`data.sql`/`data.columns`/`data.params`；`data.connection` 写 `新动力` 或 `永洪填报`。多表/多页签用 `data.queries=[…]` + 元素 `"query": <下标>`。简单过滤用元素 `filters:[{col,op,param}]`（写入 `filter`/`filterMap0`，不写 SQL `<...>`）。
-3. `PYTHONPATH=. python3 -m vdbi.cli build11 <页面目录>/YONGHONG-BI/spec.json`，默认输出 `out/<页面名>.jar`。
+3. 运行页面工作区 `build.sh`；脚本显式指定 `<页面目录>/yonghong/out/<页面名>.jar` 输出路径。
 4. 产物是原生 11.0 dashboard/query/connection 的资源部署包；连接默认带 `新动力`+`永洪填报`。
 5. donor 库 `vdbi/bihome11/` 由 `scripts/make_bihome11.py` 从工厂资源导出生成；换版本后重跑。
 6. 支持文本/柱/折线/堆叠柱/饼、表格、筛选/参数/按钮、`filter_bar`；`tabs` 已支持。
@@ -159,16 +168,17 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 
 ## 验证（分两级，工厂环境只做第一级 + 只读核对）
 
-**第一级：本地必做（不需要 BI、不需要平台权限）**
+**第一级：本地结构检查（不需要 BI 服务、不需要平台权限）**
 
 ```bash
 cd vdbi_tool
 python3 -m vdbi.cli verify <jar>              # 结构自检：ok=true, problems=[]
-bash scripts/java_check.sh <jar>           # 有匹配的产品类库和 JDK 时追加：真实类注册 + parseData unread=0
+bash scripts/java_check.sh <jar>           # 有匹配版本产品类库和 JDK 时追加
 ```
 
 - 再自查 spec 的硬约束（硬规则 1~10）：SQL 有中文别名、过滤器 col 是输出列、`dtype=2`、`build` 后没有改过 spec 却复用旧 jar。
-- 没有本地 BI 时，**到这里就交付**；不要为了「看一眼」去动工厂平台。
+- 11.0 包不能用 10.2 产品类库证明可解析；版本不符或执行失败时记为未验证。11.0 工作区脚本需显式设置 `VDBI_JAVA_CHECK_11=1` 并配置 `VDBI_ROOT`，才执行产品类库校验，校验失败会使构建脚本失败。`verify` 只覆盖结构与部分引用，不能代替导入、渲染、交互和数据对账。
+- 没有匹配的本地 BI 时，可交付结构检查过的草稿，并在交付说明中列出运行时和工厂验证待办。
 
 **第二级：本地 BI 或经用户同意的只读核对**
 
@@ -178,7 +188,7 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 
 - 打开页面能看到数据（或明确知道是「首屏空、点查询后出数」）；
 - 筛选/参数动作后 general log 出现对应 `WHERE …`；
-- 新页面截图存档到本页 `yonghong/img/`。
+- 截图存档到对应工作区的 `img/`。
 
 ## 参考（按需加载，不要一次全读）
 
@@ -186,6 +196,7 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 - [references/recipes.md](references/recipes.md) —— 常见的页面配方
 - [references/pitfalls.md](references/pitfalls.md) —— 31 条坑：现象 → 根因 → 修法（含工厂交付 3 条）
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
+- [references/agent-contract.md](references/agent-contract.md) —— 独立页面 agent 的输入、执行与交付契约
 - [references/handoff.md](references/handoff.md) —— **交付给工厂的清单**（用户手动导入、绑定数据源、验收点、回滚）
 - [references/workspace.md](references/workspace.md) —— **产物目录规范**（每页一个 `yonghong/`：README 骨架、NOTES 用法、接手检查单）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架

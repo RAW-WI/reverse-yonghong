@@ -112,3 +112,19 @@ class PreflightTest(unittest.TestCase):
         spec = dict(SPEC, data={"mode": "live", "queries": [DATA, other]},
                     elements=[dict(SPEC["elements"][0], query=1)])
         self.assertIn("没有输出列", check(spec, DDL)["problems"][0])
+
+
+@unittest.skipUnless(importlib.util.find_spec("sqlglot"), "install requirements-preflight.txt")
+class Build11PreflightTest(unittest.TestCase):
+    def test_rejects_bad_ddl_before_creating_jar(self):
+        with tempfile.TemporaryDirectory() as work:
+            spec = Path(work, "spec.json")
+            spec.write_text(json.dumps(SPEC), encoding="utf-8")
+            ddl = Path(work, "ads.sql")
+            ddl.write_text(DDL.replace("qty", "other"), encoding="utf-8")
+            out = Path(work, "out.jar")
+            with redirect_stdout(io.StringIO()) as output:
+                status = cli.main(["build11", str(spec), "--ddl", str(ddl), "-o", str(out)])
+            self.assertEqual(status, 1)
+            self.assertIn("qty", json.loads(output.getvalue())["problems"][0])
+            self.assertFalse(out.exists())

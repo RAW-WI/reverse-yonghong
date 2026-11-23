@@ -24,7 +24,7 @@ import time
 import uuid
 import zipfile
 
-from . import build
+from . import bindings, build
 from . import filterbar
 from . import g5io as G
 
@@ -89,7 +89,7 @@ def _asset_info(type_, path, asset_id, selected, deps, ver="11.0", release="11.0
 
 
 def _columns(data):
-    cols = list(data.get("columns") or [])
+    cols = bindings.columns_for(data)
     if not cols:
         raise ValueError("11.0 live build needs data.columns (the SQL output columns)")
     out = []
@@ -97,7 +97,7 @@ def _columns(data):
         name = c["name"]
         typ = c.get("type") or c.get("logical") or "string"
         if typ not in DTYPE:
-            typ = "string"
+            raise ValueError(f"{name}: 未知列类型 {typ!r}")
         dim, dtype, db_type = DTYPE[typ]
         out.append({
             "name": name,
@@ -115,9 +115,9 @@ def _connection(value):
     if not value:
         return "新动力", CONNECTIONS["新动力"]
     for name, pair in CONNECTIONS.items():
-        if value == name or value == pair[0] or value.endswith("/" + name):
+        if value == name or value == pair[0]:
             return name, pair
-    return "新动力", CONNECTIONS["新动力"]
+    raise ValueError(f"未知连接 {value!r}，请明确使用现有连接 新动力 或 永洪填报")
 
 
 def _bcols(columns, proto):
@@ -332,6 +332,27 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             query_columns.append(cols)
             qrefs.append(G.ASSETREF(16897, qpath, qid))
             column_types.append({c["name"]: c["type"] for c in cols})
+
+        # Validate against each selected query before writing a jar.  build_page
+        # otherwise silently defaults a missing binding to string, or query 0.
+        if len({q["path"] for q in query_specs}) != len(query_specs):
+            raise ValueError("页面内多个查询使用了同一个查询资产路径")
+        check_spec = copy.deepcopy(spec)
+        if data.get("queries"):
+            for item, query_spec in zip(check_spec["data"]["queries"], query_specs):
+                item["name"] = query_spec["name"]
+                item["folder"] = query_spec["path"].rsplit("/", 1)[0]
+        bindings.check_elements(check_spec, column_types)
+        for element in spec.get("elements", []):
+            available = column_types[element.get("query", 0)]
+            for condition in element.get("filters", []):
+                field = condition.get("col")
+                if field not in available:
+                    raise ValueError(f'{element["name"]}: 过滤列 {field!r} 不在所选查询中')
+                if condition.get("op", "eq") not in build.FILTER_OPS:
+                    raise ValueError(f'{element["name"]}: 未知过滤运算符 {condition.get("op")!r}')
+                if not condition.get("param"):
+                    raise ValueError(f'{element["name"]}: 过滤条件缺少参数名')
 
         spec = copy.deepcopy(spec)
         spec["theme"] = theme_id

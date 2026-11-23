@@ -139,11 +139,17 @@ def cmd_build11(args):
     from . import build11
 
     spec = json.load(open(args.spec, "r", encoding="utf-8-sig"))
+    report = None
+    if args.ddl:
+        report = _preflight_report(spec, args.ddl, args.database)
+        if not report["ok"]:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 1
     name = spec.get("name") or "page"
     out = args.out
     if not out:
         spec_dir = os.path.dirname(os.path.abspath(args.spec))
-        if os.path.basename(spec_dir).lower() == "yonghong-bi":
+        if os.path.basename(spec_dir).lower() in ("yonghong", "yonghong-bi"):
             out = os.path.join(spec_dir, "out", name + ".jar")
         else:
             out = os.path.join(spec_dir, "YONGHONG-BI", "out", name + ".jar")
@@ -154,6 +160,8 @@ def cmd_build11(args):
         print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
         return 1
     result["ok"] = True
+    if report is not None:
+        result["preflight"] = report
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -225,11 +233,13 @@ def main(argv=None):
     p = sub.add_parser("build11", help="build a native 11.0 resource-deployment bundle from a JSON spec")
     p.add_argument("spec")
     p.add_argument("-o", "--out", default=None,
-                   help="输出 jar；默认 <spec目录>/YONGHONG-BI/out/<name>.jar")
+                   help="输出 jar；在 yonghong 或 YONGHONG-BI 内默认输出至其 out/ 目录")
     p.add_argument("--folder", default=None,
                    help="资源目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/），默认 AI生成")
     p.add_argument("--donor", default=None, help="11.0 donor 资源导出 jar（默认工厂整包）")
     p.add_argument("--bihome11", default=None, help="11.0 donor 库目录（默认 vdbi/bihome11）")
+    p.add_argument("--ddl", help="构建前使用 MySQL ADS DDL 预检")
+    p.add_argument("--database", help="预检未限定库名的表时使用的 MySQL 库")
     p.set_defaults(func=cmd_build11)
 
     p = sub.add_parser("learn", help="re-mine the shipped pages into kb/ (fields + catalogue)")

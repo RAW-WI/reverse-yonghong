@@ -261,22 +261,32 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
     if builder == "build11" and "spec.json" in created:
         with open(spec_path, encoding="utf-8") as f:
             spec = json.load(f)
-        spec["resource_folder"] = "AI生成"
+        spec.setdefault("resource_folder", "AI生成")
         spec.setdefault("data", {})
-        spec["data"]["connection"] = "新动力"
-        spec["data"]["folder"] = page_name
-        spec["data"].pop("connectionId", None)
+        if not from_spec:
+            spec["data"]["connection"] = "新动力"
+            spec["data"]["folder"] = page_name
+            spec["data"].pop("connectionId", None)
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, ensure_ascii=False, indent=2)
 
     build_sh = os.path.join(work, "build.sh")
     if not os.path.exists(build_sh) or force:
         cmd = "build11" if builder == "build11" else "build"
-        # 本地产品类库是 10.2 时无法解析 11.0 资源包：build11 的 java_check
-        # 仅作参考，失败不拖垮一键脚本；10.2 build 仍保持严格。
-        java_check = '  bash "$TOOL/scripts/java_check.sh" "$JAR"'
         if builder == "build11":
-            java_check += ' || echo "java_check 未通过：本机产品类库可能不是 11.x" >&2'
+            java_block = """if [[ "${VDBI_JAVA_CHECK_11:-0}" == "1" ]]; then
+  bash "$TOOL/scripts/java_check.sh" "$JAR"
+else
+  echo "未运行 11.0 产品类库校验；设置 VDBI_ROOT 和 VDBI_JAVA_CHECK_11=1 启用" >&2
+fi"""
+        else:
+            java_block = """ROOT="${VDBI_ROOT:-/Applications/vividimeBI}"
+JDK="${JAVA_HOME:-$ROOT/jdk/Contents/Home}"
+if [[ -f "$ROOT/vividime/product/product.jar" && -x "$JDK/bin/javac" ]]; then
+  bash "$TOOL/scripts/java_check.sh" "$JAR"
+else
+  echo "未运行 Java 产品解析校验（缺少产品类库或 JDK）" >&2
+fi"""
         content = f"""#!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -285,13 +295,7 @@ JAR={shlex.quote(f"out/{page_name}.jar")}
 export PYTHONPATH="$TOOL${{PYTHONPATH:+:$PYTHONPATH}}"
 python3 -m vdbi.cli {cmd} spec.json -o "$JAR" "$@"
 python3 -m vdbi.cli verify "$JAR"
-ROOT="${{VDBI_ROOT:-/Applications/vividimeBI}}"
-JDK="${{JAVA_HOME:-$ROOT/jdk/Contents/Home}}"
-if [[ -f "$ROOT/vividime/product/product.jar" && -x "$JDK/bin/javac" ]]; then
-{java_check}
-else
-  echo "未运行 Java 产品解析校验（缺少产品类库或 JDK）" >&2
-fi
+{java_block}
 """
         with open(build_sh, "w", encoding="utf-8") as f:
             f.write(content)

@@ -93,6 +93,51 @@ class Build11Test(unittest.TestCase):
                     raw = z.read(n)
                     self.assertEqual(G.serialize(G.parse(raw, hints=2), hints=2), raw, n)
 
+    def test_invalid_bindings_and_connection_fail_before_output(self):
+        cases = []
+        spec = _spec()
+        spec["data"]["connection"] = "不存在的连接"
+        cases.append((spec, "未知连接"))
+        spec = _spec()
+        spec["data"]["connection"] = "其他环境/新动力"
+        cases.append((spec, "未知连接"))
+        spec = _spec()
+        spec["elements"][1]["y"][0]["col"] = "错误度量"
+        cases.append((spec, "没有输出列"))
+        spec = _spec()
+        spec["elements"][2]["filters"][0]["col"] = "错误过滤列"
+        cases.append((spec, "过滤列"))
+        spec = _spec()
+        spec["elements"][2]["query"] = 1
+        cases.append((spec, "越界"))
+        spec = _spec()
+        spec["data"]["columns"][1]["logical"] = "numbre"
+        cases.append((spec, "未知列类型"))
+        with tempfile.TemporaryDirectory() as td:
+            for number, (spec, message) in enumerate(cases):
+                out = os.path.join(td, f"invalid-{number}.jar")
+                with self.subTest(message=message):
+                    with self.assertRaisesRegex(ValueError, message):
+                        build11.build11_jar(spec, out)
+                    self.assertFalse(os.path.exists(out))
+
+    def test_cli_defaults_output_to_yonghong_workspace(self):
+        from unittest import mock
+        from vdbi import cli
+        import contextlib
+        import io
+        import json
+        with tempfile.TemporaryDirectory() as td:
+            workspace = os.path.join(td, "yonghong")
+            os.mkdir(workspace)
+            spec_path = os.path.join(workspace, "spec.json")
+            with open(spec_path, "w", encoding="utf-8") as f:
+                json.dump(_spec(), f)
+            with mock.patch.object(build11, "build11_jar", return_value={}) as builder:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(cli.main(["build11", spec_path]), 0)
+            self.assertEqual(builder.call_args.args[1], os.path.join(workspace, "out", _spec()["name"] + ".jar"))
+
     def test_multi_query_tabs(self):
         spec = _spec()
         spec["name"] = "11页多查询测试"
