@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 from . import build, inspect as insp
 from . import workspace as workspace_mod
@@ -26,10 +27,18 @@ def cmd_learn(args):
 
 def cmd_build(args):
     spec = json.load(open(args.spec, "r", encoding="utf-8"))
+    report = None
+    if args.ddl:
+        report = _preflight_report(spec, args.ddl, args.database)
+        if not report["ok"]:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 1
     if args.out:
         spec.setdefault("_out", args.out)
     out = args.out or (spec["name"] + ".jar")
     result = build.build_jar(spec, out, args.bihome)
+    if report is not None:
+        result["preflight"] = report
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
@@ -96,7 +105,33 @@ def cmd_import(args):
 def cmd_verify(args):
     from . import verify
 
-    print(json.dumps(verify.verify_jar(args.path), ensure_ascii=False, indent=2))
+    report = verify.verify_jar(args.path)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report["ok"] else 1
+
+
+def _preflight_report(spec, ddl_path, database):
+    try:
+        from . import preflight
+    except ModuleNotFoundError as exc:
+        if exc.name != "sqlglot":
+            raise
+        return {"ok": False, "problems": ["请在当前 Python 环境安装 vdbi_tool/requirements-preflight.txt"]}
+    try:
+        ddl = Path(ddl_path).read_text(encoding="utf-8")
+        return preflight.check(spec, ddl, database)
+    except (OSError, ValueError, KeyError, TypeError, preflight.SqlglotError) as exc:
+        return {"ok": False, "problems": [str(exc)]}
+
+
+def cmd_preflight(args):
+    try:
+        spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
+        report = _preflight_report(spec, args.ddl, args.database)
+    except (OSError, ValueError) as exc:
+        report = {"ok": False, "problems": [str(exc)]}
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report["ok"] else 1
 
 
 def cmd_workspace(args):
@@ -132,6 +167,8 @@ def main(argv=None):
     p.add_argument("spec")
     p.add_argument("-o", "--out", default=None)
     p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
+    p.add_argument("--ddl", help="构建前使用 MySQL ADS DDL 预检")
+    p.add_argument("--database", help="预检未限定库名的表时使用的 MySQL 库")
     p.set_defaults(func=cmd_build)
 
     p = sub.add_parser("learn", help="re-mine the shipped pages into kb/ (fields + catalogue)")
@@ -155,6 +192,12 @@ def main(argv=None):
 
     p = sub.add_parser("example", help="print an example spec")
     p.set_defaults(func=cmd_example)
+
+    p = sub.add_parser("preflight", help="按 MySQL ADS DDL 离线检查 SQL 输出与页面绑定")
+    p.add_argument("spec")
+    p.add_argument("--ddl", required=True, help="最终出湖表结构，支持 MySQL CREATE TABLE / VIEW")
+    p.add_argument("--database", help="未带库名时使用的 MySQL 库")
+    p.set_defaults(func=cmd_preflight)
 
     p = sub.add_parser("verify", help="re-parse a generated jar and check its structure")
     p.add_argument("path")

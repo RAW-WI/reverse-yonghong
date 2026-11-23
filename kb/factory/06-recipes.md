@@ -1,6 +1,8 @@
 # 06 · 照抄配方（9 条）
 
-每条：**形态 → 参考页 → 元素清单（坐标即实测值）→ 可直接用的 spec 片段**。
+每条按参考页列出控件与坐标，片段用于布局设计。
+这些片段保留工厂控件语义。录入、导入、跨页跳转需要单独实现，按钮文本仅供布局参考。可执行语法以 [spec 参考](../../.claude/skills/vividime-report/references/spec.md) 和 [完整样例](../../examples/README.md) 为准。
+
 改宽高时按 `04-layout.md` 的步长等比调；`user`/`theme` 按项目默认补。
 
 ## 1 · 顶部筛选条 + 单表明细
@@ -11,7 +13,7 @@
  "data":{"mode":"live","name":"产能明细-1","folder":"工艺管理/产能规划","sql":"select …",
          "columns":[{"name":"产线","logical":"string"},{"name":"统计类型","logical":"string"},{"name":"数量","logical":"number"}]},
  "elements":[
-  {"kind":"combo","name":"类型","param":"类型","col":"统计类型","title":"类型","pos":[17,17],"size":[240,34]},
+  {"kind":"combo","name":"类型参数","param":"类型","col":"统计类型","title":"类型","pos":[17,17],"size":[240,34]},
   {"kind":"commit","name":"提交1","pos":[276,17],"size":[103,34]},
   {"kind":"table","name":"图表1","pos":[17,69],"size":[920,248],"paged":true,"fit_width":true,"columns":[{"col":"产线","width":150},{"col":"数量","width":120}]},
   {"kind":"table","name":"图表2","pos":[962,69],"size":[818,248],"paged":true,"fit_width":true,"columns":[…]},
@@ -42,8 +44,8 @@
 （47/175 图是组合图：(2,513) 28 个、(1,2) 19 个）
 
 ```jsonc
-{"kind":"chart","chart":"combo","name":"图表5","title":"产能与达成率","pos":[22,1136],"size":[1742,476],"x":["年月"],
- "y":[{"col":"需求产能","color":"#357ABD","type":"bar"},{"col":"达成率","color":"#EE6666","type":"line"}]}
+{"kind":"chart","chart":"bar","name":"图表5","title":"产能与达成率","pos":[22,1136],"size":[1742,476],"x":["年月"],
+ "series":[{"col":"需求产能","color":"#357ABD","type":"bar"},{"col":"达成率","color":"#EE6666","type":"line"}]}
 ```
 配套 SQL 用 `iif/case when` 把「合计行」排除（工厂原脚本 `sum(iif(col['产线编码']=='全产线汇总',0,col['数据']))` 就这意思）；y 轴名不写，数值标签全开。
 
@@ -65,7 +67,7 @@
 组2+矩形2 17,1640 | 折扣百分比_HE 1414,1649 | 提交3 1662,1649 | 图表1 25,1699 1742×476
 ```
 ```jsonc
-{"kind":"textparam","name":"折扣百分比_NE","param":"折扣百分比_NE","value":"0.8","pos":[1411,1086],"size":[231,36]},
+{"kind":"textparam","name":"折扣输入_NE","param":"折扣百分比_NE","value":"0.8","pos":[1411,1086],"size":[231,36]},
 {"kind":"commit","name":"提交2","pos":[1659,1086],"size":[100,36]}
 ```
 SQL 里用同名占位符：`… and t.ratio = ?{折扣百分比_NE}`（dtype 2）。
@@ -89,18 +91,19 @@ SQL 里用同名占位符：`… and t.ratio = ?{折扣百分比_NE}`（dtype 2�
 `页签型`（10 页）｜抄 `产能规划/P计划产能分析/新能源/电控`（1923×1677，3 页签）、`业务成本/刀辅具`（1920×1197，4 页签 13 图）
 
 ```jsonc
-{"name":"电控产能","size":[1923,1677],
+{"name":"电控产能","size":[1923,1677],"data":{…},
  "elements":[
-  {"kind":"filterlist","name":"下拉列表过滤1","col":"产线","pos":[10,6],"size":[258,34]},
-  {"kind":"commit","name":"提交7","pos":[285,6],"size":[80,34]},
-  {"kind":"list","name":"产线名称","param":"产线名称","col":"产线","pos":[16,12],"size":[240,34]}],
+  {"kind":"barfilter","filter":"filterlist","name":"产线过滤","col":"产线","pos":[10,6],"size":[258,34]},
+  {"kind":"barcommit","name":"查询","pos":[285,6],"size":[80,34]},
+  {"kind":"table","name":"一线需求","pos":[14,50],"size":[1856,324],"cols":[…]},
+  {"kind":"chart","chart":"stack_bar","name":"一线趋势","pos":[14,1000],"size":[1894,359],"x":[…],"y":[…]},
+  … // 二线、三线各用自己的元素名
+ ],
+ "filter_bar":true,
  "tabs":[
-  {"title":"电控一线","elements":[
-    {"kind":"table","name":"需求_自由表填报","pos":[14,50],"size":[1856,324],"columns":[…]},
-    {"kind":"chart","chart":"stack_bar","name":"图表1","pos":[14,1000],"size":[1894,359],"x":[…],"y":[…]},
-    {"kind":"chart","chart":"stack_bar","name":"图表2","pos":[14,1360],"size":[1894,309],"x":[…],"y":[…]}]},
-  {"title":"电控二线","elements":[…同构…]},
-  {"title":"电控三线","elements":[…同构…]}]}
+  {"label":"电控一线","elements":["一线需求","一线趋势"]},
+  {"label":"电控二线","elements":["二线需求","二线趋势"]},
+  {"label":"电控三线","elements":["三线需求","三线趋势"]}]}
 ```
 头部只写一次；页签内坐标完全相同；页签名就是业务线名（`NE/HE/EA系列`、`健康总览/车间刀具寿命`）。
 

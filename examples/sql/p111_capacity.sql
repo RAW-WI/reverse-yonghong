@@ -81,7 +81,7 @@ INSERT INTO p111_capacity (line_group,line_name,capacity_qty) VALUES
 ('电控二三线','电控三线',14560);
 
 CREATE VIEW ads_qos_p111_capacity_trend AS
-SELECT d.line_group, d.stat_month,
+SELECT d.line_group, DATE_FORMAT(d.stat_month, '%Y年%m月') AS stat_month_label, d.stat_month,
        SUM(d.demand_qty) AS demand_total,
        c.capacity_total,
        CASE WHEN SUM(d.demand_qty) > c.capacity_total

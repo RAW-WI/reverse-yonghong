@@ -32,6 +32,7 @@ DTYPE = {
     "double": (False, 5, 3),
     "int": (False, 11, -5),
     "timestamp": (True, 12, 93),
+    "date": (True, 12, 93),
 }
 
 

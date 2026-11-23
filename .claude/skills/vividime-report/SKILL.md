@@ -8,6 +8,19 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 把「建表/取数 → 写 spec → 生成 jar → 导入 BI → 验证截图」串成一条可复现流水线。
 生成器在本仓库 `vdbi_tool/`，**不要手写二进制**；页面 = JSON spec + `python3 -m vdbi.cli build`。
 
+## 从需求对接开始
+
+拿到原型、指标口径和出湖 DDL 草案时就建页面工作区。在 README 的元素清单中记录每张图表的行粒度、筛选范围、分子分母、ADS 物理列、查询输出别名和一个可对账的例子。同页不同粒度可用 `data.queries` 分别对接，元素的 `query` 是从 0 开始的索引。
+
+在提交 DWS 或出湖前，从 `vdbi_tool/` 运行以下命令。依赖仅供离线 SQL 分析使用，可装在项目虚拟环境中。
+
+```bash
+python3 -m pip install -r requirements-preflight.txt
+python3 -m vdbi.cli preflight ../examples/电压趋势5min.json --ddl ../examples/电压趋势5min-建表.sql
+```
+
+新工作区也可以用 `bash build.sh --ddl data/ads.sql --database vividime` 一步预检再构建。预检读取 MySQL DDL 和 spec，核对源表、列、SQL 输出和组件绑定，不执行脚本。对照 `warnings` 核实类型转换。字段齐全后仍需用样例行验证聚合、筛选和业务数值。完整的原型评审方法、能力边界与验收证据见[开发适用性评估](../../../docs/开发适用性评估.md)。
+
 ## 两套环境：本地构建，工厂平台人工导入
 
 ### 目标平台：长安工厂内网（默认交付目标）
@@ -29,7 +42,7 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 | 本地 MySQL | `docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8mb4 vividime` |
 | 本地页面 URL | `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` |
 
-**环境相关的值一律外置，不要写死**：`--server/--user/--password`（或 `VDBI_SERVER`/`VDBI_USER`/`VDBI_PASSWORD`）、`--bihome`、MySQL 命令。
+**环境相关的值一律外置，不要写死**：`--server/--user/--password`、`--bihome`、MySQL 命令。
 spec 里的 `data.connection` / `data.connectionId`（如 `___CONNECTION___/vividime/dataphin湖仓结果数据`、`3113cc87-…`）是**本机示例值**；交付工厂时必须换成平台侧真实连接，或明确写「导入后请把查询绑定到贵方数据源」。
 
 ## Quick start
@@ -50,13 +63,13 @@ python3 -m vdbi.cli verify ../examples/out/电压趋势5min.jar      # 期望 "o
 python3 -m vdbi.cli import ../examples/out/电压趋势5min.jar --overwrite
 ```
 
-工厂交付（无本地 BI，或不允许动目标平台）：
+工厂交付时无需启动 BI 服务。构建图表和明细表仍需本地 bihome 的组件模板，可通过 `build --bihome <目录>` 指定。组合图、页签和部分参数控件还会用到其中的示例页面。
 
 ```bash
 cd vdbi_tool
 python3 -m vdbi.cli build ../examples/xxx.json -o ../examples/out/xxx.jar
 python3 -m vdbi.cli verify ../examples/out/xxx.jar
-bash ../scripts/java_check.sh ../examples/out/xxx.jar    # 有 JDK 时追加：真实类注册/解析校验
+bash scripts/java_check.sh ../examples/out/xxx.jar    # 有匹配的产品类库和 JDK 时追加：真实类注册/解析校验
 ```
 
 然后把「jar + spec + 建表/取数 SQL + 截图 + [references/handoff.md](references/handoff.md) 交付清单」交给用户，由用户导入并绑定数据源。
@@ -94,7 +107,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 
 ### A. 明细表 + 筛选条（用户点筛选 → SQL 出现 WHERE）
 1. spec 顶层加 `"filter_bar": true`。
-2. 元素：`text` 标题 + `barfilter/barfilter`（`kind:"barfilter", filter:"filterlist", col:"查询输出列名"`）+ `barfilter/filterlist` 的日期过滤（`filter:"date"`）+ `table` + `commit{name:"查询", label:"查 询"}`。
+2. 元素：`text` 标题 + `产线筛选`（`kind:"barfilter", filter:"filterlist", col:"查询输出列名"`）+ `barfilter/filterlist` 的日期过滤（`filter:"date"`）+ `table` + `barcommit` 提交按钮。
 3. 生成器会自动写页面标量：`hasFilterArea=false / filterArea=1 / filterAreaSize=0 / commitType=-1`。
 
 ### B. 参数化查询（页面打开/提交时用 `?{NAME}`）
@@ -108,7 +121,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 3. 超限标红：每条线拆「正常段/超限段」两个度量，超限段统一红色（见 references/recipes.md §5）。
 4. 同一张图里不要放 288 点的高密度 bar/point 标记（会铺满或看不见）。
 
-## 十条硬规则（违反必翻车）
+## 开发规则（违反必翻车）
 
 1. **一次 build 对应一次导入**：`build_jar` 每次生成新的 query uuid。本地自测时 build 后必须紧跟 import；交给工厂时 jar 必须与最终 spec 同源，**禁止用旧 jar 配新 spec**。
 2. **改 SQL 必须换 `data.name`**：服务端不覆盖同名查询资产，否则仍跑旧 SQL（报 `Unknown column …` 或旧数据）。
@@ -122,7 +135,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 10. **时间/日期类过滤在 10.2 有缺陷**：Calendar 过滤器提交后退化成 `DefGQuery` 空网格且不发 SQL；日期参数控件选值不回写。默认今天请写进 SQL（`date(ts)=curdate()`）。
 11. **不要对工厂平台自动导入/自动点操作**：内网不允许随意新增模板。脚本只负责产出 jar，导入由用户手动完成。
 12. **连接不要跨环境复用**：`data.connection`/`connectionId` 是环境相关的；交付时写清楚「导入后需绑定贵方数据源」，或让用户提供其连接信息再生成。
-13. **无头浏览器只做只读核对**：可截图/读 DOM/看日志，不得点提交、导入、新建、删除。
+13. **工厂平台无头浏览器只做只读核对**：可截图/读 DOM/看日志，不得点提交、导入、新建、删除。
 
 ## 验证（分两级，工厂环境只做第一级 + 只读核对）
 
@@ -131,7 +144,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --title "…" --tabl
 ```bash
 cd vdbi_tool
 python3 -m vdbi.cli verify <jar>              # 结构自检：ok=true, problems=[]
-bash ../scripts/java_check.sh <jar>           # 有 JDK 时追加：真实类注册 + parseData unread=0
+bash scripts/java_check.sh <jar>           # 有匹配的产品类库和 JDK 时追加：真实类注册 + parseData unread=0
 ```
 
 - 再自查 spec 的硬约束（硬规则 1~10）：SQL 有中文别名、过滤器 col 是输出列、`dtype=2`、`build` 后没有改过 spec 却复用旧 jar。
@@ -145,17 +158,17 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 
 - 打开页面能看到数据（或明确知道是「首屏空、点查询后出数」）；
 - 筛选/参数动作后 general log 出现对应 `WHERE …`；
-- 截图存档到 `docs/img/` 或 `examples/out/`。
+- 新页面截图存档到本页 `yonghong/img/`。
 
 ## 参考（按需加载，不要一次全读）
 
 - [references/spec.md](references/spec.md) —— spec 全字段与元素类型速查
-- [references/recipes.md](references/recipes.md) —— 4 个可直接复制的页面配方
+- [references/recipes.md](references/recipes.md) —— 常见的页面配方
 - [references/pitfalls.md](references/pitfalls.md) —— 31 条坑：现象 → 根因 → 修法（含工厂交付 3 条）
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
 - [references/handoff.md](references/handoff.md) —— **交付给工厂的清单**（用户手动导入、绑定数据源、验收点、回滚）
 - [references/workspace.md](references/workspace.md) —— **产物目录规范**（每页一个 `yonghong/`：README 骨架、NOTES 用法、接手检查单）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
-- [examples/README.md](../../../examples/README.md) —— 现有 11 份 spec 的分类索引（按「我要做…」挑样例）
-- 工厂 95 页实测知识库：[kb/factory/00-index.md](../../../kb/factory/00-index.md) —— 元素骨架 / 图表 mtype / 筛选参数 / 版式 / 查询资产 / 9 条照抄配方（结论均带 N/95）
+- [examples/README.md](../../../examples/README.md) —— 现有 10 份 spec 的分类索引（按「我要做…」挑样例）
+- 工厂 95 页实测知识库：[kb/factory/00-index.md](../../../kb/factory/00-index.md) —— 元素骨架 / 图表 mtype / 筛选参数 / 版式 / 查询资产 / 9 类页面布局参考（结论均带 N/95）
 - 深度背景：仓库 `docs/报表开发手册.md`、`docs/筛选组件实现.md`、`docs/逆向报告.md`

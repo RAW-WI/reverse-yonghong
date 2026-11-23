@@ -1,13 +1,23 @@
 """Structural verification of a generated jar (no server needed)."""
 from __future__ import annotations
 
+import struct
 import zipfile
+import zlib
 
 from . import g5io as G
 
 
 def verify_jar(path: str) -> dict:
-    zf = zipfile.ZipFile(path)
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return _verify(archive)
+    except (OSError, zipfile.BadZipFile, ValueError, KeyError, IndexError, EOFError,
+            struct.error, zlib.error) as exc:
+        return {"ok": False, "problems": [f"cannot read jar: {exc}"]}
+
+
+def _verify(zf):
     names = zf.namelist()
     report = {"entries": names, "ok": True, "problems": []}
 
@@ -17,6 +27,8 @@ def verify_jar(path: str) -> dict:
     report["bundled_assets"] = extra_assets
     if "metaInfo" not in names:
         report["problems"].append("metaInfo missing")
+        report["ok"] = False
+        return report
 
     meta_bytes = zf.read("metaInfo")
     meta = G.parse(meta_bytes)
@@ -42,8 +54,20 @@ def verify_jar(path: str) -> dict:
     report["page_class"] = G.cls_of(page)
     report["page_roundtrip"] = G.serialize(page) == body
 
+    for key in ("meta_roundtrip", "page_roundtrip"):
+        if not report[key]:
+            report["problems"].append(f"{key} differs from input")
+
     elems = G.map_dict(G.get(page, "elems")) or {}
     report["elements"] = {name: G.cls_of(node) for name, node in elems.items()}
+
+    for name, element in elems.items():
+        if element[1] == 202:  # TableElem
+            model = G.get(element, "model")
+            for qi in (G.get(model, "qinfos") or ("arr", []))[1]:
+                cols = G.get(qi, "cols")
+                if not cols or not cols[1]:
+                    report["problems"].append(f"{name}: table has no bound columns")
 
     refs = []
 
@@ -99,7 +123,15 @@ def verify_jar(path: str) -> dict:
             if data and data[0] == "arr" and len(data[1]) == 0:
                 report["problems"].append("empty query snapshot: " + leaf_path)
 
-    bundled = {name.split("-", 2)[2] for name in extra_assets if name.startswith("Query-")}
+    bundled = {name[len("Query-16897-"):] for name in extra_assets if name.startswith("Query-16897-")}
+    for query_path in bundled:
+        name = "Query-16897-" + query_path
+        try:
+            query = G.parse(zf.read(name), hints=130)
+            if G.get(query, "sql") is None or G.get(query, "ref") is None:
+                report["problems"].append(f"{name}: missing SQL or connection")
+        except (ValueError, IndexError, EOFError, struct.error) as exc:
+            report["problems"].append(f"{name}: {exc}")
     for ref in {ref[2] for ref in refs if ref[1] == 16897}:
         if ref not in bundled:
             report["problems"].append("live query %s is neither bundled nor assumed deployed" % ref)

@@ -11,8 +11,8 @@
 |---|---|---|
 | 1 | spec 与 jar 同源 | 最后一次 `build` 之后没有再改 spec；jar 时间戳晚于 spec |
 | 2 | 结构可解析 | `python3 -m vdbi.cli verify <jar>` → `"ok": true, "problems": []` |
-| 3 | 真实类注册（有 JDK 时） | `bash scripts/java_check.sh <jar>` → 输出 `unread=0` |
-| 4 | SQL 自洽 | 显式列 + 中文别名；`select *` 一律不许；`GROUP BY` 与 `SELECT` 表达式一致 |
+| 3 | 真实类解析（有产品类库与 JDK 时） | `bash scripts/java_check.sh <jar>` → 输出 `unread=0` |
+| 4 | SQL 自洽 | 有 ADS MySQL DDL 时先跑 `preflight spec.json --ddl data/ads.sql` 并审阅类型提示。显式列 + 中文别名；`select *` 一律不许；`GROUP BY` 与 `SELECT` 表达式一致 |
 | 5 | 过滤器列名 | 过滤/参数元素的 `col` 写**查询输出列名**（不是基表列名） |
 | 6 | 参数 dtype | `?{NAME}` 一律 `dtype=2`（字符串），不要 12 |
 | 7 | 连接占位明确 | spec 里 `data.connection`/`connectionId` 若是本机示例值，交付说明里必须写「导入后请绑定贵方数据源」 |
@@ -34,7 +34,7 @@
 2. 左侧资源树 → 目标目录（建议新建或指定的 `我的报告/…`）；
 3. 右键 → **导入**（或顶部「上传 → 导入 jar」）→ 选择 `xxx.jar`；
 4. 导入完成后打开页面，确认元素齐全（表格/图表/筛选条）；
-5. **绑定数据源**：编辑页面 → 选中表格/图表 → 数据集/查询 → 选贵方连接（这一步替换掉 spec 里的本机连接）；
+5. **绑定数据源**：按交付说明中的查询路径找到随包查询，在平台上核对或重新绑定目标连接，并预览该查询。页面图表与表格已引用对应查询，核对这些引用和已有权限即可；
 6. 保存 → 预览。
 
 ## 四、验收点（用户在平台上核对）

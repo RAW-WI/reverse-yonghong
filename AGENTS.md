@@ -46,7 +46,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --status   # 体检�
 cd vdbi_tool
 python3 -m vdbi.cli build ../examples/xxx.json -o ../examples/out/xxx.jar
 python3 -m vdbi.cli verify ../examples/out/xxx.jar        # ok=true, problems=[]
-bash ../scripts/java_check.sh ../examples/out/xxx.jar     # 有 JDK 时追加
+bash scripts/java_check.sh ../examples/out/xxx.jar     # 有 JDK 时追加
 ```
 
 然后按 [`references/handoff.md`](.claude/skills/vividime-report/references/handoff.md) 交付：jar + spec + 建表/取数 SQL + 截图 + 「导入后绑定数据源」说明，**由用户手动导入**。

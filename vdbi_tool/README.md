@@ -84,6 +84,15 @@ python3 -m vdbi.cli import out/节拍看板.jar --overwrite
 ```
 
 
+### 出湖前的字段检查
+
+在 `vdbi_tool/` 内安装可选依赖后，可以用最终的 MySQL DDL 校验源列、查询输出与图表绑定。已存在的表无需导出数据。命令不连接数据库；类型推断差异会列在 warnings 中。具体检查范围与业务验收案例见[开发适用性评估](../docs/开发适用性评估.md)。
+
+```bash
+python3 -m pip install -r requirements-preflight.txt
+python3 -m vdbi.cli preflight ../examples/p111_capacity_match.json --ddl ../examples/sql/p111_capacity.sql --database vividime
+```
+
 ### 实时取数（live 模式）
 
 默认模式（快照）会把查询结果嵌进 jar，导入后页面自带数据、最多 5000 行。
@@ -96,8 +105,8 @@ python3 -m vdbi.cli import out/节拍看板.jar --overwrite
   "folder": "质量数据",                       // 查询资产所在目录
   "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
   "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
-  "sql": "select * from vividime.ads_qos_molten_aluminum_deviation_analysis_d_full",
-  "columns": [{"name": "workshop_name", "type": "string"}, ...]   // SQL 的输出列
+  "sql": "select workshop_name as 车间 from vividime.ads_qos_molten_aluminum_deviation_analysis_d_full",
+  "columns": [{"name": "车间", "type": "string"}]   // SQL 的输出列
 }
 ```
 
@@ -121,7 +130,6 @@ live 模式下：
 | kind | 字段 | 说明 |
 |---|---|---|
 | `text` | `text` | 文本内容 |
-| `image` | — | 图片占位元素 |
 | `chart` | `chart`、`x`、`y`、`title` | 图表 |
 | `table` | `cols`、`title` | 明细表 |
 
@@ -221,7 +229,7 @@ python3 -m unittest discover -s tests -v
 ```jsonc
 "data": {
   "mode": "live",
-  "sql": "select * from t where 1=1 <LINE> and production_line = ?{LINE} </LINE>",
+  "sql": "select production_line as 产线 from t where 1=1 <LINE> and production_line = ?{LINE} </LINE>",
   "params": [{"name": "LINE", "dtype": 2}]
 }
 ```

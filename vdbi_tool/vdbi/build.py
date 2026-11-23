@@ -29,8 +29,7 @@ import uuid
 import zlib
 
 from . import g5io as G
-from . import filterbar, png, query
-from . import png
+from . import bindings, filterbar, png, query
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL_DIR = os.path.join(HERE, "templates")
@@ -92,6 +91,7 @@ DTYPE = {
     "double": (False, 5, 3),
     "bool": (True, 3, -7),
     "date": (True, 12, 93),
+    "timestamp": (True, 12, 93),
 }
 
 # element template directories shipped with the product
@@ -392,31 +392,31 @@ def _mopt_donor(mtype: int, bihome: str = DEFAULT_BIHOME):
     return found
 
 
-def _fix_mopt(ycol, mtype):
+def _fix_mopt(ycol, mtype, bihome=DEFAULT_BIHOME):
     want = MOPT.get(mtype)
     if want is None:
         return
     mopt = G.get(ycol, "mopt")
     if isinstance(mopt, tuple) and mopt[0] == "info" and mopt[1] == want:
         return
-    donor = _mopt_donor(mtype)
+    donor = _mopt_donor(mtype, bihome)
     G.set_(ycol, "mopt", donor if donor is not None else G.INFO(want, []))
 
 
 #: a demo page that carries both a TabElem (``tab1``) and a GroupContainerElem
 #: (``group4``); used as the structural donor for tabbed pages.
-TAB_DONOR = os.path.join(DEFAULT_BIHOME, "dashboard", "__Mobile_case_file__",
+TAB_DONOR = os.path.join("dashboard", "__Mobile_case_file__",
                          "__Sales_data_analysis__.db")
 TAB_DONOR_TAB = "tab1"
 TAB_DONOR_GROUP = "group4"
 #: a real *combo* chart (bar + point + line in one qinfo).  Cloning it is far
 #: safer than assembling marks ourselves: qinfo.mtype=4 carries extra state
 #: (blend, sub-mark wiring) that a hand-built qinfo does not reproduce.
-COMBO_DONOR_PAGE = os.path.join(DEFAULT_BIHOME, "dashboard",
+COMBO_DONOR_PAGE = os.path.join("dashboard",
                                 "__typical_function_demonstration_file__", "__chart_file__.db")
 COMBO_DONOR_ELEMENT = "Chart24"
 #: a demo page carrying one of every filter widget; cloned per filter element
-PARAM_DONOR_PAGE = os.path.join(DEFAULT_BIHOME, "dashboard",
+PARAM_DONOR_PAGE = os.path.join("dashboard",
                                 "__typical_function_demonstration_file__", "__filter_data_file__.db")
 PARAM_DONOR = {"list": "select1", "date": "dateFilter1", "commit": "submit1",
                "filterlist": "selectList1", "tree": "treeParam1",
@@ -447,9 +447,9 @@ def argb(value) -> int:
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
-def _paint(ycol, mtype: int, color=None):
+def _paint(ycol, mtype: int, color=None, bihome=DEFAULT_BIHOME):
     """Force the mark option class implied by ``mtype`` and (optionally) a colour."""
-    _fix_mopt(ycol, mtype)
+    _fix_mopt(ycol, mtype, bihome)
     if color is None:
         return
     info = G.get(ycol, "color")
@@ -518,7 +518,7 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
             measure = {"col": measure}
         y = deep(yproto)
         G.set_(y, "mtype", G.SH(mtype))
-        _fix_mopt(y, mtype)
+        _fix_mopt(y, mtype, bihome)
         sub = G.get(y, "subcol")
         if sub is None:
             sub = G.INFO(I_MEASURE, [])
@@ -529,7 +529,7 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         # every measure inherits the *same* DefColorGuide from the template, so a
         # multi-series chart paints all lines in one colour unless the spec names
         # one (y[].color).  Same helper the combo-chart path uses.
-        _paint(y, mtype, measure.get("color"))
+        _paint(y, mtype, measure.get("color"), bihome)
         # the cloned mark still carries the donor page's tooltip text
         # ("产品种类:{col['产品种类']}"); point it at *this* chart's columns.
         mopt = G.get(y, "mopt")
@@ -641,7 +641,7 @@ def _thin_line_mark(bihome: str = DEFAULT_BIHOME):
 
 def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     """Combination chart (bars + line in one frame), cloned from a real combo."""
-    node = load_page_element(COMBO_DONOR_PAGE, COMBO_DONOR_ELEMENT)
+    node = load_page_element(os.path.join(bihome, COMBO_DONOR_PAGE), COMBO_DONOR_ELEMENT)
     model = _place(node, spec)
     if G.get(model, "script") is not None:
         G.set_(model, "script", G.S(""))
@@ -714,7 +714,7 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
             mopt = G.get(mark, "mopt")
             if mopt is not None and G.get(mopt, "size") is not None:
                 G.set_(mopt, "size", G.BY(int(item["point_size"])))
-        _paint(mark, series_type, item.get("color"))
+        _paint(mark, series_type, item.get("color"), bihome)
         mopt = G.get(mark, "mopt")
         if mopt is not None and series_type in (1, 257, 513, 769, 1537, 1793):
             # bars in one qinfo only stack when every mark opts in
@@ -763,7 +763,7 @@ def make_table(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     cols = G.get(qi, "cols")
     proto = deep(cols[1][0]) if cols and cols[1] else None
     new_cols = []
-    for name in spec.get("cols", []):
+    for name in bindings.table_columns(spec, column_types):
         if proto is None:
             raise ValueError("table template without columns")
         col = deep(proto)
@@ -864,7 +864,7 @@ def make_filter(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     and the column name.
     """
     kind = spec.get("filter") or spec.get("kind") or "list"
-    node = load_page_element(PARAM_DONOR_PAGE, PARAM_DONOR[kind])
+    node = load_page_element(os.path.join(bihome, PARAM_DONOR_PAGE), PARAM_DONOR[kind])
     model = _place_filter(node, spec)
     G.set_(model, "name", G.S(spec["name"]))
     if spec.get("label"):
@@ -987,7 +987,7 @@ def make_param(spec, kind, qref, column_types):
 
 def make_commit(spec, params, bihome=DEFAULT_BIHOME):
     """A 查询/提交 button that refreshes every parameter listed in ``params``."""
-    node = load_page_element(PARAM_DONOR_PAGE, PARAM_DONOR["commit"])
+    node = load_page_element(os.path.join(bihome, PARAM_DONOR_PAGE), PARAM_DONOR["commit"])
     model = _place_filter(node, spec)
     G.set_(model, "name", G.S(spec["name"]))
     G.set_(model, "data", G.S(spec.get("label", "查询")))
@@ -1156,7 +1156,7 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
         group_names = []
         for number, tab in enumerate(tabs, start=1):
             names = list(tab["elements"])
-            group = load_page_element(TAB_DONOR, TAB_DONOR_GROUP)
+            group = load_page_element(os.path.join(bihome, TAB_DONOR), TAB_DONOR_GROUP)
             gmodel = G.get(group, "model")
             gname = "分组%d" % number
             G.set_(gmodel, "name", G.S(gname))
@@ -1167,7 +1167,7 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
             elems.append((gname, group))
             group_names.append(gname)
 
-        bar = load_page_element(TAB_DONOR, TAB_DONOR_TAB)
+        bar = load_page_element(os.path.join(bihome, TAB_DONOR), TAB_DONOR_TAB)
         tmodel = G.get(bar, "model")
         G.set_(tmodel, "name", G.S(spec.get("tabs_name", "页签")))
         G.set_(tmodel, "subs", G.ARR([G.S(n) for n in group_names]))
@@ -1258,12 +1258,12 @@ def build_jar(spec, out_path: str, bihome: str = DEFAULT_BIHOME) -> dict:
     column_types = {}
     rows = []
 
+    if queries and not live_mode:
+        raise ValueError("data.queries 需要 mode=live")
     if queries:
         refs, type_maps = [], []
         for index, item in enumerate(queries):
-            columns = [{"name": c["name"], "type": c.get("type", "string")}
-                       if isinstance(c, dict) else {"name": c, "type": "string"}
-                       for c in item.get("columns", [])]
+            columns = bindings.columns_for(item)
             qname = item["name"]
             folder = item.get("folder") or name
             qpath = "%s/%s" % (folder, qname)
@@ -1296,6 +1296,7 @@ def build_jar(spec, out_path: str, bihome: str = DEFAULT_BIHOME) -> dict:
                 params=data.get("params")))
             query_entries.append(("Query-16897-%s" % qpath, body))
 
+    bindings.check_elements(spec, type_maps if queries else [column_types])
     page = build_page(spec, query_name, column_types, bihome, live=live)
 
     extra = None
@@ -1399,7 +1400,7 @@ def resolve_data(spec):
     if data.get("mode") == "live":
         if not columns:
             raise ValueError("live mode needs data.columns (the query output columns)")
-        return list(columns), []
+        return bindings.columns_for(data), []
     if data.get("sql"):
         header, raw_rows = mysql_query(
             data["sql"],
@@ -1417,7 +1418,7 @@ def resolve_data(spec):
     limit = data.get("limit")
     if limit:
         rows = rows[:int(limit)]
-    return columns, rows
+    return bindings.columns_for({"columns": columns}), rows
 
 
 def load_rows(path: str):

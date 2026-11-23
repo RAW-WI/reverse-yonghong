@@ -1,0 +1,194 @@
+{
+  "name": "HE缸体区间分析示范",
+  "size": [
+    1350,
+    820
+  ],
+  "user": "admin",
+  "filter_bar": true,
+  "data": {
+    "mode": "live",
+    "name": "HE缸体区间联动演示V1",
+    "folder": "本机开发验证",
+    "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
+    "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
+    "sql": "SELECT t.device_id AS 设备,\n  CASE WHEN t.parameter_desc='料柄厚度' THEN '料饼厚度' ELSE t.parameter_desc END AS 参数,\n  t.parameter_range AS 区间,\n  CONCAT(t.device_id, ' ', CASE t.parameter_desc WHEN '料柄厚度' THEN '厚' WHEN '一次喷涂量' THEN '喷' ELSE '压' END, ' ', t.parameter_range) AS 设备参数区间,\n  SUM(t.production_qty) AS 生产数, SUM(t.scrap_qty) AS 废品数,\n  SUM(t.single_defect_qty) AS 气孔数,\n  ROUND(100.0*SUM(t.single_defect_qty)/NULLIF(SUM(t.production_qty),0),2) AS 气孔率,\n  ROUND(100.0*SUM(t.scrap_qty)/NULLIF(SUM(t.production_qty),0),2) AS 总废品率\nFROM vdbi_demo_he_ranges.ads_fd5_parameter_dependency_detail_d_full t\nWHERE t.tab_name='HE缸体' AND t.task_type='correlation_range' AND t.model='EK01'\n  AND t.inner_outer='内废' AND t.failure_mode='气孔' AND t.ds='99991231'\n  AND ((t.chart_id='sunkunlabelchart-133' AND t.parameter_desc='料柄厚度')\n    OR (t.chart_id='sunkunlabelchart-135' AND t.parameter_desc='一次喷涂量')\n    OR (t.chart_id='sunkunlabelchart-137' AND t.parameter_desc='铸造压力'))\nGROUP BY t.device_id, t.parameter_desc, t.parameter_range, t.parameter_seq\nORDER BY t.device_id, t.parameter_desc, t.parameter_seq",
+    "columns": [
+      {
+        "name": "设备",
+        "type": "string"
+      },
+      {
+        "name": "参数",
+        "type": "string"
+      },
+      {
+        "name": "区间",
+        "type": "string"
+      },
+      {
+        "name": "设备参数区间",
+        "type": "string"
+      },
+      {
+        "name": "生产数",
+        "type": "number"
+      },
+      {
+        "name": "废品数",
+        "type": "number"
+      },
+      {
+        "name": "气孔数",
+        "type": "number"
+      },
+      {
+        "name": "气孔率",
+        "type": "number"
+      },
+      {
+        "name": "总废品率",
+        "type": "number"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "kind": "text",
+      "name": "标题",
+      "pos": [
+        16,
+        8
+      ],
+      "size": [
+        1100,
+        38
+      ],
+      "text": "HE缸体 · 工艺参数与质量（本地样例）"
+    },
+    {
+      "kind": "barfilter",
+      "name": "设备过滤",
+      "pos": [
+        16,
+        56
+      ],
+      "size": [
+        230,
+        34
+      ],
+      "filter": "filterlist",
+      "col": "设备",
+      "label": "设备"
+    },
+    {
+      "kind": "barfilter",
+      "name": "参数过滤",
+      "pos": [
+        265,
+        56
+      ],
+      "size": [
+        230,
+        34
+      ],
+      "filter": "filterlist",
+      "col": "参数",
+      "label": "参数"
+    },
+    {
+      "kind": "chart",
+      "name": "区间数量",
+      "pos": [
+        16,
+        110
+      ],
+      "size": [
+        650,
+        266
+      ],
+      "chart": "bar",
+      "title": "区间数量（件）｜蓝 生产数 · 橙 废品数",
+      "x": [
+        "设备参数区间"
+      ],
+      "y": [
+        {
+          "col": "生产数",
+          "agg": "max",
+          "color": "#2474B5"
+        },
+        {
+          "col": "废品数",
+          "agg": "max",
+          "color": "#DE792C"
+        }
+      ]
+    },
+    {
+      "kind": "chart",
+      "name": "区间缺陷率",
+      "pos": [
+        680,
+        110
+      ],
+      "size": [
+        650,
+        266
+      ],
+      "chart": "line",
+      "title": "区间比率（%）｜蓝 气孔率 · 橙 总废品率",
+      "x": [
+        "设备参数区间"
+      ],
+      "y": [
+        {
+          "col": "气孔率",
+          "agg": "max",
+          "color": "#2474B5"
+        },
+        {
+          "col": "总废品率",
+          "agg": "max",
+          "color": "#DE792C"
+        }
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "区间明细",
+      "pos": [
+        16,
+        410
+      ],
+      "size": [
+        1314,
+        385
+      ],
+      "cols": [
+        "设备",
+        "参数",
+        "区间",
+        "生产数",
+        "废品数",
+        "气孔数",
+        "气孔率",
+        "总废品率"
+      ],
+      "col_width": 135,
+      "line_num": false
+    }
+  ],
+  "commit": {
+    "name": "查询",
+    "label": "查 询",
+    "pos": [
+      510,
+      56
+    ],
+    "size": [
+      100,
+      34
+    ]
+  }
+}

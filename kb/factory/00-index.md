@@ -165,5 +165,5 @@ jar 路径规范：`工艺管理中心/<业务域>/<子模块>/<具体页>/<页�
 | `data`/SQL/列/参数、16902 vs 16897 | `05-queries.md` |
 | 整页照抄（9 条配方含 spec）、生成验证 | `06-recipes.md`、`.claude/skills/vividime-report/SKILL.md` |
 
-> 关键差异：**工厂查询是内嵌快照**（`.eqry` 塞 jar，无 SQL 文本）；我方生成器默认 `mode=live`。
+> 关键差异：**工厂查询是内嵌快照**（`.eqry` 塞 jar，无 SQL 文本）；我方工厂交付显式设 `mode=live`（省略时生成快照）。
 > 还原工厂行为用 `snapshot`，交付可用页面用 `live`（映射见 `05-queries.md` §6）。

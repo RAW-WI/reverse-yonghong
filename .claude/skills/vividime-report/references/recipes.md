@@ -19,8 +19,8 @@
   },
   "elements": [
     {"kind":"text","name":"标题","text":"型砂分析","pos":[16,8],"size":[420,30],"font_size":18},
-    {"kind":"barfilter","filter":"filterlist","name":"产线过滤","title":"铸造产线","col":"生产线","pos":[16,60],"size":[240,34]},
-    {"kind":"barfilter","filter":"filterlist","name":"类型过滤","title":"检测类型","col":"检测类型","pos":[270,60],"size":[240,34]},
+    {"kind":"barfilter","filter":"filterlist","name":"产线过滤","label":"铸造产线","col":"生产线","pos":[16,60],"size":[240,34]},
+    {"kind":"barfilter","filter":"filterlist","name":"类型过滤","label":"检测类型","col":"检测类型","pos":[270,60],"size":[240,34]},
     {"kind":"barcommit","name":"查询","label":"查 询","pos":[524,60],"size":[88,34]},
     {"kind":"table","name":"明细表","pos":[16,110],"size":[1330,650],
      "columns":[{"col":"序号"},{"col":"生产线"},{"col":"检测类型"},{"col":"检测日期"}]}
@@ -88,5 +88,5 @@ group by date_format(t.ts,'%H:%i') order by 1
 
 ## 6. 交叉表 / 页签（进阶）
 
-- 页签：`"tabs":[{"title":"页签1","elements":[…]}]`，生成器走 `DBTabLayout` 骨架；
-- 交叉表：`table` + `cols`/`rows`/`measures` 三元绑定（见 `examples/p111_capacity_match.json`）。
+- 先把图表和表格写入顶层 `elements`，再用 `"tabs":[{"label":"页签1","elements":["趋势图","明细表"]}]` 指定所属页签。
+- P111 的月份矩阵由 SQL 视图透视后交给普通明细表。原生交叉表行列维度、动态月份展开仍需独立验证。

@@ -1,6 +1,6 @@
 # examples 索引（挑样例从这里开始）
 
-每个 `*.json` 都是一页报表的完整 spec，配套 `out/*.jar` 是生成物（可直接 import）。
+每个 `*.json` 都是一页报表的完整 spec，配套 `out/*.jar` 保留了历史验证产物。新交付按当前 spec 在页面工作区重新构建。
 状态含义：✅ 已端到端验证（页面出数 + 关键交互进 SQL）；⚠️ 实验/有已知缺陷；📦 仅产物（无 spec 或仅供导入验证）。
 
 > 新写页面时的最快路径：**找一张同类 ✅ 样例 → 复制 → 改 `data.name`/`data.sql`/`columns`/元素坐标 → build → verify**。
@@ -20,7 +20,7 @@
 | spec | 说明 | jar | 截图 | 状态 |
 |---|---|---|---|---|
 | [型砂分析.json](型砂分析.json) | 43 列明细表 + 4 个查询参数（STIME/ETIME/LINE/TYPE），打开弹「参数」对话框，填完按参数过滤 | [型砂分析.jar](out/型砂分析.jar) | [参数过滤](out/型砂分析-参数过滤.png) | ✅ 参数块消失/生效与 SQL 均验证 |
-| [型砂分析-参数版.json](型砂分析-参数版.json) | 用**参数控件**（列表参数 + 下拉参数）代替对话框 | [型砂分析-参数版.jar](out/型砂分析-参数版.jar) | [默认样式](out/型砂分析-筛选面板.png) | ⚠️ 控件能渲染，但参数 pending 时不自动取数（产品行为） |
+| [型砂分析-参数版.json](型砂分析-参数版.json) | 用**参数控件**（列表参数 + 下拉参数）代替对话框 | [型砂分析-参数版.jar](out/型砂分析-参数版.jar) | [默认样式](out/型砂分析-筛选面板.png) | ⚠️ 旧 jar 的明细表绑定为 0 列，勿交付；当前生成器已修复列绑定。参数 pending 仍需在 BI 验证 |
 
 要点：`params[].dtype` 用 **2**（字符串），别用 12；元素名不能与参数名同名；`?{NAME}` 的值由服务端自动加引号。
 
@@ -36,13 +36,13 @@
 
 要点：每条 `y` 都要给 `color`；多系列用 SQL 透视成多列（`series` 传分组列名会崩）；x 轴分类 >12 且标签 >4 字符会被截断；图例不渲染（写进标题）。
 
-## 四、页签 / 交叉表
+## 四、页签 / 月份矩阵
 
 | spec | 说明 | jar | 截图 | 状态 |
 |---|---|---|---|---|
-| [p111_capacity_match.json](p111_capacity_match.json) | 两个页签 + 柱状图 + 交叉表（行/列/度量三元绑定） | [P111产能匹配分析.jar](out/P111产能匹配分析.jar) | [渲染](out/P111产能匹配分析-渲染.png) | ✅ |
+| [p111_capacity_match.json](p111_capacity_match.json) | 两个页签 + 柱线组合图 + SQL 透视的月份矩阵 | [P111产能匹配分析.jar](out/P111产能匹配分析.jar) | [渲染](out/P111产能匹配分析-渲染.png) | ✅ |
 
-要点：页签走 `DBTabLayout` 骨架；交叉表用 `cols/rows/measures` 绑定，不要手拼 `qinfos`。
+要点：页签用 `label` 和顶层元素名列表。月份列由 SQL 视图显式生成，原生交叉表尚待验证。配套脚本见 [P111 建表与视图](sql/p111_capacity.sql)。
 
 ## 五、只用来看产物 / 导入验证
 
@@ -75,5 +75,5 @@ docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8m
 | 多系列折线 | [电压趋势.json](电压趋势.json) |
 | 超过阈值的那段标红 | [电压趋势5min.json](电压趋势5min.json) |
 | 默认只看今天 | 任意样例 + SQL 里 `where date(col)=curdate()` |
-| 多页签 / 交叉表 | [p111_capacity_match.json](p111_capacity_match.json) |
+| 多页签 / 月份矩阵 | [p111_capacity_match.json](p111_capacity_match.json) |
 | 从零写一页 | `python3 .claude/skills/vividime-report/scripts/scaffold_spec.py --help` |

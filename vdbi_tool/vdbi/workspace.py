@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import time
 
 WORKDIR = "yonghong"
@@ -42,6 +43,8 @@ README_TMPL = """# {title} —— vividime（永洪）还原工作区
 | 项 | 值 |
 |---|---|
 | 目标表（湖/数仓） | `{table}` |
+| 每行粒度、唯一键 | （待填，注明同一事实是否会在多图或多维度下重复） |
+| 筛选范围与度量口径 | （待填，标明分子/分母、单位、空值规则和一组期望结果） |
 | 本页查询 | 见 `spec.json` 的 `data.sql`（改 SQL 必须同时改 `data.name`） |
 | 连接 | 本机示例：`___CONNECTION___/vividime/dataphin湖仓结果数据`（导入工厂后需绑定贵方数据源） |
 | 建表/取数脚本 | {sql_files} |
@@ -72,12 +75,11 @@ README_TMPL = """# {title} —— vividime（永洪）还原工作区
 ## 6. 怎么生成 + 验证
 
 ```bash
-cd {vdbi_rel}
-python3 -m vdbi.cli build {spec_rel} -o {jar_rel}
-python3 -m vdbi.cli verify {jar_rel}          # ok=true, problems=[]
+bash build.sh
 ```
 
-- **本机自测**（有本地 BI 时）：`python3 -m vdbi.cli import {jar_rel} --overwrite` 后打开
+- 有最终 ADS MySQL 建表文件时，在 `vdbi_tool/` 执行 `python3 -m vdbi.cli preflight "{spec_rel}" --ddl "<DDL 路径>"`。可选依赖见该目录的 `requirements-preflight.txt`。
+- **本机自测**（有本地 BI 时）：在 `vdbi_tool/` 执行 `python3 -m vdbi.cli import "{jar_rel}" --overwrite` 后打开
   `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` 截图，存到 `img/`。
 - **交付工厂**：只交 `out/*.jar` + 本 README + spec；由用户手动导入并绑定数据源
   （清单见 `.claude/skills/vividime-report/references/handoff.md`）。
@@ -113,20 +115,6 @@ NOTES_TMPL = """# NOTES —— {title}
 - 下一步：{next}
 """
 
-BUILD_SH_TMPL = """#!/usr/bin/env bash
-# 一键：生成 + 结构校验（+ 有 JDK 时做真实类注册校验）
-set -euo pipefail
-cd "$(dirname "$0")/.."
-SPEC="spec.json"
-JAR="out/{jar_name}"
-
-(cd ../vdbi_tool 2>/dev/null || cd ../../../../vdbi_tool) # 允许从仓库任意深度调用
-python3 -m vdbi.cli build "$SPEC" -o "$JAR"
-python3 -m vdbi.cli verify "$JAR"
-if [ -f scripts/java_check.sh ]; then bash scripts/java_check.sh "$JAR" || true; fi
-echo "OK: $JAR"
-"""
-
 SPEC_TMPL = {
     "name": "{page_name}",
     "data": {
@@ -152,7 +140,7 @@ SPEC_TMPL = {
 
 def _rel(path: str, start: str) -> str:
     try:
-        return os.path.relpath(path, start)
+        return os.path.relpath(os.path.realpath(path), os.path.realpath(start))
     except ValueError:
         return path
 
@@ -245,21 +233,22 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
 
     build_sh = os.path.join(work, "build.sh")
     if not os.path.exists(build_sh) or force:
-        repo_depth = os.path.relpath(repo_root, work)
         content = f"""#!/usr/bin/env bash
-# 一键：生成 + 结构校验（有 JDK 时追加真实类注册校验）
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 -m vdbi.cli build spec.json -o out/{page_name}.jar
-python3 -m vdbi.cli verify out/{page_name}.jar
-if [ -f {repo_depth}/scripts/java_check.sh ] && command -v java >/dev/null; then
-  bash {repo_depth}/scripts/java_check.sh out/{page_name}.jar || true
+TOOL={shlex.quote(vdbi_rel)}
+JAR={shlex.quote(f"out/{page_name}.jar")}
+export PYTHONPATH="$TOOL${{PYTHONPATH:+:$PYTHONPATH}}"
+python3 -m vdbi.cli build spec.json -o "$JAR" "$@"
+python3 -m vdbi.cli verify "$JAR"
+ROOT="${{VDBI_ROOT:-/Applications/vividimeBI}}"
+JDK="${{JAVA_HOME:-$ROOT/jdk/Contents/Home}}"
+if [[ -f "$ROOT/vividime/product/product.jar" && -x "$JDK/bin/javac" ]]; then
+  bash "$TOOL/scripts/java_check.sh" "$JAR"
+else
+  echo "未运行 Java 产品解析校验（缺少产品类库或 JDK）" >&2
 fi
 """
-        # vdbi 模块不在本目录：把仓库根加入 PYTHONPATH
-        content = content.replace(
-            "python3 -m vdbi.cli",
-            f'PYTHONPATH="{repo_depth}/vdbi_tool${{PYTHONPATH:+:$PYTHONPATH}}" python3 -m vdbi.cli')
         with open(build_sh, "w", encoding="utf-8") as f:
             f.write(content)
         os.chmod(build_sh, 0o755)

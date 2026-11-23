@@ -24,11 +24,12 @@ public class VdbiCheck {
                 while (en.hasMoreElements()) {
                     ZipEntry entry = en.nextElement();
                     String name = entry.getName();
-                    if (!name.equals("metaInfo") && !name.startsWith("Dashboard-")) {
+                    if (!name.equals("metaInfo") && !name.startsWith("Dashboard-")
+                            && !name.startsWith("Query-16897-")) {
                         continue;
                     }
                     byte[] bytes = zf.getInputStream(entry).readAllBytes();
-                    bad += check(name, bytes, 2);
+                    bad += check(name, bytes, name.startsWith("Query-") ? 130 : 2);
                 }
             }
             if (bad != 0) {

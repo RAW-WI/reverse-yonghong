@@ -71,7 +71,7 @@ tail -n 200 /Applications/vividimeBI/vividime/log/bi.log | grep -E "execData|GQu
 
 ```bash
 # 逐字节往返一致性
-cd vdbi_tool && python3 -m vdbi.cli rewrite ../examples/out/<name>.jar
+python3 -m vdbi.cli rewrite ../examples/out/<name>.jar /tmp/repacked.jar
 
 # 用产品自己的类库校验页面能被解析
 bash scripts/java_check.sh ../examples/out/<name>.jar      # 期望 unread=0
