@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 
 WORKDIR = "yonghong"
@@ -157,11 +158,11 @@ def _rel(path: str, start: str) -> str:
         return path
 
 
-def _scan_upstream(page_dir: str):
-    """页面目录里除 yonghong/ 以外的资料文件（DDL/MD/截图…）。"""
+def _scan_upstream(page_dir: str, skip: str = WORKDIR):
+    """页面目录里除工作区目录以外的资料文件（DDL/MD/截图…）。"""
     out = []
     for name in sorted(os.listdir(page_dir)):
-        if name == WORKDIR:
+        if name == skip:
             continue
         full = os.path.join(page_dir, name)
         if os.path.isfile(full):
@@ -171,18 +172,24 @@ def _scan_upstream(page_dir: str):
 
 def init_workspace(page_dir: str, title: str = "", page_name: str = "",
                    table: str = "", purpose: str = "", sql_files=None,
-                   elements=None, state=None, from_spec: str = "", force: bool = False):
-    """在 page_dir 下创建（或补全）yonghong/ 工作区，返回创建的文件列表。"""
+                   elements=None, state=None, from_spec: str = "", force: bool = False,
+                   dir_name: str = WORKDIR, builder: str = "build"):
+    """在 page_dir 下创建（或补全）工作区，返回创建的文件列表。
+
+    ``dir_name`` defaults to ``yonghong``; the 11.0 resource-deployment workflow
+    uses ``YONGHONG-BI`` and ``builder="build11"``.
+    """
     page_dir = os.path.abspath(page_dir)
     if not os.path.isdir(page_dir):
         raise SystemExit(f"页面目录不存在：{page_dir}")
-    work = os.path.join(page_dir, WORKDIR)
+    dir_name = dir_name or WORKDIR
+    work = os.path.join(page_dir, dir_name)
     os.makedirs(work, exist_ok=True)
 
     title = title or os.path.basename(page_dir)
     page_name = page_name or title
     once = time.strftime("%Y-%m-%d")
-    upstream_files = _scan_upstream(page_dir)
+    upstream_files = _scan_upstream(page_dir, skip=dir_name)
     upstream = "、".join(f"`{n}`" for n in upstream_files) if upstream_files else "（待补：ThingWorx 原型截图 / 页面文档）"
     sql_files = sql_files or "（待补）"
     elements = elements or "（待补：从上游页面的图表/表格清单逐项落到 `spec.json`）"
@@ -205,8 +212,8 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
     jar_rel = _rel(os.path.join(work, "out", f"{page_name}.jar"), repo)
     vdbi_rel = _rel(repo, work)
 
-    write("README.md", README_TMPL.format(
-        title=title, page_name=page_name, rel=WORKDIR, upstream=upstream,
+    readme = README_TMPL.format(
+        title=title, page_name=page_name, rel=dir_name, upstream=upstream,
         purpose=purpose or "（待补：一句话说明这页要回答什么业务问题）",
         table=table or "（待补）", sql_files=sql_files, elements=elements,
         state_spec=state.get("spec", "骨架（需替换 SQL/列/元素）"),
@@ -214,11 +221,31 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
         state_filter=state.get("filter", "未实现"),
         state_import=state.get("import", "未导入"),
         vdbi_rel=vdbi_rel, spec_rel=spec_rel, jar_rel=jar_rel,
-    ))
+    )
+    if builder == "build11":
+        readme = readme.replace(
+            "| 连接 | 本机示例：`___CONNECTION___/vividime/dataphin湖仓结果数据`（导入工厂后需绑定贵方数据源） |",
+            "| 连接 | 工厂 `新动力`（默认）；需要 Oracle 填报表时写 `永洪填报` |")
+        readme = readme.replace(
+            "python3 -m vdbi.cli build {spec_rel} -o {jar_rel}".format(spec_rel=spec_rel, jar_rel=jar_rel),
+            "python3 -m vdbi.cli build11 {spec_rel} -o {jar_rel}".format(spec_rel=spec_rel, jar_rel=jar_rel))
+        readme = readme.replace(
+            "- **交付工厂**：只交 `out/*.jar` + 本 README + spec；由用户手动导入并绑定数据源",
+            "- **交付工厂**：只交 `out/*.jar` + 本 README + spec；走「资源部署」由用户手动导入")
+        readme = readme.replace(
+            "`http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db`",
+            "`资源部署` 导入后的页面（11.0 dashboard）")
+        readme = re.sub(
+            r"- \*\*本机自测\*\*.*?img/`。\n",
+            "- **本机自测**：本机 10.2 BI 不能解析 11.0 资源包；请直接交工厂「资源部署」"
+            "手动导入，导入后把截图存到 `img/`。\n",
+            readme, flags=re.S)
+    write("README.md", readme)
     write("NOTES.md", NOTES_TMPL.format(
-        title=title, rel=WORKDIR, today=once,
+        title=title, rel=dir_name, today=once,
         spec_state=("复制自 " + from_spec) if from_spec else "新建骨架",
-        next="按 README §5 改 spec，然后跑 build.sh",
+        next=("按 README §5 改 spec，然后跑 build.sh（build11 → 资源部署包）"
+              if builder == "build11" else "按 README §5 改 spec，然后跑 build.sh"),
     ))
 
     spec_path = os.path.join(work, "spec.json")
@@ -243,14 +270,31 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
             json.dump(spec, f, ensure_ascii=False, indent=2)
         created.append("spec.json")
 
+    if builder == "build11" and "spec.json" in created:
+        with open(spec_path, encoding="utf-8") as f:
+            spec = json.load(f)
+        spec["resource_folder"] = "AI生成"
+        spec.setdefault("data", {})
+        spec["data"]["connection"] = "新动力"
+        spec["data"]["folder"] = page_name
+        spec["data"].pop("connectionId", None)
+        with open(spec_path, "w", encoding="utf-8") as f:
+            json.dump(spec, f, ensure_ascii=False, indent=2)
+
     build_sh = os.path.join(work, "build.sh")
     if not os.path.exists(build_sh) or force:
-        repo_depth = os.path.relpath(repo_root, work)
+        try:
+            repo_depth = os.path.relpath(repo_root, work)
+        except ValueError:
+            # page dir and repo on different Windows drives
+            repo_depth = repo_root
+        repo_depth = repo_depth.replace("\\", "/")
+        cmd = "build11" if builder == "build11" else "build"
         content = f"""#!/usr/bin/env bash
 # 一键：生成 + 结构校验（有 JDK 时追加真实类注册校验）
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 -m vdbi.cli build spec.json -o out/{page_name}.jar
+python3 -m vdbi.cli {cmd} spec.json -o out/{page_name}.jar
 python3 -m vdbi.cli verify out/{page_name}.jar
 if [ -f {repo_depth}/scripts/java_check.sh ] && command -v java >/dev/null; then
   bash {repo_depth}/scripts/java_check.sh out/{page_name}.jar || true
@@ -276,12 +320,12 @@ fi
     return work, created
 
 
-def workspace_status(page_dir: str) -> dict:
+def workspace_status(page_dir: str, dir_name: str = WORKDIR) -> dict:
     """快速体检：文件齐不齐、jar 是否比 spec 新。"""
-    work = os.path.join(os.path.abspath(page_dir), WORKDIR)
+    work = os.path.join(os.path.abspath(page_dir), dir_name)
     info = {"workdir": work, "exists": os.path.isdir(work), "problems": []}
     if not info["exists"]:
-        info["problems"].append("yonghong/ 不存在，先跑 vdbi.cli workspace")
+        info["problems"].append(f"{dir_name}/ 不存在，先跑 vdbi.cli workspace")
         return info
     for need in ("README.md", "spec.json", "NOTES.md"):
         if not os.path.exists(os.path.join(work, need)):

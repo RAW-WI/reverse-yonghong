@@ -25,7 +25,7 @@ def cmd_learn(args):
 
 
 def cmd_build(args):
-    spec = json.load(open(args.spec, "r", encoding="utf-8"))
+    spec = json.load(open(args.spec, "r", encoding="utf-8-sig"))
     if args.out:
         spec.setdefault("_out", args.out)
     out = args.out or (spec["name"] + ".jar")
@@ -99,10 +99,58 @@ def cmd_verify(args):
     print(json.dumps(verify.verify_jar(args.path), ensure_ascii=False, indent=2))
 
 
+def cmd_build11(args):
+    """spec → 11.0 资源部署包（原生 11.0 dashboard/query/connection）。"""
+    from . import build11
+
+    spec = json.load(open(args.spec, "r", encoding="utf-8-sig"))
+    name = spec.get("name") or "page"
+    out = args.out
+    if not out:
+        spec_dir = os.path.dirname(os.path.abspath(args.spec))
+        if os.path.basename(spec_dir).lower() == "yonghong-bi":
+            out = os.path.join(spec_dir, "out", name + ".jar")
+        else:
+            out = os.path.join(spec_dir, "YONGHONG-BI", "out", name + ".jar")
+    try:
+        result = build11.build11_jar(
+            spec, out, donor_jar=args.donor, bihome=args.bihome11, folder=args.folder)
+    except (ValueError, FileNotFoundError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
+        return 1
+    result["ok"] = True
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_clone(args):
+    """资源导出整包 → 单页 live 查询模板 jar。"""
+    from . import repack
+
+    if args.without_connections:
+        with_connections = False
+    elif args.with_connections:
+        with_connections = True
+    else:
+        with_connections = None
+    try:
+        result = repack.clone_resource_jar(
+            args.src, args.out, page=args.page, name=args.name,
+            preview=args.preview, with_connections=with_connections,
+            output_format=args.format, folder=args.folder,
+        )
+    except ValueError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
+        return 1
+    result["ok"] = True
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_workspace(args):
     """页面工作区：把「输入 / 产物 / 上下文」收进 <页面目录>/yonghong/。"""
     if args.status:
-        info = workspace_mod.workspace_status(args.page_dir)
+        info = workspace_mod.workspace_status(args.page_dir, dir_name=args.dir_name)
         info["ok"] = bool(info["exists"]) and not info["problems"]
         print(json.dumps(info, ensure_ascii=False, indent=2))
         return 0 if info["ok"] else 1
@@ -114,12 +162,15 @@ def cmd_workspace(args):
         purpose=args.purpose or "",
         from_spec=args.from_spec or "",
         force=args.force,
+        dir_name=args.dir_name,
+        builder=args.builder,
     )
     print(json.dumps({
         "ok": True, "workdir": work, "created": created,
+        "builder": args.builder,
         "next": ["改 spec.json 的 data.sql / columns / elements",
-                 "跑 yonghong/build.sh 生成 out/*.jar",
-                 "本机自测才 import；工厂平台由用户手动导入"],
+                 "跑 %s/build.sh 生成 out/*.jar" % args.dir_name,
+                 "资源部署包由用户在工厂「资源部署」手动导入"],
     }, ensure_ascii=False, indent=2))
     return 0
 
@@ -133,6 +184,16 @@ def main(argv=None):
     p.add_argument("-o", "--out", default=None)
     p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
     p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("build11", help="build a native 11.0 resource-deployment bundle from a JSON spec")
+    p.add_argument("spec")
+    p.add_argument("-o", "--out", default=None,
+                   help="输出 jar；默认 <spec目录>/YONGHONG-BI/out/<name>.jar")
+    p.add_argument("--folder", default=None,
+                   help="资源目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/），默认 AI生成")
+    p.add_argument("--donor", default=None, help="11.0 donor 资源导出 jar（默认工厂整包）")
+    p.add_argument("--bihome11", default=None, help="11.0 donor 库目录（默认 vdbi/bihome11）")
+    p.set_defaults(func=cmd_build11)
 
     p = sub.add_parser("learn", help="re-mine the shipped pages into kb/ (fields + catalogue)")
     p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
@@ -160,6 +221,23 @@ def main(argv=None):
     p.add_argument("path")
     p.set_defaults(func=cmd_verify)
 
+    p = sub.add_parser("clone",
+                       help="clone a selected page from a resource-export jar into a live-query template jar")
+    p.add_argument("src", help="资源导出 jar（管理系统 → 资源部署 → 资源导出）")
+    p.add_argument("-o", "--out", required=True, help="输出模板 jar")
+    p.add_argument("--page", default=None, help="页面名/路径片段；默认取 selected=true 的页面")
+    p.add_argument("--name", default=None, help="新页面名；默认 <源页面名>-live（避免覆盖源页面）")
+    p.add_argument("--format", choices=("resource", "template"), default="resource",
+                   help="resource=资源部署完整包（默认，11.0）；template=报告模板 live jar")
+    p.add_argument("--folder", default=None,
+                   help="resource 格式的目标目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/）；默认沿用源页面目录")
+    p.add_argument("--preview", default=None, help="template 格式：template_path/<pageId>.png 缩略图")
+    p.add_argument("--with-connections", action="store_true",
+                   help="强制复制连接资产（resource 默认复制；template 默认不复制）")
+    p.add_argument("--without-connections", action="store_true",
+                   help="不复制连接资产（目标环境已有连接时用）")
+    p.set_defaults(func=cmd_clone)
+
     p = sub.add_parser("import", help="upload a generated jar into a running BI server")
     p.add_argument("jar")
     p.add_argument("--server", default="http://127.0.0.1:8090")
@@ -171,16 +249,27 @@ def main(argv=None):
     p.add_argument("--desktop-password", default=None)
     p.set_defaults(func=cmd_import)
 
-    p = sub.add_parser("workspace", help="init/inspect the per-page yonghong/ workdir (spec, jar, context)")
-    p.add_argument("page_dir", help="页面目录（其下会建 yonghong/）")
-    p.add_argument("--title", help="页面标题（默认取目录名）")
-    p.add_argument("--page-name", help="BI 里显示的页面名（默认同 title）")
-    p.add_argument("--table", help="目标表名（写进 README 与 spec 骨架）")
-    p.add_argument("--purpose", help="一句话业务目的（写进 README）")
-    p.add_argument("--from", dest="from_spec", help="复制一份已有 spec 作为起点，如 examples/型砂分析-筛选.json")
-    p.add_argument("--force", action="store_true", help="覆盖已存在的 README/spec/build.sh")
-    p.add_argument("--status", action="store_true", help="只体检：文件是否齐、jar 是否比 spec 旧")
-    p.set_defaults(func=cmd_workspace)
+    def add_workspace(name, help_text, dir_name, builder):
+        p = sub.add_parser(name, help=help_text)
+        p.add_argument("page_dir", help="页面目录（其下会建 %s/）" % dir_name)
+        p.add_argument("--title", help="页面标题（默认取目录名）")
+        p.add_argument("--page-name", help="BI 里显示的页面名（默认同 title）")
+        p.add_argument("--table", help="目标表名（写进 README 与 spec 骨架）")
+        p.add_argument("--purpose", help="一句话业务目的（写进 README）")
+        p.add_argument("--from", dest="from_spec",
+                       help="复制一份已有 spec 作为起点，如 examples/型砂分析-筛选.json")
+        p.add_argument("--force", action="store_true", help="覆盖已存在的 README/spec/build.sh")
+        p.add_argument("--status", action="store_true", help="只体检：文件是否齐、jar 是否比 spec 旧")
+        p.add_argument("--dir-name", default=dir_name,
+                       help="工作区目录名（默认 %s）" % dir_name)
+        p.add_argument("--builder", choices=("build", "build11"), default=builder,
+                       help="build=10.2 模板 jar；build11=11.0 资源部署包")
+        p.set_defaults(func=cmd_workspace)
+
+    add_workspace("workspace", "init/inspect the per-page workdir (spec, jar, context)",
+                  "yonghong", "build")
+    add_workspace("workspace11", "init/inspect an 11.0 resource-deployment workdir (YONGHONG-BI)",
+                  "YONGHONG-BI", "build11")
 
     args = parser.parse_args(argv)
     return args.func(args)

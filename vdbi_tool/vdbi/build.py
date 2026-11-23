@@ -92,6 +92,7 @@ DTYPE = {
     "double": (False, 5, 3),
     "bool": (True, 3, -7),
     "date": (True, 12, 93),
+    "timestamp": (True, 12, 93),
 }
 
 # element template directories shipped with the product
@@ -210,6 +211,10 @@ def _set_colinfo(node, name: str, logical: str):
     G.set_(node, "dtype", G.BY(dtype))
     G.set_(node, "dim", G.B(dim))
     G.set_(node, "db_type", G.I(db_type))
+    # 11.0 donors carry a display name (``view``); leaving the donor's value
+    # would show e.g. 产线 for a column now called 维度.
+    if G.get(node, "view") is not None:
+        G.set_(node, "view", G.S(name))
     return node
 
 
@@ -322,6 +327,81 @@ def _place(node, spec):
     return model
 
 
+def _clear_donor_filters(model):
+    """Drop a donor chart/table's own query filter (``?{类型}`` etc.).
+
+    11.0 donors carry ``filter``/``filterMap0`` from the page they were taken
+    from.  Leaving them in makes the new page filter/reference columns that do
+    not exist (and can NPE in the open path).  A real filter-less table has no
+    ``filter`` key and an empty ``filterMap0``.
+    """
+    if model is None or model[0] != "info":
+        return
+    G.remove(model, "filter")
+    if G.get(model, "filterMap0") is not None:
+        G.set_(model, "filterMap0", G.MAP_STD([]))
+
+
+#: element-filter operator codes (g5.db.filter.Condition.op)
+FILTER_OPS = {
+    "eq": 1, "in": 9, "gt": 2, "ge": 3, "lt": 4, "le": 5,
+    "ne": 6, "like": 17, "contains": 17,
+}
+
+
+def _filter_cond(item, column_types):
+    col = item["col"]
+    logical = column_types.get(col, "string")
+    if logical == "number":
+        defaults = (5, 10, 3, False)
+    elif logical in ("date", "timestamp"):
+        defaults = (12, 12, 93, True)
+    else:
+        defaults = (2, 2, 12, True)
+    typ = int(item.get("type", defaults[0]))
+    dtype = int(item.get("dtype", defaults[1]))
+    db_type = int(item.get("db_type", defaults[2]))
+    dim = bool(item.get("dim", defaults[3]))
+    a = G.INFO(8, [
+        ("dtype", G.BY(dtype)), ("db_type", G.I(db_type)),
+        ("name", G.S(col)), ("stype", G.BY(0)), ("frags", G.BY(-1)),
+        ("dim", G.B(dim)), ("showType", G.BY(0)),
+        ("isAdvance", G.B(False)), ("dlvl", G.BY(0)),
+    ])
+    param = item.get("param")
+    op = FILTER_OPS[item.get("op", "eq")]
+    if op == 9:
+        b = G.ARR([G.S("?{%s}" % param)])
+    else:
+        b = G.S("?{%s}" % param)
+    return G.INFO(23, [
+        ("op", G.BY(op)), ("type", G.BY(typ)), ("negated", G.B(False)),
+        ("a", a), ("b", b), ("checkAll", G.B(False)),
+    ])
+
+
+def _apply_element_filters(model, spec, column_types, qref):
+    """Write simple editor filters onto a chart/table model.
+
+    ``spec['filters']`` entries: ``{"col","op","param"}`` with op one of
+    eq/in/ge/le/gt/lt/like.  They become the element's 过滤/汇总过滤 tree and
+    ``filterMap0`` keyed by the bound query — the same shape the product's
+    filter editor writes, without embedding ``<...>`` blocks in SQL.
+    """
+    items = spec.get("filters") or []
+    if not items or model is None or model[0] != "info":
+        return
+    conds = [_filter_cond(item, column_types) for item in items]
+    tree = conds[-1]
+    for cond in reversed(conds[:-1]):
+        tree = G.INFO(20, [("left", cond), ("right", tree)])
+    G.set_(model, "filter", tree)
+    G.set_(model, "filterMap0", ("map16", [
+        ("_M^K_", G.ARR([deep(qref)])),
+        ("_M^V_", G.ARR([tree])),
+    ]))
+
+
 #: which ``g5.chart.opt.*MarkOpt`` subclass each chart type expects.  The
 #: renderer casts ``SingleMarkCol.mopt`` to the class implied by ``mtype`` and
 #: throws ``ClassCastException`` when they disagree (e.g. template's
@@ -392,14 +472,14 @@ def _mopt_donor(mtype: int, bihome: str = DEFAULT_BIHOME):
     return found
 
 
-def _fix_mopt(ycol, mtype):
+def _fix_mopt(ycol, mtype, bihome=DEFAULT_BIHOME):
     want = MOPT.get(mtype)
     if want is None:
         return
     mopt = G.get(ycol, "mopt")
     if isinstance(mopt, tuple) and mopt[0] == "info" and mopt[1] == want:
         return
-    donor = _mopt_donor(mtype)
+    donor = _mopt_donor(mtype, bihome)
     G.set_(ycol, "mopt", donor if donor is not None else G.INFO(want, []))
 
 
@@ -447,9 +527,9 @@ def argb(value) -> int:
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
-def _paint(ycol, mtype: int, color=None):
+def _paint(ycol, mtype: int, color=None, bihome=DEFAULT_BIHOME):
     """Force the mark option class implied by ``mtype`` and (optionally) a colour."""
-    _fix_mopt(ycol, mtype)
+    _fix_mopt(ycol, mtype, bihome)
     if color is None:
         return
     info = G.get(ycol, "color")
@@ -480,6 +560,8 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     mtype = MTYPE[spec.get("chart", "bar")]
     node = load_element("chart", bihome, mtype)
     model = _place(node, spec)
+    _clear_donor_filters(model)
+    _apply_element_filters(model, spec, column_types, qref)
     cinfo = G.get(model, "cinfo")
     xtitle = G.get(cinfo, "xtitle") if cinfo else None
     if spec.get("title") and xtitle is not None:
@@ -507,6 +589,8 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     for name in spec.get("x", []):
         col = deep(xproto)
         _ensure_colinfo(col, name, column_types.get(name, "string"))
+        if G.get(col, "uname") is not None:
+            G.set_(col, "uname", G.S(name))
         G.set_(col, "gspan", G.B(True))
         xcols.append(col)
     G.set_(qi, "xcols", G.ARR(xcols))
@@ -518,7 +602,7 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
             measure = {"col": measure}
         y = deep(yproto)
         G.set_(y, "mtype", G.SH(mtype))
-        _fix_mopt(y, mtype)
+        _fix_mopt(y, mtype, bihome)
         sub = G.get(y, "subcol")
         if sub is None:
             sub = G.INFO(I_MEASURE, [])
@@ -529,7 +613,7 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         # every measure inherits the *same* DefColorGuide from the template, so a
         # multi-series chart paints all lines in one colour unless the spec names
         # one (y[].color).  Same helper the combo-chart path uses.
-        _paint(y, mtype, measure.get("color"))
+        _paint(y, mtype, measure.get("color"), bihome)
         # the cloned mark still carries the donor page's tooltip text
         # ("产品种类:{col['产品种类']}"); point it at *this* chart's columns.
         mopt = G.get(y, "mopt")
@@ -569,7 +653,7 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
             _ensure_colinfo(sub, item["col"], column_types.get(item["col"], "number"))
             G.set_(sub, "uname", G.S(item.get("label", item["col"])))
             G.set_(sub, "total", G.INFO(AGG[item.get("agg", "sum")], []))
-            _paint(node, mark_mtype, item.get("color"))
+            _paint(node, mark_mtype, item.get("color"), bihome)
             marks.append(node)
         G.set_(qi, "ycols", G.ARR(marks))
         G.set_(qi, "mtype", G.SH(4 if len(kinds) > 1 else MTYPE[list(kinds)[0]]))
@@ -643,6 +727,8 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     """Combination chart (bars + line in one frame), cloned from a real combo."""
     node = load_page_element(COMBO_DONOR_PAGE, COMBO_DONOR_ELEMENT)
     model = _place(node, spec)
+    _clear_donor_filters(model)
+    _apply_element_filters(model, spec, column_types, qref)
     if G.get(model, "script") is not None:
         G.set_(model, "script", G.S(""))
     if spec.get("title"):
@@ -714,7 +800,7 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
             mopt = G.get(mark, "mopt")
             if mopt is not None and G.get(mopt, "size") is not None:
                 G.set_(mopt, "size", G.BY(int(item["point_size"])))
-        _paint(mark, series_type, item.get("color"))
+        _paint(mark, series_type, item.get("color"), bihome)
         mopt = G.get(mark, "mopt")
         if mopt is not None and series_type in (1, 257, 513, 769, 1537, 1793):
             # bars in one qinfo only stack when every mark opts in
@@ -740,6 +826,8 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
 def make_table(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     node = load_element("table", bihome)
     model = _place(node, spec)
+    _clear_donor_filters(model)
+    _apply_element_filters(model, spec, column_types, qref)
     if spec.get("title") and G.get(model, "title") is not None:
         G.set_(model, "title", G.S(spec["title"]))
 
@@ -934,8 +1022,18 @@ def make_param(spec, kind, qref, column_types):
         # ``finput: 0`` turns the same TextParamModel into a plain text box: the
         # date picker of this widget never writes the picked day back into the
         # page parameter, a text box does commit on Enter/blur.
-        if spec.get("finput") is not None and fi is not None:
-            G.set_(fi, "type", G.BY(int(spec["finput"])))
+        # In 11.0 the *model.dtype* is what selects the date/time widget; just
+        # changing fInput.type leaves dtype=12 and the renderer still paints a
+        # calendar.  A real plain-text param has dtype=2 and no fInput/def1.
+        if spec.get("finput") is not None:
+            fv = int(spec["finput"])
+            if fv == 0:
+                G.set_(model, "dtype", G.BY(2))
+                G.remove(model, "fInput")
+                G.remove(model, "def1")
+                G.remove(model, "dateLevel")
+            elif fi is not None:
+                G.set_(fi, "type", G.BY(fv))
         # ``def1`` is a *relative* default (val=3/pre=N/lvl=5 -> "today - N
         # days"): the widget shows that date instead of ``model.val``, so the
         # offset has to be rewritten to 0 for a "default = today" picker.
@@ -1116,6 +1214,10 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
         ct_i = column_types[index] if isinstance(column_types, list) else column_types
         node = make_element(item, qref_i, ct_i, bihome)
         depth += 3
+        if G.get(node, "id") is not None:
+            # 11.0 element nodes carry their own UUID; cloned donors would
+            # otherwise share one id across several elements
+            G.set_(node, "id", G.S(str(uuid.uuid4())))
         mdl = G.get(node, "model")
         G.set_(mdl, "depth", G.SH(depth))
         if G.get(mdl, "id") is None:
@@ -1143,6 +1245,8 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
     if commit and (params or filter_bar):
         node = filterbar.make_commit(commit) if filter_bar else make_commit(commit, params, bihome)
         depth += 3
+        if G.get(node, "id") is not None:
+            G.set_(node, "id", G.S(str(uuid.uuid4())))
         mdl = G.get(node, "model")
         G.set_(mdl, "depth", G.SH(depth))
         if G.get(mdl, "id") is None:

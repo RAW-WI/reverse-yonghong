@@ -40,6 +40,13 @@ python3 -m vdbi.cli rewrite ../报告页面/发动机节拍详细数据.jar /tmp
 
 # 7) 直接推进运行中的服务端（走产品自己的导入 RPC）
 python3 -m vdbi.cli import out/节拍看板.jar --overwrite
+
+# 8) 把「资源导出」单页 jar 克隆成完整资源部署包（11.0，含 SQL/连接/依赖页）
+python3 -m vdbi.cli clone ../报告页面/工厂已有页面导出/资源导出/工艺节拍.jar \
+    -o out/工艺节拍-部署.jar --format resource --name 工艺节拍-部署
+
+# 9) 从 spec 生成原生 11.0 资源部署包（输出到 <页面目录>/YONGHONG-BI/out/）
+python3 -m vdbi.cli build11 "../jdy/铸造五/.../缸盖机加上线/YONGHONG-BI/spec.json"
 ```
 
 运行环境：Python 3.11+（实测 3.14），macOS。要连本地 MySQL 需要 `docker` 与容器 `local-mysql84`
@@ -114,6 +121,111 @@ live 模式下：
 `bihome/query/<folder>/<name>.sqry` 与 `bihome/dashboard/__template__/<page>/<page>.db`
 同时落盘，服务端 lineage 记录 `Query` 与 `Dashboard` 的依赖关系。
 
+### 从「资源导出」克隆完整页面（资源部署包 / 报告模板）
+
+工厂的「资源部署 → 资源导出」单页 jar 与「导出为模板」不同：它带 dashboard、
+查询资产（16897/16904/16910/16916）、SQL、连接、主题和表格样式，dashboard 里是
+**live 查询引用**。`clone` 有两种输出：
+
+**默认：资源部署包（11.0，推荐）**
+
+```bash
+cd vdbi_tool
+PYTHONPATH=. python3 -m vdbi.cli clone \
+  "../报告页面/工厂已有页面导出/资源导出/工艺节拍.jar" \
+  -o ../报告页面/工厂已有页面导出/资源导出/工艺节拍/yonghong/out/工艺节拍-部署.jar \
+  --format resource --name 工艺节拍-部署
+```
+
+产物结构（资源部署入口）：
+
+```text
+metaInfo                         # ptype=z, over=false
+Dashboard-16640-R2-按项目/.../<pageName>
+Query-16897-D2-按项目/...         # 原 SQL / 直连表
+Query-16904/16910/16916-...       # 组合 / 流程 / REST
+Query-16903-___CONNECTION___/...  # 连接（默认随包）
+Theme-17408-custom/...            # 共享主题
+TableStyle-17920-custom/...       # 表格样式
+```
+
+单页源 jar 默认按**完整闭包**处理：保留全部 dashboard（含 `提交` 按钮链接的依赖页）、
+查询、连接、主题/样式，只把 `selected=true` 的页面改名/改 id。这样 `提交4` 的
+「机加产线信息统一表维护」跳转和 `永洪填报` 依赖页都在包内。
+
+**可选：报告模板 live 版（单页、不带连接）**
+
+```bash
+PYTHONPATH=. python3 -m vdbi.cli clone <源.jar> -o out/<页面>.jar \
+  --format template --name <页面>
+```
+
+产物是 `Dashboard-16640-__template__/<pageId>/<pageName>` + `Query-16897-...` 的报告模板
+jar；目标环境需已有连接。适合走「报告模板」导入。
+
+要点：
+
+- **布局原样保留**：dashboard 只改页面 id、参数 owner；不重排元素。
+- **默认新页面名 `<源名>-live`**：避免导入时覆盖源页面；要同名用 `--name <源名>`。
+- **查询仍是 live**：导入后按原 SQL 查库；不再依赖 `.eqry` 快照。
+- **连接**：`resource` 默认随包携带（完整部署包），`--without-connections` 可关闭；
+  `template` 默认不带，`--with-connections` 可强制带。
+- **目标目录**：`--folder <目录>` 相对 `R2-按项目/R2_P010 HE三期可视化开发项目/`；
+  默认沿用源页面父目录。
+- **单页选择**：整包 jar 有多个 `selected=true` 页面时，用 `--page <路径片段>` 指定。
+- **校验**：`python3 -m vdbi.cli verify <out.jar>` 会自动识别 11.0/10.2；克隆产物应满足
+  `ok=true`、`wire_profile=11.0`；资源包还会列出 `pages` 与全部 `live_queries`。
+- 本命令只支持 **11.x** 资源导出（工厂 11.0.6b）。
+
+### 原生 11.0 资源部署包（`build11`，新页面默认走这条）
+
+`build11` 用资源导出里的 **11.0 元素 donor**（`vdbi/bihome11/`）组装页面，输出
+**原生 11.0** 的 dashboard / query / connection，并打包成「资源部署」整包：
+
+```bash
+cd vdbi_tool
+# 建工作区（后续新页面默认用 YONGHONG-BI/ + build11）
+PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" \
+  --title "…" --table "…" --purpose "…"
+# 生成（默认输出 <页面目录>/YONGHONG-BI/out/<页面名>.jar）
+PYTHONPATH=. python3 -m vdbi.cli build11 "<页面目录>/YONGHONG-BI/spec.json"
+```
+
+产物：
+
+```text
+metaInfo                         # ptype=z, over=false
+Dashboard-16640-R2-按项目/.../<page>
+Query-16897-D2-按项目/.../<query>  # live SQL / 直连表
+Query-16903-___CONNECTION___/...  # 新动力 + 永洪填报（默认都带）
+Theme-17408-custom/新动力可视化项目
+TableStyle-17920-custom/...       # 8 个
+```
+
+要点：
+
+- **页面体是原生 11.0**：dashboard `ver=11.0`、class `g5.db.Dashboard`；查询资产 `#46`；
+  主题/样式/连接来自 11.0 资源导出。
+- **spec 沿用现有格式**：`data.mode="live"`，`data.sql`（或 `data.table` + `data.schema`）、
+  `data.columns`、`data.params`、`elements`；`data.connection` 写 `新动力` / `永洪填报`。
+- **资源目录**：`resource_folder`（默认 `AI生成`）或 `--folder`，拼在
+  `R2-按项目/R2_P010 HE三期可视化开发项目/` 下。
+- **查询目录**：`data.folder`（默认页面名），拼在
+  `D2-按项目/D2-P010 HE三期可视化开发项目/` 下。
+- **多查询/多表**：`data.queries=[{name,folder,sql/table,columns,params,connection}, …]`，
+  元素用 `"query": <下标>` 绑定不同查询；页签/多表页用这个。
+- **简单过滤**：元素加 `filters:[{col,op,param,type?,dtype?,db_type?,dim?}]`（op=`eq|in|gt|ge|lt|le|like`），
+  写入元素的 `filter`/`filterMap0`（产品「过滤」编辑器同款），**不要再写 SQL `<...>` 块**。
+- **元素支持**：文本、柱/折线/堆叠柱/饼、表格、`filterlist`/`date` 画布筛选、参数控件
+  （`list`/`combo`/`textparam`）、查询按钮、`filter_bar` 筛选条；`tabs` 已支持。
+- **连接默认随包**：`新动力` + `永洪填报` 两个连接都会带；目标环境已有同名连接时导入会复用/更新。
+- **11.0 donor 库**：`vdbi/bihome11/` 是从工厂资源导出自动生成的，换版本后跑
+  `PYTHONPATH=. python3 scripts/make_bihome11.py` 重新生成。
+- **donor 残留已清**：page_base 清空 `calcs`/`actionParameters`/`vAction`/`navigation`，
+  chart/table 清空 donor 的 `filter`/`filterMap0`；否则打开页面时
+  `RTDashboard.clearElemFullScreen` 会因找不到 donor 元素/查询而 NPE。
+- **不是报告模板**：导入入口是「资源部署」，不是「报告模板」。
+
 ### 元素
 
 公共字段：`kind`、`name`（元素名，页面内唯一）、`pos` `[x,y]`、`size` `[w,h]`。
@@ -174,7 +286,11 @@ python3 -m vdbi.cli build spec.json -o out.jar && python3 -m vdbi.cli verify out
 ```
 vdbi/g5io.py          二进制编解码（唯一与格式强相关的模块）
 vdbi/index_data.json  类索引 → 类名（1367 条）
-vdbi/build.py         规格 → 页面 AST → jar
+vdbi/build.py         规格 → 10.2 页面 AST → 模板 jar
+vdbi/build11.py       规格 → 原生 11.0 资源部署包（donor 库 + build.py 元素逻辑）
+vdbi/bihome11/        11.0 donor 库（由 scripts/make_bihome11.py 自动生成）
+scripts/make_bihome11.py  从资源导出 jar 重建 11.0 donor 库
+vdbi/repack.py        资源导出单页 → live 查询模板 jar / 资源部署包（clone）
 vdbi/inspect.py       jar/.db/.sqry/.conn → 可读树
 vdbi/verify.py        生成物结构自检
 vdbi/cli.py           命令行
@@ -277,8 +393,9 @@ G.set_version_profile("11.0")   # 读工厂样本；"10.2" 复位
 **解析→重序列化逐字节一致**的回归（`tests/test_vdbi.py::VersionProfileTest`）。
 
 **已确认**（用户在其工厂 11.0 站点实测）：用 10.2 导出的页面可以直接导入 11.0 并正常使用。
-因此 `build` 保持产出 10.2 格式即可，工厂环境不需要单独一份 11.0 产物；11.0 档位主要用于
-`inspect` 读取工厂导出的样本。
+- `build` 仍产 **10.2 报告模板 jar**（旧流程）；
+- **新页面默认用 `build11`**，产 **原生 11.0 资源部署包**（dashboard/query/connection 都是 11.0）；
+- 11.0 档位同时用于 `inspect`/`clone`/`build11` 读写工厂样本。
 
 兼容性是**单向**的：11.0 的服务端能读 10.2 的包（产品带 `g5/bc/dashboard/Dashboard3_1…10_2`
 兼容层），反过来不行——用本机 10.2 的 `product.jar` 解析 11.0 的页面会直接
@@ -286,7 +403,12 @@ G.set_version_profile("11.0")   # 读工厂样本；"10.2" 复位
 
 ## 已知边界
 
-- **只有 jar 模式是验证过的**：数据以快照形式写进页面，导入后即可看图，不再连库。
+- **`build11` 是 11.0 原生 donor 构建**：donor 库来自工厂 11.0.6b 资源导出；换工厂/版本后跑
+  `scripts/make_bihome11.py` 重建。当前支持文本 / 柱 / 折线 / 堆叠柱 / 饼 / 表格 / 画布筛选 /
+  参数 / 查询按钮 / `filter_bar`；`image` 暂不支持。
+- **`build11` 产物是资源部署包**：导入入口是「资源部署」，不是「报告模板」；未在工厂实测前
+  不要承诺「一定可导入」。
+- **10.2 `build` 只有 jar 模式是验证过的**：数据以快照形式写进页面，导入后即可看图，不再连库。
 - **自动导入依赖桌面端的登录态**：`cli import` 用的是产品自己的 `ImportContext`/`ImportProc`
   RPC（`proc=9&req=818&action=importJar` → `importAsset`），在**桌面版**上服务端还要求存在
   「桌面登录」（`DesktopLoginMgr`，来自 `loginWithPwd` RPC 或自动登录文件）。传
@@ -329,3 +451,4 @@ python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 
 其它 agent（codex 等）从仓库根 `AGENTS.md` 进入。
 
 现有示例的分类索引：`../examples/README.md`（明细表 / 图表 / 筛选 / 参数 / 页签，含 ✅ 状态与截图）。
+

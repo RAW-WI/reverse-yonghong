@@ -7,6 +7,19 @@ from . import g5io as G
 
 
 def verify_jar(path: str) -> dict:
+    """Verify a generated / cloned jar without a server.
+
+    The wire profile is auto-detected (11.0 / 10.2) and restored afterwards, so
+    this works for both 10.2 build output and 11.0 cloned resource-export pages.
+    """
+    prev = "11.0" if G.ASSETREF_IDX == 681 else "10.2"
+    try:
+        return _verify_jar(path)
+    finally:
+        G.set_version_profile(prev)
+
+
+def _verify_jar(path: str) -> dict:
     zf = zipfile.ZipFile(path)
     names = zf.namelist()
     report = {"entries": names, "ok": True, "problems": []}
@@ -19,53 +32,130 @@ def verify_jar(path: str) -> dict:
         report["problems"].append("metaInfo missing")
 
     meta_bytes = zf.read("metaInfo")
+    page_entries = [n for n in names if n.startswith("Dashboard-")]
+
+    # auto-detect the wire profile from metaInfo + page
+    profile = None
+    for candidate in ("11.0", "10.2"):
+        G.set_version_profile(candidate)
+        try:
+            G.parse(meta_bytes)
+            if page_entries:
+                G.parse(zf.read(page_entries[0]))
+            profile = candidate
+            break
+        except Exception:  # noqa: BLE001 - try the other profile
+            continue
+    if profile is None:
+        report["problems"].append("metaInfo/page cannot be parsed with 11.0 or 10.2")
+        report["ok"] = False
+        return report
+    report["wire_profile"] = profile
+
+    def collect_refs(node, out, path=""):
+        if not node:
+            return out
+        if node[0] == "assetref":
+            out.append((path, node[1]["type"], node[1]["path"]))
+        elif node[0] == "info":
+            for key, value in node[2]:
+                collect_refs(value, out, path + "/" + key)
+        elif node[0] == "arr":
+            for item in node[1]:
+                collect_refs(item, out, path)
+        elif node[0] in ("map16", "map22"):
+            pairs = G.map_dict(node)
+            if pairs:
+                for key, value in pairs.items():
+                    collect_refs(value, out, path + "/" + str(key))
+        return out
+
     meta = G.parse(meta_bytes)
     report["meta_roundtrip"] = G.serialize(meta) == meta_bytes
     info_map = G.get(meta, "infoMap")
     info = _map_get(info_map, "info")
+
+    # pick the dashboard marked selected=true in metaInfo (resource bundles can
+    # carry several pages: the selected one + linked/dependency pages)
+    selected_path = selected_id = None
+    infos = G.get(meta, "infos")
+    if infos and infos[0] == "arr":
+        for asset_info in infos[1]:
+            ref = G.get(asset_info, "ref")
+            d = ref[1] if ref and ref[0] == "assetref" else {}
+            if d.get("type") in (16640, 16643) and G.val(G.get(asset_info, "selected")):
+                selected_path, selected_id = d.get("path"), d.get("assetId")
+                break
+
+    page_entry = None
+    if selected_path:
+        for n in page_entries:
+            if n.endswith(selected_path):
+                page_entry = n
+                break
+        if page_entry is None and selected_id:
+            for n in page_entries:
+                pnode = G.parse(zf.read(n), hints=2)
+                props = G.get(pnode, "props")
+                if props and props[0] == "info" and G.val(G.get(props, "id")) == selected_id:
+                    page_entry = n
+                    break
+    if page_entry is None and page_entries:
+        page_entry = page_entries[0]
+
     if info is None:
-        report["problems"].append("metaInfo.infoMap.info missing")
+        # Product template jars leave infoMap null; resource-deployment bundles
+        # use infoMap for other data (geomap/...).  In both cases the dashboard
+        # entry path carries the page name, so don't flag a missing info block.
+        if page_entry:
+            parts = page_entry.split("/")
+            if len(parts) >= 2:
+                report["page_name"] = parts[-1]
+                if "__template__" in parts:
+                    report["page_id"] = parts[-2]
+        else:
+            report["problems"].append("metaInfo.infoMap.info missing")
     else:
         report["page_name"] = G.val(G.get(info, "name"))
         report["page_id"] = G.val(G.get(info, "id"))
         size = G.get(info, "size")
         report["size"] = G.val(size)
 
-    page_entry = [n for n in names if n.startswith("Dashboard-")]
     if not page_entry:
         report["problems"].append("page entry missing")
         report["ok"] = False
         return report
 
-    body = zf.read(page_entry[0])
-    page = G.parse(body)
+    if selected_id:
+        report["page_id"] = selected_id
+
+    # parse every dashboard (resource bundles can contain linked pages)
+    pages = {}
+    all_refs = []
+    for n in page_entries:
+        raw = zf.read(n)
+        node = G.parse(raw, hints=2)
+        pages[n] = node
+        all_refs.extend(collect_refs(node, []))
+        report.setdefault("pages", []).append({
+            "entry": n, "class": G.cls_of(node),
+            "roundtrip": G.serialize(node, hints=2) == raw,
+        })
+
+    body = zf.read(page_entry)
+    page = pages[page_entry]
+    if "page_id" not in report:
+        props = G.get(page, "props")
+        pid = G.val(G.get(props, "id")) if props and props[0] == "info" else None
+        if pid:
+            report["page_id"] = pid
     report["page_class"] = G.cls_of(page)
-    report["page_roundtrip"] = G.serialize(page) == body
+    report["page_roundtrip"] = G.serialize(page, hints=2) == body
 
     elems = G.map_dict(G.get(page, "elems")) or {}
     report["elements"] = {name: G.cls_of(node) for name, node in elems.items()}
-
-    refs = []
-
-    def walk(node, path=""):
-        if not node:
-            return
-        if node[0] == "assetref":
-            refs.append((path, node[1]["type"], node[1]["path"]))
-        elif node[0] == "info":
-            for key, value in node[2]:
-                walk(value, path + "/" + key)
-        elif node[0] == "arr":
-            for item in node[1]:
-                walk(item, path)
-        elif node[0] in ("map16", "map22"):
-            pairs = G.map_dict(node)
-            if pairs:
-                for key, value in pairs.items():
-                    walk(value, path + "/" + str(key))
-
-    walk(page)
-    report["refs"] = refs
+    report["refs"] = collect_refs(page, [])
+    refs = report["refs"]
 
     qr = G.get(page, "qryRoot")
     leaves = []
@@ -99,8 +189,9 @@ def verify_jar(path: str) -> dict:
             if data and data[0] == "arr" and len(data[1]) == 0:
                 report["problems"].append("empty query snapshot: " + leaf_path)
 
+    live_types = (16897, 16904, 16910, 16916)
     bundled = {name.split("-", 2)[2] for name in extra_assets if name.startswith("Query-")}
-    for ref in {ref[2] for ref in refs if ref[1] == 16897}:
+    for ref in {ref[2] for ref in all_refs if ref[1] in live_types}:
         if ref not in bundled:
             report["problems"].append("live query %s is neither bundled nor assumed deployed" % ref)
         else:
