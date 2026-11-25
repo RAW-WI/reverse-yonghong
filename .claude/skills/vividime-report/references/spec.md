@@ -8,7 +8,7 @@
 ```jsonc
 {
   "name": "页面名（同时是 jar 内页面名与文件名，默认每次构建生成新页面目录）",
-  "size": [1400, 780],              // 画布尺寸
+  "size": [1920, 1080],             // 画布尺寸：宽度默认 1920，高度按内容取 900~1080
   "user": "admin",
   "theme": "SYSTEM_CLASSIC_BLUE",
   "filter_bar": false,              // true = 顶部筛选条形态（见 §筛选）
@@ -74,6 +74,19 @@
 - 每条 `y` 都给 `color`（不写会全部同色）。
 - x 轴分类 >12 且标签 >4 字符会被截断（`2025-12` → `26-…`）；用 `%y%m`、`%H:%i` 这类短标签。
 
+**组合图（vividime 11.0，`build11`）**
+```jsonc
+{"kind":"chart","chart":"bar","name":"…","x":["参数范围"],
+ "series":[
+   {"col":"单缺陷数","type":"bar","label":"单缺陷数","color":"#C23531","axis":"primary"},
+   {"col":"单缺陷率","type":"line","label":"单缺陷率","color":"#D48265","axis":"secondary"}],
+ "title":"…"}
+```
+- `series[].type`：`bar` / `line` / `point`；加 `stack:true` 变堆叠柱。
+- `series[].axis`：`primary`（左轴，`aopt.ptype=-1`）/ `secondary`（右轴，`-2`）；不写默认左轴。
+- 柱默认**分组**（`stackValues=false`），不会把同图多柱叠起来。
+- 标题写入 `cinfo.xtitle`；Y 轴单位标题当前不写入。
+
 ### 筛选控件（`filter_bar: true` 时用）
 ```jsonc
 {"kind":"barfilter","filter":"filterlist","name":"产线过滤","label":"铸造产线",
@@ -95,6 +108,19 @@
 ```
 - 模板来自样例 jar 的默认样式（`vdbi/templates/param_*.bin`），只改 name/title/pos/size/src/列名/值。
 - `default_first`：`defValAttrs.defalutSel=true` 且 `allowNull=false`，取候选第一项。
+- `values`：固定候选列表（优先于查询列候选）；`value`/`default` 同时作为页面参数默认值。
+- `keep_options:true`：`value` 只写页面参数默认值，不用它覆盖下拉候选；候选仍来自 `pqinfo` 绑定的查询列（查询须把默认值排在第一行）。
+
+### 页签内按钮（`kind:"commit"`）
+```jsonc
+{"kind":"commit","name":"查询_页签","label":"查询","commit_type":2,
+ "params":["neiwai3","gzcs3"],"pos":[1252,60],"size":[80,34]}
+{"kind":"commit","name":"导出_页签","label":"导出","commit_type":5,
+ "targets":["参数范围表_页签"],"pos":[1340,60],"size":[80,34]}
+```
+- `commit_type=2`：查询/刷新，`selectedOptions` = 列出的页面参数 `name→UID`；不写 `params` 表示全部参数。
+- `commit_type=5`：导出，`selectedOptions` = 目标元素模型 UUID→元素名；`targets` 必须在按钮之前已创建。
+- 按钮可作为普通元素放进页签分组，实现每个页签独立的查询/导出。
 
 ## 其他页面级开关（`filter_bar` 之外）
 

@@ -690,19 +690,22 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
 def set_chart_title(model, text: str):
     """Write the chart caption.
 
-    ``cinfo.ytitle`` (ChartTitleOpt) is the *main* title slot the renderer
-    paints; ``cinfo.xtitle`` is only the axis caption (``isX=True``).
+    Factory combination charts carry the visible caption in ``cinfo.xtitle``
+    (``isX=True`` but rendered as the chart title); a few pages also have a
+    ``cinfo.ytitle`` object.  Set every title slot present on the donor.
     """
     cinfo = G.get(model, "cinfo")
     if cinfo is None:
         return
-    for key in ("ytitle",):
+    for key in ("xtitle", "ytitle"):
         target = G.get(cinfo, key)
         if target is None:
             continue
         G.set_(target, "title", G.S(text))
         if G.get(target, "rttitle") is not None:
             G.set_(target, "rttitle", G.S(text))
+        if G.get(target, "visible") is not None:
+            G.set_(target, "visible", G.B(True))
 
 
 _THIN_LINE_CACHE = {}
@@ -740,7 +743,7 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     # (``isAutoCreated``/``dlvl``/``view='__date__'``), and reusing it makes the
     # renderer emit ``year(`Time`)``-style grouping SQL.  Take a plain
     # ``ChartDimCol`` from the bar donor instead.
-    plain_x, _plain_y = _binding_protos(bihome)
+    plain_x, plain_y = _binding_protos(bihome)
     xcols = []
     for name in spec.get("x", []):
         col = deep(plain_x)
@@ -754,20 +757,32 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     for candidate in donor_y:
         by_type.setdefault(G.val(G.get(candidate, "mtype")), candidate)
     marks = []
+    series_types = []
     for index, item in enumerate(spec.get("series", [])):
         # inside a combination chart the *point* mark is mtype 4 (the shipped
         # combo donor carries one), not the standalone scatter type 540.
         series_type = MTYPE.get(item.get("type", "bar"), MTYPE["bar"])
         if item.get("type") in ("point", "scatter"):
             series_type = 4
+        if item.get("stack") and series_type in (1, 257):
+            series_type = 513 if series_type == 1 else 769
+        series_types.append(series_type)
         # pick a donor mark of the *same* mtype: indexing by position gives a
         # point mark to a bar series and the chart draws triangles instead.
         if series_type in (2, 514):
             # plain thin line mark instead of the donor's beaded line
             mark = _thin_line_mark(bihome)
+        elif series_type in (1, 257) and not item.get("stack"):
+            # plain grouped bar mark (the combo donor's bar is a *stacked* mark;
+            # cloning it would turn grouped bars into a stack)
+            mark = deep(plain_y)
         else:
             donor = by_type.get(series_type) or by_type.get(MTYPE["bar"]) or donor_y[0]
             mark = deep(donor)
+        # the mark's own mtype/rtmtype decide how the renderer paints it; keep
+        # them in step with the requested series type
+        G.set_(mark, "mtype", G.SH(series_type))
+        G.set_(mark, "rtmtype", G.SH(series_type))
         sub = G.get(mark, "subcol")
         if sub is None:
             sub = G.INFO(I_MEASURE, [])
@@ -779,8 +794,24 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         # came without ``visible`` (point/line donors) hides the whole y axis,
         # so force it on.
         aopt = G.get(sub, "aopt") or G.get(mark, "aopt")
-        if aopt is not None and G.get(aopt, "visible") is None:
-            aopt[2].insert(0, ("visible", G.B(True)))
+        if aopt is not None:
+            if G.get(aopt, "visible") is None:
+                aopt[2].insert(0, ("visible", G.B(True)))
+            else:
+                G.set_(aopt, "visible", G.B(True))
+            # -1 = primary (left) axis, -2 = secondary (right) axis.  Factory
+            # dual-axis combo pages use exactly this pair on the mark's aopt.
+            axis = str(item.get("axis", item.get("yaxis", "primary"))).lower()
+            ptype = -2 if axis in ("secondary", "right", "y2", "2", "1") else -1
+            if G.get(aopt, "ptype") is None:
+                aopt[2].insert(0, ("ptype", G.BY(ptype)))
+            else:
+                G.set_(aopt, "ptype", G.BY(ptype))
+        # totals belong to stacked bars in the donor; a report combo should not
+        # paint a running total row above the categories
+        topt = G.get(mark, "topt")
+        if topt is not None and G.get(topt, "visible") is not None:
+            G.set_(topt, "visible", G.B(False))
         if spec.get("no_zero"):
             sopt = G.get(aopt, "sopt")
             if sopt is not None and G.get(sopt, "autoAxisContainZero") is not None:
@@ -802,14 +833,25 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         _paint(mark, series_type, item.get("color"), bihome)
         mopt = G.get(mark, "mopt")
         if mopt is not None and series_type in (1, 257, 513, 769, 1537, 1793):
-            # bars in one qinfo only stack when every mark opts in
-            for key, value in (("stackValues", True), ("showValues", False)):
+            # bars in one qinfo only stack when every mark opts in; grouped
+            # bars (the default here) must explicitly say no.
+            for key, value in (("stackValues", bool(item.get("stack", False))),
+                               ("showValues", bool(item.get("show_values", False)))):
                 if G.get(mopt, key) is None:
                     mopt[2].append((key, G.B(value)))
                 else:
                     G.set_(mopt, key, G.B(value))
+        elif mopt is not None and G.get(mopt, "showValues") is not None:
+            G.set_(mopt, "showValues", G.B(bool(item.get("show_values", False))))
         marks.append(mark)
     G.set_(qi, "ycols", G.ARR(marks))
+    # factory bar+line combos declare qinfo.mtype=2 (line); bar-only pages use 1
+    if 2 in series_types or 514 in series_types:
+        G.set_(qi, "mtype", G.SH(2))
+    elif 4 in series_types:
+        G.set_(qi, "mtype", G.SH(4))
+    elif 1 in series_types:
+        G.set_(qi, "mtype", G.SH(1))
     G.set_(qi, "aggregate", G.B(True))
     G.set_(model, "qinfos", G.ARR([qi]))
     _rebind_assets(model, qref)
@@ -1053,37 +1095,54 @@ def make_param(spec, kind, qref, column_types):
                     G.set_(gcol, key, G.S("") if key == "view" else G.SH(0))
         attrs = G.get(model, "attrs")
         vals = spec.get("values")
-        if vals is None and spec.get("value") is not None:
+        # ``keep_options``: seed the page parameter default without replacing the
+        # drop-down's candidate list, so the options still come from ``pqinfo``
+        # (the bound query column).  The query must order the default first and
+        # the control uses ``default_first`` to select it.
+        if vals is None and spec.get("value") is not None and not spec.get("keep_options"):
             vals = [spec["value"]]
         if vals is not None:
             sl = G.get(model, "selectList")
             if sl is not None:
-                proto = None
-                for _k, _v in (G.get(sl, "vals") or ("arr", []))[1]:
-                    proto = _v
-                    break
+                existing = (G.get(sl, "vals") or ("arr", []))[1]
+                proto = existing[0] if existing else None
                 items = []
                 for v in vals:
-                    if proto is not None:
-                        item = deep(proto); G.set_(item, "val", G.S(str(v)))
+                    if proto is not None and isinstance(proto, tuple) and proto[0] == "info":
+                        item = deep(proto)
+                        # 11.0 combo options carry ``lb`` (label); the 10.2
+                        # shape carried ``val``.  Rewrite whichever exists.
+                        if G.get(item, "lb") is not None:
+                            G.set_(item, "lb", G.S(str(v)))
+                        elif G.get(item, "val") is not None:
+                            G.set_(item, "val", G.S(str(v)))
+                        else:
+                            item[2].append(("lb", G.S(str(v))))
                     else:
-                        item = G.INFO(92, [("val", G.S(str(v))), ("type", G.I(1))])
+                        item = G.INFO(92, [("lb", G.S(str(v))), ("type", G.I(1))])
                     items.append(item)
                 G.set_(sl, "vals", G.ARR(items))
                 G.set_(sl, "dtype", G.I(0)); G.set_(sl, "lbdtype", G.I(0))
                 if G.get(model, "totalRows") is not None:
                     G.set_(model, "totalRows", G.I(len(vals)))
-            dv = G.get(model, "defValAttrs") or (G.get(attrs, "defValAttrs") if attrs is not None else None)
-            if dv is not None:
-                G.set_(dv, "defalutSel", G.B(bool(spec.get("default_first", True))))
+        dv = G.get(model, "defValAttrs") or (G.get(attrs, "defValAttrs") if attrs is not None else None)
+        if dv is not None and (vals is not None or spec.get("default_first") is not None
+                               or spec.get("keep_options")):
+            G.set_(dv, "defalutSel", G.B(bool(spec.get("default_first", True))))
         if attrs is not None and G.get(attrs, "submit") is not None:
             G.set_(attrs, "submit", G.B(True))
     _rebind_assets(model, qref)
     return node
 
 
-def make_commit(spec, params, bihome=DEFAULT_BIHOME):
-    """A 查询/提交 button that refreshes every parameter listed in ``params``."""
+def make_commit(spec, params, bihome=DEFAULT_BIHOME, targets=None):
+    """A 查询/提交 button that refreshes every parameter listed in ``params``.
+
+    ``commit_type`` follows the product's CommitElem semantics: 2 = 查询/刷新
+    (parameter UIDs listed in ``selectedOptions``), 5 = 导出 (``selectedOptions``
+    maps the target table/model UUID to its element name).
+    """
+    ctype = int(spec.get("commit_type", 2) or 2)
     node = load_page_element(os.path.join(bihome, PARAM_DONOR_PAGE), PARAM_DONOR["commit"])
     model = _place_filter(node, spec)
     G.set_(model, "name", G.S(spec["name"]))
@@ -1094,11 +1153,17 @@ def make_commit(spec, params, bihome=DEFAULT_BIHOME):
         raise ValueError("commit template without commitModels")
     info = deep(proto)
     G.set_(info, "name", G.S(spec.get("label", "查询")))
-    G.set_(info, "selectedOptions", G.MAP_STD(
-        [(name, G.S(uid)) for name, uid in params]))
-    G.set_(info, "commitType", G.I(2))
-    G.set_(model, "commitModel", G.INFO(1575, [("commitType", G.I(2)), ("name", G.S(""))]))
+    if ctype == 5:
+        # export buttons map "<target model uuid>" -> "<element name>"
+        selected = [(uid, G.S(name)) for uid, name in (targets or [])]
+    else:
+        selected = [(name, G.S(uid)) for name, uid in params]
+    G.set_(info, "selectedOptions", G.MAP_STD(selected))
+    G.set_(info, "commitType", G.I(ctype))
+    G.set_(model, "commitModel", G.INFO(1575, [("commitType", G.I(ctype)), ("name", G.S(""))]))
     G.set_(model, "commitModels", G.ARR([info]))
+    if G.get(model, "active") is not None:
+        G.set_(model, "active", G.B(True))
     return node
 
 
@@ -1211,7 +1276,22 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
         index = item.get("query", 0) if multi else 0
         qref_i = qref[index] if multi else qref
         ct_i = column_types[index] if isinstance(column_types, list) else column_types
-        node = make_element(item, qref_i, ct_i, bihome)
+        if item.get("kind") == "commit":
+            # canvas 查询/导出 button; ``params`` narrows the option map to the
+            # controls belonging to this tab (commit_type 2).  A type-5 export
+            # button maps ``targets`` (already-built element names) to their
+            # model UUIDs so the product knows which table/model to export.
+            wanted = set(item.get("params") or [])
+            chosen = [(name, uid) for name, uid in params if not wanted or name in wanted]
+            targets = []
+            for tname in item.get("targets") or []:
+                tmodel = models.get(tname)
+                if tmodel is None:
+                    raise ValueError("commit target not found before button: %s" % tname)
+                targets.append((G.val(G.get(tmodel, "id")), tname))
+            node = make_commit(item, chosen, bihome, targets)
+        else:
+            node = make_element(item, qref_i, ct_i, bihome)
         depth += 3
         if G.get(node, "id") is not None:
             # 11.0 element nodes carry their own UUID; cloned donors would

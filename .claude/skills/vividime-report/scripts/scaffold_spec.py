@@ -50,7 +50,7 @@ def main() -> None:
                 "kind": "table",
                 "name": "明细表",
                 "pos": [16, 60],
-                "size": [1330, 700],
+                "size": [1888, 700],
                 "columns": [{"col": c} for c in select_cols],
             }
         )
@@ -62,7 +62,7 @@ def main() -> None:
                 "name": "图表",
                 "title": args.name,
                 "pos": [16, 60],
-                "size": [1330, 700],
+                "size": [1888, 700],
                 "x": [x] if x else [],
                 "y": [{"col": c, "color": "#2E86DE" if i == 0 else "#E74C3C"} for i, c in enumerate(ys)],
             }
@@ -70,7 +70,7 @@ def main() -> None:
 
     spec = {
         "name": args.name,
-        "size": [1400, 800],
+        "size": [1920, 1080],
         "user": "admin",
         "theme": "SYSTEM_CLASSIC_BLUE",
         "filter_bar": False,

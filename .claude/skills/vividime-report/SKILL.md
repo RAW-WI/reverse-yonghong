@@ -133,6 +133,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 2. 多系列 = SQL 透视成多列度量（`series` 传分组列名会崩）。
 3. 超限标红：每条线拆「正常段/超限段」两个度量，超限段统一红色（见 references/recipes.md §5）。
 4. 同一张图里不要放 288 点的高密度 bar/point 标记（会铺满或看不见）。
+5. **组合图（11.0）**：`chart:"bar"` + `series:[{col,type:"bar"|"line",axis:"primary"|"secondary",color,label}]`；柱默认分组，`axis:"secondary"` 上右轴。示例见 references/spec.md「组合图」。
 
 ### D. 资源导出单页 → 完整资源部署包（免手写 spec）
 1. 输入是「管理系统 → 资源部署 → 资源导出」的单页 jar（不是「导出为模板」）。
@@ -165,6 +166,8 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 11. **不要对工厂平台自动导入/自动点操作**：内网不允许随意新增模板。脚本只负责产出 jar，导入由用户手动完成。
 12. **连接不要跨环境复用**：`data.connection`/`connectionId` 是环境相关的；交付时写清楚「导入后需绑定贵方数据源」，或让用户提供其连接信息再生成。
 13. **工厂平台无头浏览器只做只读核对**：可截图/读 DOM/看日志，不得点提交、导入、新建、删除。
+14. **产物不得出现 AI 相关字样**：页面名、标题/副标题、提示、注释、`resource_folder`、数据集目录、README/NOTES/交付说明中，一律不得出现 `AI生成`、`AI 生成`、`AI 助手`、`Claude`、`大模型`、`智能生成` 等描述。资源目录必须用业务目录（如 `铸造五/工艺参数/<业务>`、`铸造五/高压参数`）；`build11` 的 `resource_folder` 默认值是 `AI生成`，spec 里必须显式覆盖。已存在于 spec/文档/旧 jar 中的，一并改掉并重建 jar。
+15. **页面默认画布宽度 1920**：新页面 spec 的 `size` 第一项固定为 `1920`，高度按内容取 900~1080（默认 `[1920, 1080]`）；元素按 1920 宽排布（左右各留 16px，表格/图表宽约 1888）。不要沿用 1400/1600 的旧默认。
 
 ## 验证（分两级，工厂环境只做第一级 + 只读核对）
 
