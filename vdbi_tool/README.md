@@ -223,8 +223,9 @@ TableStyle-17920-custom/...       # 8 个
   `D2-按项目/D2-P010 HE三期可视化开发项目/` 下。
 - **多查询/多表**：`data.queries=[{name,folder,sql/table,columns,params,connection}, …]`，
   元素用 `"query": <下标>` 绑定不同查询；页签/多表页用这个。
-- **简单过滤**：元素加 `filters:[{col,op,param,type?,dtype?,db_type?,dim?}]`（op=`eq|in|gt|ge|lt|le|like`），
-  写入元素的 `filter`/`filterMap0`（产品「过滤」编辑器同款），**不要再写 SQL `<...>` 块**。
+- 图表或表格的固定过滤用 `filters:[{col,op,value}]`，写入元素的 `filter`/`filterMap0`。例如
+  `{"col":"生产线","op":"eq","value":"铸造一线"}`。`col` 为查询输出列名，`in` 的 `value` 为非空数组。
+  组件确实依赖参数时，仍可用 `{col,op,param,type?,dtype?,db_type?,dim?}`。用户切换维度可用 `filter_bar:true` 和 `barfilter`。
 - **元素支持**：文本、柱/折线/堆叠柱/饼、表格、`filterlist`/`date` 画布筛选、参数控件
   （`list`/`combo`/`textparam`）、查询按钮、`filter_bar` 筛选条；`tabs` 已支持。
 - **连接默认随包**：`新动力` + `永洪填报` 两个连接都会带；目标环境已有同名连接时导入会复用/更新。

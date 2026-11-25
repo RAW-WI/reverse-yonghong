@@ -28,16 +28,14 @@
   "folder": "质量数据",              // 资产树目录
   "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
   "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
-  "sql": "select `id` as `序号`, … from vividime.some_table where 1=1 <DAY> and d = ?{DAY} </DAY>",
-  "columns": [ {"name": "序号", "logical": "string"}, {"name": "电压", "logical": "number"} ],
-  "params": [ {"name": "DAY", "dtype": 2} ]   // 可选；dtype 用 2（字符串），别用 12
+  "sql": "select `id` as `序号`, `voltage` as `电压` from vividime.some_table",
+  "columns": [ {"name": "序号", "logical": "int"}, {"name": "电压", "logical": "number"} ]
 }
 ```
 
 - `columns[].type` 与 `logical` 均可声明类型（string、number、double、int、bool、date、timestamp）。日期在当前写端按时间戳编码。
 - 多查询写在 `data.queries` 列表，每项含 `name/folder/sql/columns`，共用 `data.connection/connectionId`。元素的 `query: 0` 指向第一项。多查询使用 live 模式。
-- 参数化可选块：`<NAME> … ?{NAME} … </NAME>`，值为空时整块消失；块前要有 `where 1=1`。
-- 服务端会给参数值**自动加引号**，SQL 里不要再包引号。
+- 需要动态 SQL 时，才声明查询的 `params:[{"name":"NAME","dtype":2}]`。可选块 `<NAME> and … = ?{NAME} </NAME>` 为空时省略，块前保留有效的 `WHERE`（如 `where 1=1`）。服务端给参数值加引号。
 - 多系列图：用 `case when` 透视成多列，而不是靠 `series`。
 
 ## 元素通用字段
@@ -70,11 +68,25 @@
  "y":[{"col":"一线正常","color":"#2E86DE"},{"col":"一线超限","color":"#E74C3C"}],
  "tip": "可选：悬停文案"}
 ```
-- `chart`：`line` / `bar` / `stack_bar` / `area` / `pie`。组合图使用 `chart:"bar"` 加 `series:[{"col":"产能","type":"bar"},{"col":"需求","type":"line"}]`，见 P111 样例。
+- `chart`：`line` / `bar` / `stack_bar` / `area` / `pie`。组合图入口为 `chart:"bar"` 加 `series:[{"col":"产能","type":"bar"},{"col":"需求","type":"line"}]`。当前有折线系列沿用柱形类型的反例，交付前逐系列核对标记和预览。见[组合图与双轴](../../../../kb/11-报表功能研究.md#组合图与双轴)。
 - 每条 `y` 都给 `color`（不写会全部同色）。
 - x 轴分类 >12 且标签 >4 字符会被截断（`2025-12` → `26-…`）；用 `%y%m`、`%H:%i` 这类短标签。
 
-### 筛选控件（`filter_bar: true` 时用）
+### 图表或表格自己的过滤
+
+```json
+"filters": [
+  {"col":"生产线","op":"in","value":["铸造一线","铸造二线"]},
+  {"col":"检测次数","op":"gt","value":0}
+]
+```
+
+- `col` 写元素绑定查询的输出别名。多条条件按 AND 合并，作用范围是当前图表或表格。
+- 简单比较使用 `eq`（默认）、`in`、`gt`、`ge`、`lt`、`le`。`value` 支持与输出列匹配的字符串、整数或数字，`in` 使用非空数组。闭区间用 `ge` 和 `le` 两条条件。
+- 当前生成器的 `ne`、`like`、`contains` 别名与原生语义有偏差。使用前核对[图表过滤运算符](../../../../kb/10-控件对照实验.md#图表过滤运算符)中的编码和支持情况。
+- 条件值按固定 `value` 或参数引用 `param` 二选一。需要参数引用时须提供参数的来源和首屏取值。固定值会写入永洪的 `filter` / `filterMap0`，无需查询参数。
+
+### 页面筛选控件（`filter_bar: true`）
 ```jsonc
 {"kind":"barfilter","filter":"filterlist","name":"产线过滤","label":"铸造产线",
  "col":"生产线","pos":[16,60],"size":[240,34]}
@@ -84,6 +96,7 @@
 - `col` = **查询输出列名**（不是基表列名）。
 - `filterlist` 的 attrs 固定：`drop/ignoreNull/isShowSelectAll/submit=true, single=false, dropRow=10`。
 - `barcommit` 会写 `commitType=2`（提交）；页面级自动写 `filterArea=1 / hasFilterArea=false / commitType=-1`。
+- 无参数的页面筛选使用上面的 `barfilter` 写法。当前生成器在 `filter_bar` 关闭时会为普通 `kind:"filterlist"` 或 `kind:"date"` 登记页面参数。
 
 ### 参数控件（`params` 非空时用）
 ```jsonc

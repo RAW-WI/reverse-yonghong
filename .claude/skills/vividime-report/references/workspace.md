@@ -73,15 +73,15 @@ PYTHONPATH=. python3 -m vdbi.cli workspace \
 
 ## 11.0 资源部署流程
 
-新页面默认走工厂 11.0「资源部署」：工作区使用 `yonghong/`，生成器使用 `build11`。已有 `YONGHONG-BI/` 目录仍可按原路径维护。
+新页面默认走工厂 11.0「资源部署」，工作区使用 `YONGHONG-BI/`，生成器使用 `build11`。已有工作区沿用其实际路径。
 
 ```bash
 cd vdbi_tool
-PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong --builder build11 --title "…" --table "…" --purpose "…"
-bash "<页面目录>/yonghong/build.sh"
+PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" --title "…" --table "…" --purpose "…"
+bash "<页面目录>/YONGHONG-BI/build.sh"
 ```
 
-直接使用 `build11` 时，为避免默认路径落到其他目录，应显式传入 `-o "<页面目录>/yonghong/out/<页面名>.jar"`。
+直接使用 `build11` 时，可显式传入 `-o "<页面目录>/YONGHONG-BI/out/<页面名>.jar"`。
 
 - 产物是原生 11.0 dashboard/query/connection 的资源部署包，不是 10.2 模板 jar。
 - spec 的 `data.mode` 必须是 `live`；`resource_folder` 默认 `AI生成`；连接默认带 `新动力` + `永洪填报`。

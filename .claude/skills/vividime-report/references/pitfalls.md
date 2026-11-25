@@ -4,7 +4,7 @@
 
 ## 生成 / 导入
 
-1. ★ **导入后表格空、但点一次查询就有数**：页面里有筛选元素时，产品首屏走 `DefGQuery`（不发 SQL、空网格）；这是产品行为（用户自己的 jar 同样如此）。修法：让默认展示页不带筛选元素，筛选页接受「点一次查询」。
+1. ★ **导入后表格空、但点一次查询就有数**：10.2 带筛选控件的页面实测可在首屏进入 `DefGQuery`（空网格）。仅需固定筛选时用图表或表格的 `filters.value`。需要交互时按目标版本检查首次加载与提交行为。
 2. ★ **build 之后页面空表 / `资源 … 不存在`**：`build_jar` 每次生成新的 query uuid，没 import 就打开 → assetId 未注册。修法：build 一次立刻 import 一次。
 3. ★ **改了 SQL 但页面还是旧数据 / `Unknown column 'xxx' in field list`**：服务端**不覆盖同名查询资产**。修法：每次改 SQL 都换 `data.name`。
 4. **导入报 `class g5.common.rep.AssetRef cannot be cast to class g5.meta.QInfo`**：把表格 `rtqinfo` 整体换成了裸 AssetRef。修法：保持 QInfo 形状，只改 `rtqinfo.src`。
@@ -28,7 +28,7 @@
 
 ## 参数
 
-16. ★ **页面打开弹「参数」对话框**：查询声明了 `?{NAME}` 但页面没有对应参数控件。修法：加参数控件（`combo`/`list`/`textparam`），或删掉 `params` 让 SQL 不带参数。
+16. ★ **查询预览或页面打开时弹「参数」对话框**：检查查询 `params`、SQL 占位符及元素 `filters.param`。简单筛选按[无 SQL 参数配方](recipes.md#0-110-无-sql-参数的过滤)迁移，并删掉已弃用的参数声明和控件。业务仍需要参数时，为其提供取值和预览默认值。
 17. ★ **`InvalidDependenceException: … 与参数组件 … 同名的参数`**：参数控件元素名与查询参数名重名。修法：元素名换掉（如 `产线参数` vs 参数 `LINE`）。
 18. ★ **`dtype=12` 的日期参数改值后不重查**：12 会绑成 JDBC `?`，SQL 文本不变 → 命中结果缓存。修法：用 `dtype=2`（字符串）让值内联；日期控件选值不回写是本机产品的已知缺陷，交互式时间筛选暂不可靠。
 19. **参数默认值为空 / 显示「空」**：`defValAttrs.defalutSel` 默认 false，且 `allowNull` 会先给一个空选项。修法：`default_first: true`（生成器会同时置 `allowNull=false`），或显式 `values`。

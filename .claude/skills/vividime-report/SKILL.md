@@ -17,6 +17,16 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 - 业务口径、表粒度、字段定义或目标环境有多种合理答案时，集中向上游反馈具体问题、影响、证据和建议选项。可继续制作标明假设的草稿，涉及未知口径的验收项标记待确认。
 - 交付时逐项对照原型与验收用例，区分结构检查、本地运行验证和工厂验证。工厂资源部署和数据源确认由用户手动完成。
 
+## 简单查询默认用组件过滤
+
+新页面先写能直接预览的取数 SQL。显式输出筛选维度及其中文别名，简单筛选省略 `data.params`、`?{NAME}` 和动态 SQL 标签。复制旧 spec 时也要清理已用组件过滤替代的参数声明和控件。
+
+- **条件固定且只作用于某张图或表**，在该元素上写 `filters:[{"col":"生产线","op":"eq","value":"铸造一线"}]`。`value` 是固定值，导入后对应组件的「过滤」配置。没有筛选需求时省略 `filters`。
+- **用户需要在页面上切换产线、车间、状态等维度**，用同查询的永洪下拉列表过滤。当前生成器的无参数写法是 `filter_bar:true` 配合 `barfilter`（`filter:"filterlist"`），按交互需要加 `barcommit`。检查筛选列在查询输出中，且筛选前后聚合口径符合需求。
+- **业务要求改变查询内部逻辑**，例如根据用户输入决定聚合前的明细范围、动态分组，或组件过滤无法表达指定口径，再评估 SQL 参数。记录原因、默认值或空值时仍可执行的 SQL，并验证首次预览。
+
+可复制的 11.0 spec 和迁移步骤见[无 SQL 参数的过滤配方](references/recipes.md#0-110-无-sql-参数的过滤)。
+
 ## 从需求对接开始
 
 拿到原型、指标口径和出湖 DDL 草案时就建页面工作区。在 README 的元素清单中记录每张图表的行粒度、筛选范围、分子分母、ADS 物理列、查询输出别名和一个可对账的例子。同页不同粒度可用 `data.queries` 分别对接，元素的 `query` 是从 0 开始的索引。
@@ -56,7 +66,7 @@ spec 里的 `data.connection` / `data.connectionId`（如 `___CONNECTION___/vivi
 
 ## Quick start
 
-> **新页面默认走 11.0 资源部署**：`workspace --dir-name yonghong --builder build11`，
+> **新页面默认走 11.0 资源部署**：`workspace11`，
 > 然后 `build11` 生成原生 11.0 资源部署包（见工作流 E）。下面的 10.2 `build` 仅用于
 > 旧页面/报告模板导入。
 
@@ -89,10 +99,10 @@ bash scripts/java_check.sh ../examples/out/xxx.jar    # 有匹配的产品类库
 
 ## 产物目录规范
 
-新页面统一放 `<页面目录>/yonghong/`。已有 `YONGHONG-BI/` 工作区继续按其现有路径维护：
+11.0 资源部署页面用 `<页面目录>/YONGHONG-BI/`，10.2 模板页面用 `<页面目录>/yonghong/`。已有工作区沿用其实际路径。
 
 ```
-<页面目录>/yonghong/
+<页面目录>/YONGHONG-BI/
   README.md   上下文卡：目标 / 上游原型 / 数据表 / 元素清单 / 当前状态 / 怎么改 / 怎么验证
   NOTES.md    决策与变更日志（追加：为什么这么选、踩了什么坑、待办）
   spec.json   生成器输入（唯一真源）
@@ -104,8 +114,8 @@ bash scripts/java_check.sh ../examples/out/xxx.jar    # 有匹配的产品类库
 
 ```bash
 cd vdbi_tool
-PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong --builder build11 --title "…" --table "…" --purpose "…"
-# 体检：PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong --status
+PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" --title "…" --table "…" --purpose "…"
+# 体检：PYTHONPATH=. python3 -m vdbi.cli workspace11 "<页面目录>" --status
 ```
 
 规矩：
@@ -123,7 +133,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 2. 元素：`text` 标题 + `产线筛选`（`kind:"barfilter", filter:"filterlist", col:"查询输出列名"`）+ `barfilter/filterlist` 的日期过滤（`filter:"date"`）+ `table` + `barcommit` 提交按钮。
 3. 生成器会自动写页面标量：`hasFilterArea=false / filterArea=1 / filterAreaSize=0 / commitType=-1`。
 
-### B. 10.2 参数化查询（页面打开/提交时用 `?{NAME}`）
+### B. 10.2 参数化查询（需要动态 SQL 时）
 1. `data.params: [{"name":"STIME","dtype":2}, …]`，SQL 里写 `<STIME> and ts >= ?{STIME} </STIME>`（空值整块消失）。
 2. 参数控件元素 `kind:"combo"|"list"|"textparam"`，元素名 **不能**与参数名同名；`param` 指向参数名。
 3. 默认值：`default_first: true`（取候选第一个）或 `values: [...]`。
@@ -143,9 +153,9 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 6. 只支持 11.x 资源导出；导入实测前不要承诺「一定可导入」。
 
 ### E. spec → 原生 11.0 资源部署包（新页面默认）
-1. 工作区用 `workspace --dir-name yonghong --builder build11`，产物在 `<页面目录>/yonghong/`。
-2. spec：`data.mode="live"`、`data.sql`/`data.columns`/`data.params`；`data.connection` 写 `新动力` 或 `永洪填报`。多表/多页签用 `data.queries=[…]` + 元素 `"query": <下标>`。简单过滤用元素 `filters:[{col,op,param}]`（写入 `filter`/`filterMap0`，不写 SQL `<...>`）。
-3. 运行页面工作区 `build.sh`；脚本显式指定 `<页面目录>/yonghong/out/<页面名>.jar` 输出路径。
+1. 工作区用 `workspace11`，产物在 `<页面目录>/YONGHONG-BI/`。
+2. spec 使用 `data.mode="live"`、`data.sql` 和 `data.columns`。按实际来源选择 `新动力` 或 `永洪填报`。多表或多页签用 `data.queries=[…]` 和元素 `"query": <下标>`。取数与筛选按[默认规则](#简单查询默认用组件过滤)选择。
+3. 运行页面工作区 `build.sh`，输出到该工作区的 `out/<页面名>.jar`。
 4. 产物是原生 11.0 dashboard/query/connection 的资源部署包；连接默认带 `新动力`+`永洪填报`。
 5. donor 库 `vdbi/bihome11/` 由 `scripts/make_bihome11.py` 从工厂资源导出生成；换版本后重跑。
 6. 支持文本/柱/折线/堆叠柱/饼、表格、筛选/参数/按钮、`filter_bar`；`tabs` 已支持。
@@ -186,8 +196,8 @@ bash scripts/java_check.sh <jar>           # 有匹配版本产品类库和 JDK 
 docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "select" | tail -3
 ```
 
-- 打开页面能看到数据（或明确知道是「首屏空、点查询后出数」）；
-- 筛选/参数动作后 general log 出现对应 `WHERE …`；
+- 绑定数据源后先预览查询，简单场景应可直接出数。仅有固定组件过滤的页面首次打开时，核对图表数据是否满足固定条件。
+- 有交互筛选时核对未选择、选值、清空或全选后的结果。页面有「查询」按钮时按设计提交，并结合行数、指标或 SQL 日志确认过滤范围。
 - 截图存档到对应工作区的 `img/`。
 
 ## 参考（按需加载，不要一次全读）
@@ -198,7 +208,7 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
 - [references/agent-contract.md](references/agent-contract.md) —— 独立页面 agent 的输入、执行与交付契约
 - [references/handoff.md](references/handoff.md) —— **交付给工厂的清单**（用户手动导入、绑定数据源、验收点、回滚）
-- [references/workspace.md](references/workspace.md) —— **产物目录规范**（每页一个 `yonghong/`：README 骨架、NOTES 用法、接手检查单）
+- [references/workspace.md](references/workspace.md) —— **产物目录规范**（README 骨架、NOTES 用法、接手检查单）
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
 - [examples/README.md](../../../examples/README.md) —— 现有 10 份 spec 的分类索引（按「我要做…」挑样例）
 - 工厂 95 页实测知识库：[kb/factory/00-index.md](../../../kb/factory/00-index.md) —— 元素骨架 / 图表 mtype / 筛选参数 / 版式 / 查询资产 / 9 类页面布局参考（结论均带 N/95）

@@ -184,8 +184,7 @@ def write_tables(fields, out):
 
 - 普通表格 `TableElem.model`：`qinfos[0]` = `g5.db.model.DBQInfo { src, cols[], aggregate }`，
   每个 `col` 是 `#11 { gspan, col:#8, sinfo:#63 }` 包装。
-- 交叉表 `PivotElem.model`：行列分别绑 `rows/cols` 维度，度量放在 `vals`（详见 `fields.json`
-  里的 `g5.db.model.PivotModel`）。
+- 交叉表 `PivotElem.model.qinfos[0]`（`#15`）通过 `rgrps/cgrps/measures` 绑定行分组、列分组和度量。见[本机和工厂样本](11-报表功能研究.md#明细表与原生交叉表)。
 - 指标卡 `GaugeElem`：`model.data` 里存 `qinfos` + 数值格式。
 - 所有表格样式来自 `styleId`（例 `SYSTEM_MOON_LIGHT_@LIGHT_HEADER_BORDERS_BANDS`），
   自带 `TableStyle-17920-*` 资产。
@@ -202,7 +201,8 @@ def write_containers(fields, out):
 TabModel {{
   subs   : ["group1", "group2"]     # 每个页签挂一个容器元素（也可以是单个图表）
   alias  : ["电控一线", "电控二、三线"]
-  dir    : 2 | 5                     # 页签位置（2=上，5=下…）
+  dir    : 0 | 5 | 6 | 1 | 2 | 3 | 4 # 顶部左/右/居中、底部、左侧、右侧、隐藏
+  sidx                               # 保存的页签索引，从 0 起
   labelWidth/labelHeight/labelGap
   carousel / carInterval             # 自动轮播
   layout(autoLayout = {{
@@ -221,6 +221,8 @@ GroupContainerModel {{
 
 **页签内部要放多个元素时，用一个 GroupContainer 装它们，再把容器名写进 `TabModel.subs`。**
 元素仍然是页面 `elems` 里的普通成员，只是被容器「引用」，所以几何坐标是页面绝对坐标。
+
+默认签、公共标题和多查询绑定见[页签实验](11-报表功能研究.md#页签与多查询)。
 
 ## 5.3 其它容器
 
