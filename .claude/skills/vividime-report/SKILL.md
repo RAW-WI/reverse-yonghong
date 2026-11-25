@@ -27,6 +27,8 @@ description: Build importable vividime (永洪 BI) report pages (dashboard jars)
 
 可复制的 11.0 spec 和迁移步骤见[无 SQL 参数的过滤配方](references/recipes.md#0-110-无-sql-参数的过滤)。
 
+使用原生下钻、Top N 或仪表前，查[钻取、排名与指标显示](../../../kb/13-钻取排名与指标显示.md)的配置与验收。仅控制排名数量的输入可由组件使用，固定 Top N 可在组件里直接设置数量。
+
 ## 从需求对接开始
 
 拿到原型、指标口径和出湖 DDL 草案时就建页面工作区。在 README 的元素清单中记录每张图表的行粒度、筛选范围、分子分母、ADS 物理列、查询输出别名和一个可对账的例子。同页不同粒度可用 `data.queries` 分别对接，元素的 `query` 是从 0 开始的索引。
