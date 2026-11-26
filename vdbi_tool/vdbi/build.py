@@ -27,6 +27,7 @@ import os
 import time
 import uuid
 import zlib
+from sys import float_info
 
 from . import g5io as G
 from . import bindings, filterbar, png, query
@@ -348,10 +349,34 @@ FILTER_OPS = {
 }
 
 
+def _filter_literal(value, logical, col):
+    if logical == "string" and isinstance(value, str) and "?{" not in value:
+        return G.S(value)
+    if logical == "int" and type(value) is int and -(2**63) <= value < 2**63:
+        return G.L(value)
+    if logical in ("number", "double") and type(value) in (int, float) and abs(value) <= float_info.max:
+        return ("double", float(value))
+    raise ValueError(f"过滤列 {col!r}: 固定值 {value!r} 与列类型 {logical!r} 不匹配，或包含参数占位符")
+
+
 def _filter_cond(item, column_types):
     col = item["col"]
     logical = column_types.get(col, "string")
-    if logical == "number":
+    fixed = "value" in item
+    if fixed and "param" in item:
+        raise ValueError(f"过滤列 {col!r}: value 和 param 只能选一个")
+    op = FILTER_OPS[item.get("op", "eq")]
+    if fixed:
+        value = item["value"]
+        if op == FILTER_OPS["in"]:
+            if not isinstance(value, list) or not value:
+                raise ValueError(f"过滤列 {col!r}: in 的 value 需要非空数组")
+            b = G.ARR([_filter_literal(v, logical, col) for v in value])
+        else:
+            b = _filter_literal(value, logical, col)
+        dim, dtype, db_type = query.DTYPE[logical]
+        defaults = (5 if logical == "number" else dtype, dtype, db_type, dim)
+    elif logical == "number":
         defaults = (5, 10, 3, False)
     elif logical in ("date", "timestamp"):
         defaults = (12, 12, 93, True)
@@ -367,12 +392,13 @@ def _filter_cond(item, column_types):
         ("dim", G.B(dim)), ("showType", G.BY(0)),
         ("isAdvance", G.B(False)), ("dlvl", G.BY(0)),
     ])
-    param = item.get("param")
-    op = FILTER_OPS[item.get("op", "eq")]
-    if op == 9:
-        b = G.ARR([G.S("?{%s}" % param)])
-    else:
+    if not fixed:
+        param = item.get("param")
+        if not param:
+            raise ValueError(f"过滤列 {col!r}: 过滤条件缺少 value 或 param")
         b = G.S("?{%s}" % param)
+        if op == FILTER_OPS["in"]:
+            b = G.ARR([b])
     return G.INFO(23, [
         ("op", G.BY(op)), ("type", G.BY(typ)), ("negated", G.B(False)),
         ("a", a), ("b", b), ("checkAll", G.B(False)),
@@ -382,10 +408,9 @@ def _filter_cond(item, column_types):
 def _apply_element_filters(model, spec, column_types, qref):
     """Write simple editor filters onto a chart/table model.
 
-    ``spec['filters']`` entries: ``{"col","op","param"}`` with op one of
-    eq/in/ge/le/gt/lt/like.  They become the element's 过滤/汇总过滤 tree and
-    ``filterMap0`` keyed by the bound query — the same shape the product's
-    filter editor writes, without embedding ``<...>`` blocks in SQL.
+    Each condition takes a literal ``value`` or a named ``param``. Both forms
+    populate the element's ``filter`` tree and the bound query's ``filterMap0``
+    entry without changing the SQL.
     """
     items = spec.get("filters") or []
     if not items or model is None or model[0] != "info":
@@ -1002,6 +1027,10 @@ def make_param(spec, kind, qref, column_types):
            "date": "param_date.bin", "textparam": "param_date.bin"}[kind]
     node = G.parse(open(os.path.join(TPL_DIR, tpl), "rb").read())
     model = G.get(node, "model")
+    # 11.0 param donors come from the demo page and still carry its
+    # ``filter``/``filterMap0`` (workshop_name/?{车间}); leaving them in makes
+    # the parameter filter columns that do not exist in this page's query.
+    _clear_donor_filters(model)
     G.set_(model, "name", G.S(spec["name"]))
     if G.get(model, "title") is not None and spec.get("label"):
         G.set_(model, "title", G.S(spec["label"]))
@@ -1059,9 +1088,14 @@ def make_param(spec, kind, qref, column_types):
             sl = G.get(model, "selectList")
             if sl is not None:
                 proto = None
-                for _k, _v in (G.get(sl, "vals") or ("arr", []))[1]:
-                    proto = _v
-                    break
+                vals_node = G.get(sl, "vals")
+                if vals_node is not None and vals_node[0] == "arr":
+                    for item in vals_node[1]:
+                        # 11.0 combo donor carries a placeholder ("空") without
+                        # ``val``; cloning it would render the wrong label.
+                        if G.get(item, "val") is not None:
+                            proto = item
+                        break
                 items = []
                 for v in vals:
                     if proto is not None:

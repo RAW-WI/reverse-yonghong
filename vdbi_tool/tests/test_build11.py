@@ -78,7 +78,7 @@ class Build11Test(unittest.TestCase):
                 self.assertEqual(G.cname(elems["图"][1]), "g5.db.elem.ChartElem")
                 self.assertEqual(G.cname(elems["表"][1]), "g5.db.elem.TableElem")
                 table_model = G.get(elems["表"], "model")
-                self.assertIsNotNone(G.get(table_model, "filter"))
+                self.assertEqual(G.get(G.get(table_model, "filter"), "b"), G.S("?{P}"))
                 filter_map = G.get(table_model, "filterMap0")
                 self.assertIsNotNone(filter_map)
                 self.assertIn("_M^K_", [k for k, v in filter_map[1]])
@@ -92,6 +92,49 @@ class Build11Test(unittest.TestCase):
                 for n in names:
                     raw = z.read(n)
                     self.assertEqual(G.serialize(G.parse(raw, hints=2), hints=2), raw, n)
+
+    def test_parameter_free_component_filters(self):
+        spec = _spec()
+        spec["data"]["sql"] = "select 'A' as 维度, 1 as 度量, 1 as 编号"
+        spec["data"]["columns"].append({"name": "编号", "logical": "int"})
+        chart, table, control = spec["elements"][1:]
+        chart["filters"] = [
+            {"col": "维度", "op": "in", "value": ["A", "B"]},
+            {"col": "度量", "op": "gt", "value": 0},
+            {"col": "编号", "value": 1},
+        ]
+        table["filters"] = [{"col": "维度", "value": "A"}]
+        control.update(kind="barfilter", filter="filterlist")
+        spec["filter_bar"] = True
+
+        with tempfile.TemporaryDirectory() as td:
+            out = os.path.join(td, "无参数.jar")
+            build11.build11_jar(spec, out)
+            check = verify.verify_jar(out)
+            self.assertTrue(check["ok"], check["problems"])
+            G.set_version_profile("11.0")
+            self.addCleanup(G.set_version_profile, "10.2")
+            with zipfile.ZipFile(out) as z:
+                query = G.parse(z.read(next(n for n in z.namelist() if n.startswith("Query-16897-"))), hints=2)
+                page = G.parse(z.read(next(n for n in z.namelist() if n.startswith("Dashboard-16640-"))), hints=2)
+                self.assertEqual(G.get(query, "sql"), G.S(spec["data"]["sql"]))
+                self.assertEqual(G.get(query, "params"), G.ARR([]))
+                self.assertFalse((G.get(page, "params") or G.ARR([]))[1])
+                elems = G.map_dict(G.get(page, "elems"))
+                model = G.get(elems["图"], "model")
+                tree = G.get(model, "filter")
+                self.assertEqual(G.get(G.get(tree, "left"), "b"), G.ARR([G.S("A"), G.S("B")]))
+                rest = G.get(tree, "right")
+                self.assertEqual(G.get(G.get(rest, "left"), "b"), ("double", 0.0))
+                self.assertEqual(G.get(G.get(rest, "right"), "b"), G.L(1))
+                filter_map = dict(G.get(model, "filterMap0")[1])
+                self.assertEqual(filter_map["_M^V_"], G.ARR([tree]))
+                src = G.get(G.get(model, "qinfos")[1][0], "src")
+                self.assertEqual(filter_map["_M^K_"], G.ARR([src]))
+                self.assertEqual(G.get(G.get(G.get(elems["表"], "model"), "filter"), "b"), G.S("A"))
+                fqinfo = G.get(G.get(elems["维度过滤"], "model"), "fqinfo")
+                self.assertEqual(G.get(fqinfo, "src"), src)
+                self.assertIn("查询", elems)
 
     def test_invalid_bindings_and_connection_fail_before_output(self):
         cases = []
@@ -107,6 +150,16 @@ class Build11Test(unittest.TestCase):
         spec = _spec()
         spec["elements"][2]["filters"][0]["col"] = "错误过滤列"
         cases.append((spec, "过滤列"))
+        for condition, message in (
+            ({"param": "P", "value": "A"}, "只能选一个"),
+            ({"op": "in", "value": []}, "非空数组"),
+            ({"value": "?{P}"}, "参数占位符"),
+            ({"value": 1}, "列类型"),
+            ({}, "缺少 value 或 param"),
+        ):
+            spec = _spec()
+            spec["elements"][2]["filters"] = [{"col": "维度", **condition}]
+            cases.append((spec, message))
         spec = _spec()
         spec["elements"][2]["query"] = 1
         cases.append((spec, "越界"))

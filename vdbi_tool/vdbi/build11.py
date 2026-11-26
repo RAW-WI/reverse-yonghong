@@ -351,8 +351,6 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
                     raise ValueError(f'{element["name"]}: 过滤列 {field!r} 不在所选查询中')
                 if condition.get("op", "eq") not in build.FILTER_OPS:
                     raise ValueError(f'{element["name"]}: 未知过滤运算符 {condition.get("op")!r}')
-                if not condition.get("param"):
-                    raise ValueError(f'{element["name"]}: 过滤条件缺少参数名')
 
         spec = copy.deepcopy(spec)
         spec["theme"] = theme_id
