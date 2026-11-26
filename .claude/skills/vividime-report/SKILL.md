@@ -128,6 +128,22 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 2. 参数控件元素 `kind:"combo"|"list"|"textparam"`，元素名 **不能**与参数名同名；`param` 指向参数名。
 3. 默认值：`default_first: true`（取候选第一个）或 `values: [...]`。
 
+### B2. 11.0 筛选控件：共享数据集（推荐）
+
+1. 筛选控件和被过滤的图/表绑定**同一个查询资产**：控件 `query`/`pqinfo.src` = 图/表 `qinfos.src`。
+2. 控件 `col` 写该查询的**输出列名**；加 `"page_param": false`（不生成页面 ParamInfo）。
+3. 图/表 `filters` 的 `param` 直接写控件元素名：
+   - 单选 combo：`{"col":"工序号","op":"eq","param":"工序"}`
+   - 多选 list：`{"col":"工序号","op":"in","param":"工序"}`（`op=9` 数组）
+4. 多选用 `kind:"list"`（`multi:true`、`show_select_all:true`）；不要用 combo 冒充多选。
+5. 查询 SQL 保持普通 `where`，不要写 `<NAME>…</NAME>`，也不要 `data.params`；候选值由产品从共享查询取 distinct。
+6. 不要为筛选单独建字典查询。多数据集页面只能绑定主数据集，候选边界要在 NOTES 中写明。
+7. **级联筛选**：控件也可以用 `filters` 过滤自己的候选集，例如机型按已选工序过滤、模具按工序+机型过滤；
+   `filters[].param` 写上游控件元素名（多选 `op:"in"`）。生成器把条件写进控件 `model.filter`（不写 `filterMap0`）。
+8. 详情页的三个 list 控件建议 `select_all:true`（打开即全选）；这是候选查询状态的默认值，不改变数据口径。
+
+详见 [references/filter-controls.md](references/filter-controls.md)。只有需要把条件下推到 SQL 时，才用“查询参数 + `<NAME>…</NAME>`”方案（见 B）。
+
 ### C. 10.2 图表（折线/多系列/超限标红/柱/饼）
 1. `kind:"chart", chart:"line"`，`x:["时间"]`，多个 `y:[{col,color}]`（**每条线必须给 color**）。
 2. 多系列 = SQL 透视成多列度量（`series` 传分组列名会崩）。
@@ -145,7 +161,7 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 
 ### E. spec → 原生 11.0 资源部署包（新页面默认）
 1. 工作区用 `workspace --dir-name yonghong --builder build11`，产物在 `<页面目录>/yonghong/`。
-2. spec：`data.mode="live"`、`data.sql`/`data.columns`/`data.params`；`data.connection` 写 `新动力` 或 `永洪填报`。多表/多页签用 `data.queries=[…]` + 元素 `"query": <下标>`。简单过滤用元素 `filters:[{col,op,param}]`（写入 `filter`/`filterMap0`，不写 SQL `<...>`）。
+2. spec：`data.mode="live"`、`data.sql`/`data.columns`/`data.params`；`data.connection` 写 `新动力` 或 `永洪填报`。多表/多页签用 `data.queries=[…]` + 元素 `"query": <下标>`。简单过滤用元素 `filters:[{col,op,param}]`（写入 `filter`/`filterMap0`，不写 SQL `<...>`）。筛选控件优先与被过滤图/表共享 query，见 B2。
 3. 运行页面工作区 `build.sh`；脚本显式指定 `<页面目录>/yonghong/out/<页面名>.jar` 输出路径。
 4. 产物是原生 11.0 dashboard/query/connection 的资源部署包；连接默认带 `新动力`+`永洪填报`。
 5. donor 库 `vdbi/bihome11/` 由 `scripts/make_bihome11.py` 从工厂资源导出生成；换版本后重跑。
@@ -155,12 +171,12 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 
 1. **一次 build 对应一次导入**：`build_jar` 每次生成新的 query uuid。本地自测时 build 后必须紧跟 import；交给工厂时 jar 必须与最终 spec 同源，**禁止用旧 jar 配新 spec**。
 2. **改 SQL 必须换 `data.name`**：服务端不覆盖同名查询资产，否则仍跑旧 SQL（报 `Unknown column …` 或旧数据）。
-3. **元素名不能与查询参数同名**（`InvalidDependenceException`）；同页元素名唯一。
+3. **元素名与查询参数同名分模式**：10.2 页面 ParamInfo 模式不能同名（`InvalidDependenceException`）；11.0 控件名直接引用 `?{控件名}`（日期/共享数据集筛选）时，控件名就是占位符名，不建同名页面 ParamInfo。同页元素名唯一。
 4. **SQL 必须带中文别名**，不要 `select *`（会被重建成 `SELECT 序号 AS LONG_COL_0` → `Unknown column`）。
 5. **过滤器 `col` 写查询输出列名**（服务端把查询包成 `SUB_QRY`，写基表列会 `Unknown column`）。
 6. **`?{NAME}` 参数 `dtype` 用 2（字符串）**；`dtype=12` 会被绑成 JDBC `?`，SQL 文本不变 → 命中结果缓存不重查。
 7. **中文数据入库/查询必须 `--default-character-set=utf8mb4`**，否则 `1#母线` 匹配不上、透视列全 NULL。
-8. **表格要能滚出全部行**：`pageScrollType=0` + `fitWidth=false` + `paged=false`；服务端导入会丢掉零值字段（首屏可能空，点一次「查询」即出数）。
+8. **明细表默认分页（11.0）**：`build11` 的 `paged` 默认 `true` + `rows_per_page=100` + `pageScrollType=0` + `fitWidth=false`（工厂 84/95 表都是分页；用户优化样板也用分页条）；10.2 `build` 仍默认 `paged=false`。只有明确要求「一屏滚出全部行」时才 `paged=false`。服务端导入会丢弃零值字段（首屏可能空，点一次「查询」即出数）。
 9. **`commitType=2` 才是「提交」**；`9` 是「清空过滤」。
 10. **时间/日期类过滤在 10.2 有缺陷**：Calendar 过滤器提交后退化成 `DefGQuery` 空网格且不发 SQL；日期参数控件选值不回写。默认今天请写进 SQL（`date(ts)=curdate()`）。
 11. **不要对工厂平台自动导入/自动点操作**：内网不允许随意新增模板。脚本只负责产出 jar，导入由用户手动完成。
@@ -168,6 +184,10 @@ PYTHONPATH=. python3 -m vdbi.cli workspace "<页面目录>" --dir-name yonghong 
 13. **工厂平台无头浏览器只做只读核对**：可截图/读 DOM/看日志，不得点提交、导入、新建、删除。
 14. **产物不得出现 AI 相关字样**：页面名、标题/副标题、提示、注释、`resource_folder`、数据集目录、README/NOTES/交付说明中，一律不得出现 `AI生成`、`AI 生成`、`AI 助手`、`Claude`、`大模型`、`智能生成` 等描述。资源目录必须用业务目录（如 `铸造五/工艺参数/<业务>`、`铸造五/高压参数`）；`build11` 的 `resource_folder` 默认值是 `AI生成`，spec 里必须显式覆盖。已存在于 spec/文档/旧 jar 中的，一并改掉并重建 jar。
 15. **页面默认画布宽度 1920**：新页面 spec 的 `size` 第一项固定为 `1920`，高度按内容取 900~1080（默认 `[1920, 1080]`）；元素按 1920 宽排布（左右各留 16px，表格/图表宽约 1888）。不要沿用 1400/1600 的旧默认。
+16. **筛选控件优先共享数据集**：控件 `query`/`pqinfo.src` 与被过滤图/表相同，`col` 写输出列，控件 `page_param:false`，图/表 `filters[].param` 写控件元素名（多选 `op:"in"`）。不要为下拉单独建字典查询；只有需要 SQL 下推时才用 `<NAME>…</NAME>` 参数。详见 [references/filter-controls.md](references/filter-controls.md)。
+17. **11.0 详情页默认用「紧凑标题版」**（用户 2026-11-26 标准）：不再放独立的页面标题/副标题/段标题；第一行 y=15 放日期+筛选控件（**所有筛选控件 240×36**），查询按钮 **100×36**，默认贴最后一个筛选控件右侧；右侧放不下时自动移到该控件下方。第二行起直接是带标题的明细表/图（表 `showTitle=true`，标题写 `缸体（FD01） · 超差明细`），表/图标题由组件自身承载。图标题用 `title`，`rttitle` 写 `x/y` 列名（如 `铸造编号/超差量`），不要保留 donor 的 `产线/合格百分比_总和`。示例坐标见 [references/recipes.md](references/recipes.md) §2.2。
+18. **资源包只带实际使用的连接**：`build11` 现在只打包查询 `connection` 引用到的连接；全页只查 `新动力` 时不再附带 `永洪填报`。需要双连接时在 `data.queries[].connection` 显式使用。
+19. **组件内文字居中 / 图例无标题 / 选项卡顶部左侧**：表 `fmts.dFormatArray[].alignAndWrap=5`（内容、表头、标题都居中）；图标题默认居中；图例不写标题字段；`tabs` 默认 `dir=0`、`tabStyle=0`、`left/top=0`（顶部左侧）。
 
 ## 验证（分两级，工厂环境只做第一级 + 只读核对）
 
@@ -196,8 +216,9 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 ## 参考（按需加载，不要一次全读）
 
 - [references/spec.md](references/spec.md) —— spec 全字段与元素类型速查
+- [references/filter-controls.md](references/filter-controls.md) —— **筛选控件与图/表共享数据集**（多选/单选、页面 filter、与 SQL 下推的区别、多数据集边界）
 - [references/recipes.md](references/recipes.md) —— 常见的页面配方
-- [references/pitfalls.md](references/pitfalls.md) —— 31 条坑：现象 → 根因 → 修法（含工厂交付 3 条）
+- [references/pitfalls.md](references/pitfalls.md) —— 坑位清单：现象 → 根因 → 修法（含工厂交付、11.0 紧凑样板）
 - [references/verification.md](references/verification.md) —— 验证与排错手册（日志、错误码、反编译）
 - [references/agent-contract.md](references/agent-contract.md) —— 独立页面 agent 的输入、执行与交付契约
 - [references/handoff.md](references/handoff.md) —— **交付给工厂的清单**（用户手动导入、绑定数据源、验收点、回滚）
@@ -205,4 +226,5 @@ docker exec local-mysql84 sh -c "tail -n 200 /tmp/mysql-general.log" | grep -i "
 - [scripts/scaffold_spec.py](scripts/scaffold_spec.py) —— 生成最小 spec 骨架
 - [examples/README.md](../../../examples/README.md) —— 现有 10 份 spec 的分类索引（按「我要做…」挑样例）
 - 工厂 95 页实测知识库：[kb/factory/00-index.md](../../../kb/factory/00-index.md) —— 元素骨架 / 图表 mtype / 筛选参数 / 版式 / 查询资产 / 9 类页面布局参考（结论均带 N/95）
+- 用户优化样板：[kb/11-11.0紧凑详情页样板.md](../../../kb/11-11.0紧凑详情页样板.md) —— 详情表 + TOP 图的紧凑顶栏、组件标题、分页表、级联筛选、单连接
 - 深度背景：仓库 `docs/报表开发手册.md`、`docs/筛选组件实现.md`、`docs/逆向报告.md`

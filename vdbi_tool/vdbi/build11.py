@@ -175,15 +175,21 @@ def _params(data, proto, query_path, qid):
     for p in data.get("params") or []:
         name = p if isinstance(p, str) else p.get("name")
         dtype = 2 if isinstance(p, str) else int(p.get("dtype", 2))
+        # ``multi`` is what makes ``IN ?{NAME}`` accept the comma-separated
+        # value list a 下拉列表参数 (ListParamElem) publishes.  The 11.0
+        # factory writes ``multi=True`` on the Query-16897 ParamInfo as well.
+        multi = False if isinstance(p, str) else bool(p.get("multi", False))
+        values = [] if isinstance(p, str) else list(p.get("values") or [])
         node = copy.deepcopy(proto)
         G.set_(node, "name", G.S(name))
         G.set_(node, "view", G.S(name))
         G.set_(node, "dtype", G.BY(dtype))
         G.set_(node, "owner", G.ASSETREF(16897, query_path, qid))
-        G.set_(node, "multi", G.B(False))
+        G.set_(node, "multi", G.B(multi))
         G.set_(node, "nullBlank", G.B(False))
         G.set_(node, "strategy", G.B(False))
         G.set_(node, "isAdvance", G.B(False))
+        G.set_(node, "values", G.ARR([G.S(str(v)) for v in values]))
         G.set_(node, "direct", G.BY(1))
         G.set_(node, "srctype", G.BY(0))
         G.set_(node, "popup", G.B(True))
@@ -274,7 +280,7 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
 
     prev_profile = "11.0" if G.ASSETREF_IDX == 681 else "10.2"
     saved = (build.TPL_DIR, build.PARAM_DONOR_PAGE, build.COMBO_DONOR_PAGE,
-             build.TAB_DONOR, filterbar.TPL_DIR)
+             build.TAB_DONOR, filterbar.TPL_DIR, build.TABLE_PAGED_DEFAULT)
     G.set_version_profile("11.0")
     try:
         build.TPL_DIR = os.path.join(bihome, "templates")
@@ -285,6 +291,7 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             bihome, "dashboard", "__typical_function_demonstration_file__", "__filter_data_file__.db")
         build.COMBO_DONOR_PAGE = os.path.join(
             bihome, "dashboard", "__typical_function_demonstration_file__", "__chart_file__.db")
+        build.TABLE_PAGED_DEFAULT = True
 
         data = dict(spec.get("data") or {})
         if data.get("mode") != "live":
@@ -333,6 +340,12 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             qrefs.append(G.ASSETREF(16897, qpath, qid))
             column_types.append({c["name"]: c["type"] for c in cols})
 
+        # Bundle only the connections the queries actually use.  The factory
+        # resource export likewise omits the unused 永洪填报 connection when
+        # every query points at 新动力.
+        used_connections = {q["connection"] for q in query_specs}
+        conns = {name: c for name, c in conns.items() if name in used_connections}
+
         # Validate against each selected query before writing a jar.  build_page
         # otherwise silently defaults a missing binding to string, or query 0.
         if len({q["path"] for q in query_specs}) != len(query_specs):
@@ -359,7 +372,12 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
         spec.setdefault("size", [1400, 780])
         query_name = qitems[0].get("name") or (page_name + "查询1")
         live = qrefs if len(qrefs) > 1 else qrefs[0]
-        page_raw = build.build_page(spec, query_name, column_types, bihome, live=live)
+        old_date_filter = build.DATE_FILTER
+        build.DATE_FILTER = (13, 13, 91, True)   # Date (factory 11.0 shape)
+        try:
+            page_raw = build.build_page(spec, query_name, column_types, bihome, live=live)
+        finally:
+            build.DATE_FILTER = old_date_filter
         page = _parse(page_raw)
         props = G.get(page, "props")
         if props is not None and props[0] == "info":
@@ -474,5 +492,5 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
         }
     finally:
         (build.TPL_DIR, build.PARAM_DONOR_PAGE, build.COMBO_DONOR_PAGE,
-         build.TAB_DONOR, filterbar.TPL_DIR) = saved
+         build.TAB_DONOR, filterbar.TPL_DIR, build.TABLE_PAGED_DEFAULT) = saved
         G.set_version_profile(prev_profile)

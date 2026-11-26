@@ -66,6 +66,17 @@
 **ListParam（39 / 14 页）**：与 Combo 同构，但带 `attrs`（**与 FilterList 同一份 ListAttrs**），无 `ignoreNull/isDropAdaptive`。
 → **ListParam = 已提交型参数**（选完要按查询），ComboParam = 即时下拉。`title` 24 个：`车间`6、`产线`4、`机型`3、`模具大类`3。
 
+**补充：11.0 资源导出里的多选列表参数（不计入上面的 95 模板统计）**
+
+- 共享数据集样本：`下拉列表参数_控件与下拉参数_控件的区别 (1).jar`（SHA-256 `058D1CF438EDDB89975253F1AB9FA2D28828381C4ECF6788C750DCB13196CF29`）。
+  - 单选 `ComboParamModel`、多选 `ListParamModel` 和被过滤 `PivotElem` 的 `src` 都是同一个 Query-16897（`当月FTT`）。
+  - 图表 `filter`：单选 `op=1, b='?{年份_下拉参数_控件}'`；多选 `op=9, b=['?{年份_下拉列表参数_控件}']`；页面 `params=[]`。
+  - 即：**控件名就是过滤参数名**，候选来自共享查询，页面层 filter 负责过滤；不需要为筛选建字典查询。
+- 查询层样本：`报告页面/工厂已有页面导出/资源导出/工艺管理中心.jar`，页面 `工装管理/模具管理/寿命管理`。
+  - `ListParamModel`（`workshop_name`/`model_code`）带 `attrs{single:false, isShowSelectAll:true, isSelectAll:false}`；查询 ParamInfo `multi=true`，SQL 用 `<model_code> and t.model_code IN ?{model_code} </model_code>`。
+  - 这是把条件下推到 SQL 的备选写法；当控件与图/表共享数据集时，优先用上面的页面 filter 方式。
+- `ComboParamModel` 是单选，不能承担多选/全选。
+
 **TextParam（57 / 25 页）**
 
 | 字段 | 分布 | 说明 |
@@ -74,6 +85,10 @@
 | `dateLevel` / `fInput` | day:46/month:10/year:1；Date:29/Double:7/Integer:6/Long:6/Float:2 | 与 dtype 配套 |
 | `showTitle`/`isMultiLine`/`definedPlaceHolder` | 50/7；False:53/True:4；False:37/True:20 | 20 个用 `placeholder`：`请输入...`13、`最小值`4、`最大值`2 |
 | `def1`/`val`/`titlePType`/`title` | None:33/DateValue:24；40:6、5:6、None:6、`2026-08-01`×3、0.8；-5:53、-7:4；50 个有 title | `日期`8、`开始日期`、`目标值` |
+
+**控件类型由 `dtype` + `fInput.type` 决定（11.0.6b 实测）**：`2`=字符串（`TextInput`，无 `fInput.type`）、`12`=时间戳（`DateInput type=12`）、`13`=日期（`DateInput type=13`，带 `def1`）、`14`=时间（`DateInput type=14`）。工厂日期参数（如 `送检日期开始日`、`工位历史_最小时间`）都是 `dtype=13`，且元素名直接写进 `?{…}`，页面 `params` 不建同名 ParamInfo。详见 [../10-文本参数控件类型.md](../10-文本参数控件类型.md)。
+
+日期参数绑定的查询输出列必须是 `date`/`timestamp` 类型：`cast(substr(measure_time,1,10) as date) as 检测日期`、`cast(substr(measure_time,1,16) as datetime) as 检测时间`，`columns` 写 `type:"date"/"timestamp"`；不要用 `substr` 直接输出字符串。日期 filter 的 `Condition` 用 `type=13/dtype=13/db_type=91`（时间戳才是 `12/12/93`）。
 
 ## 6. `?{NAME}`：参数与过滤的真正连接
 
@@ -142,3 +157,5 @@
 ]
 ```
 `col` 必须是**查询输出列名**；`filterlist` 的 attrs 生成器已内置，与工厂 56/56 常量一致，不用改。
+
+**用户 2026-11-26 标准**：筛选控件默认 240×36；查询/提交按钮默认 100×36，自动贴最后一个筛选控件右侧（放不下时移到其下方）；表/图使用组件自带标题；表格文字（`fmts.dFormatArray[].alignAndWrap=5`）和标题居中；表格默认分页；图例不显示标题；`tabs` 默认 `dir=0/tabStyle=0/left=0/top=0`（顶部左侧）。

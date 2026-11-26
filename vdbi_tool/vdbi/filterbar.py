@@ -62,6 +62,9 @@ def _place(node, spec):
 
 def make_filter(kind: str, spec: dict, qref):
     """Build one filter-bar control bound to ``qref`` / ``spec['col']``."""
+    from .build import FILTER_DEFAULT_SIZE, _with_default_size
+
+    spec = _with_default_size(spec, FILTER_DEFAULT_SIZE)
     node = load(kind)
     model = _place(node, spec)
     G.set_(model, "name", G.S(spec["name"]))
@@ -78,6 +81,9 @@ def make_filter(kind: str, spec: dict, qref):
 
 def make_commit(spec: dict):
     """Build the 查询 button of a filter bar (``commitType == 2``)."""
+    from .build import BUTTON_DEFAULT_SIZE, _with_default_size
+
+    spec = _with_default_size(spec, BUTTON_DEFAULT_SIZE)
     node = load("commit")
     model = _place(node, spec)
     label = spec.get("label", "查 询")

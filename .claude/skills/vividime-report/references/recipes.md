@@ -45,6 +45,88 @@
 ```
 页面打开时产品会弹「参数」对话框，填完点确定即按参数过滤。参数值为空 → 对应块消失。
 
+## 2.1 筛选控件与图/表共享数据集（11.0，推荐）
+
+> 适用：下拉/多选控件和它过滤的图/表能用同一个查询取数。不要为筛选单独建字典查询。
+
+```jsonc
+"data": {
+  "mode": "live", "name": "趋势查询X", "folder": "质量数据", …,
+  "sql": "select `检测日期`, `工序号`, `机型号`, `模具号`, `被测参数名称`, `测量值` from … where 1=1"
+},
+"elements": [
+  {"kind":"list","name":"工序","query":0,"col":"工序号","label":"工序号",
+   "multi":true,"show_select_all":true,"page_param":false,"pos":[16,60],"size":[240,34]},
+  {"kind":"combo","name":"参数","query":0,"col":"被测参数名称","label":"被测参数名称",
+   "page_param":false,"default_first":true,"pos":[270,60],"size":[240,34]},
+  {"kind":"chart","name":"趋势图","query":0,"x":["检测日期"],
+   "y":[{"col":"测量值","color":"#2E75B6"}],
+   "filters":[
+     {"col":"工序号","op":"in","param":"工序"},
+     {"col":"被测参数名称","op":"eq","param":"参数"}
+   ]}
+]
+```
+
+- 控件 `query`/`pqinfo.src` 与图/表 `qinfos.src` 相同；`col` 是查询输出列。
+- 控件 `page_param:false`，不生成 ParamInfo；filter 的 `param` 写控件元素名。
+- 多选 `op:"in"`（生成器写 `op=9`、`b=['?{控件名}']`）；单选 `op:"eq"`。
+- 不写 SQL `<NAME>…</NAME>`，不建字典查询。详见 [filter-controls.md](filter-controls.md)。
+
+## 2.2 11.0 紧凑详情页 + 级联筛选（用户优化样板）
+
+> 证据：`C:\Users\yingwi\Desktop\铸造二-尺寸超差TopN.jar`（2026-11-26 用户手工优化，11.0.6b）。
+> 与生成器旧版差异：删掉了页面标题/副标题/段标题，改用表/图自带标题；顶部控件放大并上移到 y=15；明细表分页；机型/模具级联。
+
+版式（画布 1600 宽；新页面按 1920 重排，比例照搬）：
+
+| 元素 | pos / size | 关键设置 |
+| --- | --- | --- |
+| 起始日期 / 结束日期 | `[20,15] 240×36`、`[276,15] 240×36` | `elem_dtype:13` 日期选择器 |
+| 工序下拉 / 机型下拉 / 模具下拉 | `[532,15] 240×36`、`[788,15] 240×36`、`[1044,15] 240×36` | list 多选，`select_all:true` |
+| 查询按钮 | 自动贴最后一个筛选控件右侧 → `[1300,15] 100×36` | `commitType=2` |
+| 缸体明细表 | `[20,61] 1560×304` | `title:"缸体（FD01） · 超差明细"`、`paged:true`、`col_width:130` |
+| 缸体 TOP 图 | `[20,377] 1560×323` | `title:"缸体 超差量 TOP20"` |
+| 缸盖明细表 | `[20,712] 1560×318` | 同上，FD02 |
+| 缸盖 TOP 图 | `[20,1040] 1560×320` | 同上 |
+
+```jsonc
+// 级联：机型的候选只保留已选工序；模具再叠机型号
+{"kind":"list","name":"机型下拉","query":0,"col":"机型号","label":"机型号",
+ "multi":true,"show_select_all":true,"select_all":true,"page_param":false,
+ "filters":[{"col":"工序号","op":"in","param":"工序下拉"}],
+ "pos":[788,15],"size":[240,36]},
+{"kind":"list","name":"模具下拉","query":0,"col":"模具号","label":"模具号",
+ "multi":true,"show_select_all":true,"select_all":true,"page_param":false,
+ "filters":[{"col":"工序号","op":"in","param":"工序下拉"},
+            {"col":"机型号","op":"in","param":"机型下拉"}],
+ "pos":[1044,15],"size":[240,36]}
+
+// 查询按钮：省略 pos/size 时默认 100×36，自动贴最后一个筛选控件右侧；
+// 右侧放不下时自动换到该控件下方
+"commit":{"name":"查询按钮","label":"查 询"}
+// 明细表：标题在组件上，分页条，列宽 130
+{"kind":"table","name":"缸体明细表","query":0,
+ "title":"缸体（FD01） · 超差明细","paged":true,"col_width":130,
+ "pos":[20,61],"size":[1560,304],"cols":["检测时间","工序号","机型号","模具号","铸造编号","被测参数名称","名义值","上限","下限","测量值","偏差","超差量"]}
+
+// TOP 柱图：标题可见；颜色同时写进 cpattern（生成器已处理）
+{"kind":"chart","chart":"bar","name":"缸体TOP图","query":1,
+ "title":"缸体 超差量 TOP20","x":["铸造编号"],
+ "y":[{"col":"超差量","color":"#357ABD"}],
+ "pos":[20,377],"size":[1560,323],
+ "filters":[{"col":"检测日期","op":"ge","param":"STIME"}, …]}
+```
+
+要点：
+- **标准尺寸**：所有筛选控件 240×36；按钮 100×36，`pos` 省略时生成器会自动放在最后一个筛选控件右侧；右侧放不下时自动移到该控件下方。
+- **不再放 `页面标题`/`副标题`/段标题文本**；表/图的 `title` 就是段落标题，少 4 个元素、少一层纵向占位。
+- 表 `showTitle=true`（有 `title` 时生成器自动开），`paged=true`，`col_width=130`；`rtqinfo.aggregate` 与 `qinfos[0].aggregate` 同为 true。
+- 图 `xtitle.visible=true`；`rttitle` 用 `x/y` 列名（`铸造编号/超差量`），不要 donor 的旧列名。
+- 级联筛选只写控件 `model.filter`（不写 `filterMap0`）；`param` 是上游控件元素名。
+- 列表控件 `select_all:true` 打开即全选；若要用户自己选，改成 `false`。候选值/`totalRows` 是运行时状态，不要写进 spec。
+- 样板日期值是 `2026-11-01`（用户当时的状态）；**spec 的默认日期按业务数据范围填写**，不要照抄。
+
 ## 3. 多系列折线（按维度透视 + 每线配色）
 
 ```jsonc

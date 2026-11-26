@@ -30,13 +30,15 @@
   "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
   "sql": "select `id` as `序号`, … from vividime.some_table where 1=1 <DAY> and d = ?{DAY} </DAY>",
   "columns": [ {"name": "序号", "logical": "string"}, {"name": "电压", "logical": "number"} ],
-  "params": [ {"name": "DAY", "dtype": 2} ]   // 可选；dtype 用 2（字符串），别用 12
+  "params": [ {"name": "DAY", "dtype": 2} ]   // dtype 用 2（字符串），别用 12
 }
 ```
 
-- `columns[].type` 与 `logical` 均可声明类型（string、number、double、int、bool、date、timestamp）。日期在当前写端按时间戳编码。
+- `columns[].type` 与 `logical` 均可声明类型（string、number、double、int、bool、date、timestamp）。11.0 写端 `date` 编码为 dtype 13 / db_type 91，`timestamp` 为 12 / 93；日期过滤列必须是 `date`，SQL 用 `cast(... as date)`。
 - 多查询写在 `data.queries` 列表，每项含 `name/folder/sql/columns`，共用 `data.connection/connectionId`。元素的 `query: 0` 指向第一项。多查询使用 live 模式。
 - 参数化可选块：`<NAME> … ?{NAME} … </NAME>`，值为空时整块消失；块前要有 `where 1=1`。
+- 筛选控件与被过滤图/表**共享同一查询数据集**时，不要建字典查询、也不要写 SQL 参数：控件 `query` 指向该数据集，元素 `filters` 用控件名，见下方参数控件。
+- 需要把条件下推到 SQL 时，才用查询参数 `<NAME> … ?{NAME} … </NAME>`；多值参数查询 ParamInfo 写 `multi:true`。
 - 服务端会给参数值**自动加引号**，SQL 里不要再包引号。
 - 多系列图：用 `case when` 透视成多列，而不是靠 `series`。
 
@@ -45,7 +47,7 @@
 | 字段 | 说明 |
 |---|---|
 | `kind` | `text` / `table` / `chart` / `filterlist` / `date` / `list` / `combo` / `textparam` / `barfilter` / `barcommit` |
-| `name` | 页面内唯一；**不能与查询参数同名** |
+| `name` | 页面内唯一；10.2 页面 ParamInfo 模式下不能与查询参数同名；11.0 用控件名直接引用 `?{控件名}` 时（日期/共享数据集筛选），控件名就是占位符名，不建同名页面 ParamInfo |
 | `pos`, `size` | `[x, y]`, `[w, h]` |
 | `title` | 控件/图表标题 |
 
@@ -57,11 +59,12 @@
 
 ### table
 ```jsonc
-{"kind":"table","name":"明细表","pos":[16,104],"size":[1330,700],
+{"kind":"table","name":"明细表","title":"缸体（FD01） · 超差明细",
+ "pos":[16,104],"size":[1330,700],
  "cols":["序号","生产线"],   // 必须是查询输出列名，按列表顺序展示
- "col_width":110, "line_num":false}
+ "col_width":130, "paged":true, "rows_per_page":100, "line_num":false}
 ```
-也接受 `columns:[{"col":"序号"},{"name":"生产线"}]` 或 `columns:"all"`。统一列宽用 `col_width`。当前模板为滚动表，逐列 width、paged 和 fit_width 不提供可配置行为。
+也接受 `columns:[{"col":"序号"},{"name":"生产线"}]` 或 `columns:"all"`。`title` 会打开表头（`showTitle=true`）；`build11` 的 `paged` 默认 `true`（分页条，工厂 84/95），10.2 `build` 默认 `false`；显式 `paged:false` 才用单表滚动。`pageScrollType=0` + `fitWidth=false` 保留横向滚动。生成器把 `fmts.dFormatArray[].alignAndWrap` 统一写 `5`（内容/表头/标题居中）。
 
 ### chart
 ```jsonc
@@ -71,7 +74,9 @@
  "tip": "可选：悬停文案"}
 ```
 - `chart`：`line` / `bar` / `stack_bar` / `area` / `pie`。组合图使用 `chart:"bar"` 加 `series:[{"col":"产能","type":"bar"},{"col":"需求","type":"line"}]`，见 P111 样例。
-- 每条 `y` 都给 `color`（不写会全部同色）。
+- 每条 `y` 都给 `color`（不写会全部同色）。生成器同时写 `DefColorGuide.color` 和 `cpattern.color/rtcolor`，避免两套颜色槽不一致。
+- 有 `title` 时生成器打开 `cinfo.xtitle.visible`，并写 `rttitle` = `x/y` 列名（如 `铸造编号/超差量`）；`rttitle` 也可在 spec 里显式覆盖。没有 `title` 时标题隐藏。
+- 图例默认不显示标题（`LegendsOpt` 不写 `title` 字段）；图例本身仍可见。
 - x 轴分类 >12 且标签 >4 字符会被截断（`2025-12` → `26-…`）；用 `%y%m`、`%H:%i` 这类短标签。
 
 **组合图（vividime 11.0，`build11`）**
@@ -95,38 +100,64 @@
 {"kind":"barcommit","name":"查询","label":"查 询","pos":[778,60],"size":[88,34]}
 ```
 - `col` = **查询输出列名**（不是基表列名）。
+- **标准尺寸**：筛选控件默认 240×36；查询按钮默认 100×36。按钮不写 `pos` 时生成器自动放在最后一个筛选控件右侧（间距 16），右侧超出画布就移到该控件下方。
 - `filterlist` 的 attrs 固定：`drop/ignoreNull/isShowSelectAll/submit=true, single=false, dropRow=10`。
 - `barcommit` 会写 `commitType=2`（提交）；页面级自动写 `filterArea=1 / hasFilterArea=false / commitType=-1`。
 
 ### 参数控件（`params` 非空时用）
 ```jsonc
-{"kind":"combo","name":"产线参数","label":"铸造产线","param":"LINE","col":"生产线",
- "pos":[16,60],"size":[240,34],"default_first":true}
-{"kind":"list","name":"类型参数","param":"TYPE","col":"检测类型","values":["砂型分析"], …}
+// 推荐：筛选控件与被过滤图/表共用 query 0，不建字典查询、不写 SQL 参数
+{"kind":"list","name":"产线","query":0,"col":"生产线","label":"产线",
+ "multi":true,"show_select_all":true,"select_all":true,"page_param":false,
+ "pos":[16,60],"size":[240,34]}          // 多选，带全选，默认全选
+{"kind":"combo","name":"类型","query":0,"col":"检测类型","label":"检测类型",
+ "page_param":false,"default_first":true,
+ "pos":[16,100],"size":[240,34]}         // 单选，默认第一项
+// 级联：候选只保留上游控件当前值
+{"kind":"list","name":"机型","query":0,"col":"机型号","label":"机型号",
+ "multi":true,"select_all":true,"page_param":false,
+ "filters":[{"col":"工序号","op":"in","param":"产线"}],
+ "pos":[16,140],"size":[240,34]}
 {"kind":"textparam","name":"日期选择","param":"DAY","pos":[300,60],"size":[180,34],
  "value":"today"}
+// 日期选择器（推荐直接引用元素名，不建页面 ParamInfo）：
+// {"kind":"textparam","name":"STIME","label":"起始日期","value":"2025-01-01",
+//  "elem_dtype":13,"page_param":false,"pos":[300,60],"size":[180,34]}
+// 图/表上 filter：{"col":"检测日期","op":"ge","param":"STIME"}
+// 普通文本框仍是 {"kind":"textparam", … ,"finput":0}
+// 图/表上用控件名过滤
+{"kind":"chart","name":"图","query":0, …,
+ "filters":[{"col":"产线","op":"in","param":"产线"},
+            {"col":"检测类型","op":"eq","param":"类型"}]}
 ```
 - 模板来自样例 jar 的默认样式（`vdbi/templates/param_*.bin`），只改 name/title/pos/size/src/列名/值。
-- `default_first`：`defValAttrs.defalutSel=true` 且 `allowNull=false`，取候选第一项。
-- `values`：固定候选列表（优先于查询列候选）；`value`/`default` 同时作为页面参数默认值。
-- `keep_options:true`：`value` 只写页面参数默认值，不用它覆盖下拉候选；候选仍来自 `pqinfo` 绑定的查询列（查询须把默认值排在第一行）。
+- `textparam` 的控件类型由 `elem_dtype`/`finput` 决定：`elem_dtype:13` = 日期选择器（`TextParamModel.dtype=13` + `DateInput.type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框（dtype=2，删 `fInput/def1/dateLevel`）。详见 [../../../../kb/10-文本参数控件类型.md](../../../../kb/10-文本参数控件类型.md)。日期控件绑定的输出列必须声明 `type:"date"`，SQL 用 `cast(... as date)`，不要输出 `substr` 字符串。
+- `combo` = `ComboParamModel` **单选**；`list` = `ListParamModel` **多选**（`attrs.single=false`）。
+- **共享数据集模式（推荐）**：控件 `query`/`pqinfo.src` 与被过滤图/表的 `qinfos.src` 相同；`col` 写该查询的输出列；控件加 `page_param:false`；图/表 `filters[].param` 写控件元素名。单选用 `op:"eq"`，多选用 `op:"in"`（生成器写 `op=9`、`b=['?{控件名}']`）。详见 [filter-controls.md](filter-controls.md)。
+- 这样产品会从同一个数据集取候选值，并在页面层过滤，不需要字典查询，也不担心先加载全量数据。
+- `show_select_all`（默认 true）：`attrs.isShowSelectAll`，显示「全选」；`select_all`：默认全选态（`attrs.isSelectAll=true`，打开即全部候选项选中；一般留空/`false` 即不过滤）。
+- 控件也可以带 `filters:[{col,op,param}]` 做级联候选：条件写进控件的 `model.filter`（不写 `filterMap0`），`param` 是上游控件元素名。
+- `combo` 的 donor「空」占位候选会被清掉（`selectList=[]`、`allowNull=false`），默认取 `pqinfo` 第一项；`default_first:false` 可关闭默认选中。
+- `values`：固定候选列表；`value`/`default` 作为页面参数默认值（仅 `page_param` 不为 false 时）。
+- `keep_options:true`：`value` 只写页面参数默认值，不用它覆盖候选；候选仍来自 `pqinfo`。
+- 需要把过滤下推到 SQL 时才用 `<NAME> … ?{NAME} … </NAME>` + 查询 `params[].multi`。
 
 ### 页签内按钮（`kind:"commit"`）
 ```jsonc
 {"kind":"commit","name":"查询_页签","label":"查询","commit_type":2,
- "params":["neiwai3","gzcs3"],"pos":[1252,60],"size":[80,34]}
+ "params":["neiwai3","gzcs3"],"pos":[1252,60],"size":[100,36]}
 {"kind":"commit","name":"导出_页签","label":"导出","commit_type":5,
- "targets":["参数范围表_页签"],"pos":[1340,60],"size":[80,34]}
+ "targets":["参数范围表_页签"],"pos":[1364,60],"size":[100,36]}
 ```
 - `commit_type=2`：查询/刷新，`selectedOptions` = 列出的页面参数 `name→UID`；不写 `params` 表示全部参数。
 - `commit_type=5`：导出，`selectedOptions` = 目标元素模型 UUID→元素名；`targets` 必须在按钮之前已创建。
-- 按钮可作为普通元素放进页签分组，实现每个页签独立的查询/导出。
+- 按钮可作为普通元素放进页签分组，实现每个页签独立的查询/导出；默认尺寸 100×36。
 
 ## 其他页面级开关（`filter_bar` 之外）
 
 | 键 | 效果 |
 |---|---|
-| `tabs: [{label:"一线", elements:["趋势图","明细表"]}]` | 页签按名称引用顶层元素，CLI 生成 TabElem 与分组容器（见 P111） |
+| `tabs: [{label:"一线", elements:["趋势图","明细表"]}]` | 页签按名称引用顶层元素，CLI 生成 TabElem 与分组容器（见 P111）；默认 `dir=0`/`tabStyle=0`/`left=0`/`top=0`（标签顶部左侧），可用 `tab_dir`/`tab_style` 覆盖 |
 | `size` | 设置画布宽高 |
 
 ## 生成物

@@ -341,6 +341,57 @@ def _clear_donor_filters(model):
         G.set_(model, "filterMap0", G.MAP_STD([]))
 
 
+#: standard control sizes (user 2026-11-26)
+FILTER_DEFAULT_SIZE = (240, 36)
+BUTTON_DEFAULT_SIZE = (100, 36)
+FILTER_KINDS = {"list", "combo", "textparam", "date", "filterlist", "tree", "barfilter"}
+BUTTON_KINDS = {"commit", "barcommit"}
+
+
+def _with_default_size(spec, size):
+    """Return a shallow copy with ``size`` filled in when the spec omits it."""
+    if spec.get("size"):
+        return spec
+    out = dict(spec)
+    out["size"] = list(size)
+    return out
+
+
+def _anchor_model(models, names=None):
+    """Last filter control model, in page/spec order."""
+    if names is None:
+        names = list(models)
+    for name in reversed(names):
+        model = models.get(name)
+        if model is None:
+            continue
+        # the model class is the only reliable marker here; kind lives on spec
+        if G.get(model, "pos") is not None and G.get(model, "size") is not None:
+            return model
+    return None
+
+
+def _auto_button_spec(spec, anchor, page_width):
+    """Place a button to the right of ``anchor``; wrap below when it overflows."""
+    spec = _with_default_size(spec, BUTTON_DEFAULT_SIZE)
+    if spec.get("pos") or anchor is None:
+        return spec
+    ax, ay = G.val(G.get(anchor, "pos")) or (20, 15)
+    aw, ah = G.val(G.get(anchor, "size")) or FILTER_DEFAULT_SIZE
+    bw, bh = spec["size"]
+    gap = 16
+    margin = 16
+    x = ax + aw + gap
+    if x + bw > page_width - margin:
+        x = ax
+        y = ay + ah + 8
+    else:
+        y = ay
+    out = dict(spec)
+    out["pos"] = [x, y]
+    return out
+
+
 #: element-filter operator codes (g5.db.filter.Condition.op)
 FILTER_OPS = {
     "eq": 1, "in": 9, "gt": 2, "ge": 3, "lt": 4, "le": 5,
@@ -348,12 +399,22 @@ FILTER_OPS = {
 }
 
 
+#: element-filter defaults for a ``date`` output column.
+#: 10.2 uses a timestamp-style condition (12/12/93); the 11.0 builder
+#: overrides this with the factory's date shape (13/13/91).
+DATE_FILTER = (12, 12, 93, True)
+
+
 def _filter_cond(item, column_types):
     col = item["col"]
     logical = column_types.get(col, "string")
     if logical == "number":
         defaults = (5, 10, 3, False)
-    elif logical in ("date", "timestamp"):
+    elif logical == "date":
+        # 11.0 factory date filters use type/dtype 13 + db_type 91
+        # (``Date``).  build11 overrides DATE_FILTER; 10.2 keeps 12/93.
+        defaults = DATE_FILTER
+    elif logical == "timestamp":
         defaults = (12, 12, 93, True)
     else:
         defaults = (2, 2, 12, True)
@@ -364,7 +425,7 @@ def _filter_cond(item, column_types):
     a = G.INFO(8, [
         ("dtype", G.BY(dtype)), ("db_type", G.I(db_type)),
         ("name", G.S(col)), ("stype", G.BY(0)), ("frags", G.BY(-1)),
-        ("dim", G.B(dim)), ("showType", G.BY(0)),
+        ("dim", G.B(dim)), ("view", G.S(col)), ("showType", G.BY(0)),
         ("isAdvance", G.B(False)), ("dlvl", G.BY(0)),
     ])
     param = item.get("param")
@@ -379,6 +440,15 @@ def _filter_cond(item, column_types):
     ])
 
 
+def _filter_tree(items, column_types):
+    """Build the AND tree for a list of simple filter specs."""
+    conds = [_filter_cond(item, column_types) for item in items]
+    tree = conds[-1]
+    for cond in reversed(conds[:-1]):
+        tree = G.INFO(20, [("left", cond), ("right", tree)])
+    return tree
+
+
 def _apply_element_filters(model, spec, column_types, qref):
     """Write simple editor filters onto a chart/table model.
 
@@ -390,10 +460,7 @@ def _apply_element_filters(model, spec, column_types, qref):
     items = spec.get("filters") or []
     if not items or model is None or model[0] != "info":
         return
-    conds = [_filter_cond(item, column_types) for item in items]
-    tree = conds[-1]
-    for cond in reversed(conds[:-1]):
-        tree = G.INFO(20, [("left", cond), ("right", tree)])
+    tree = _filter_tree(items, column_types)
     G.set_(model, "filter", tree)
     G.set_(model, "filterMap0", ("map16", [
         ("_M^K_", G.ARR([deep(qref)])),
@@ -479,7 +546,10 @@ def _fix_mopt(ycol, mtype, bihome=DEFAULT_BIHOME):
     if isinstance(mopt, tuple) and mopt[0] == "info" and mopt[1] == want:
         return
     donor = _mopt_donor(mtype, bihome)
-    G.set_(ycol, "mopt", donor if donor is not None else G.INFO(want, []))
+    # ``_mopt_donor`` is cached: assigning it directly would make every measure
+    # of every chart share one mutable option node, so the last chart's tooltip
+    # (and total/format edits) would overwrite all the others.
+    G.set_(ycol, "mopt", deep(donor) if donor is not None else G.INFO(want, []))
 
 
 #: a demo page that carries both a TabElem (``tab1``) and a GroupContainerElem
@@ -531,15 +601,27 @@ def _paint(ycol, mtype: int, color=None, bihome=DEFAULT_BIHOME):
     _fix_mopt(ycol, mtype, bihome)
     if color is None:
         return
+    argb_color = argb(color)
     info = G.get(ycol, "color")
     if not info or info[0] != "info":
-        G.set_(ycol, "color", G.INFO(I_COLOR_INFO, [("color", G.INFO(I_COLOR_GUIDE, [("color", G.I(argb(color)))]))]))
+        G.set_(ycol, "color", G.INFO(I_COLOR_INFO, [("color", G.INFO(I_COLOR_GUIDE, [("color", G.I(argb_color))]))]))
         return
     guide = G.get(info, "color")
     if guide is None or guide[0] != "info":
-        G.set_(info, "color", G.INFO(I_COLOR_GUIDE, [("color", G.I(argb(color)))]))
-    else:
-        G.set_(guide, "color", G.I(argb(color)))
+        G.set_(info, "color", G.INFO(I_COLOR_GUIDE, [("color", G.I(argb_color))]))
+        return
+    # The 11.0 designer stores the effective mark colour in
+    # ``DefColorGuide.cpattern.color`` (and ``rtcolor``); the direct
+    # ``DefColorGuide.color`` field is a second slot that the UI may leave
+    # behind.  Keep both in sync so the rendered colour is unambiguous.
+    if G.get(guide, "color") is not None:
+        G.set_(guide, "color", G.I(argb_color))
+    cpattern = G.get(guide, "cpattern")
+    if cpattern is not None and cpattern[0] == "info":
+        if G.get(cpattern, "color") is not None:
+            G.set_(cpattern, "color", G.I(argb_color))
+        if G.get(cpattern, "rtcolor") is not None:
+            G.set_(cpattern, "rtcolor", G.I(argb_color))
 
 
 def _tip_format(spec):
@@ -555,6 +637,61 @@ def _tip_format(spec):
     return "\n".join(lines)
 
 
+#: g5.meta.t.impl.* -> the aggregate prefix the server uses in a total alias
+_TOTAL_PREFIX = {
+    "sum": "Sum", "count": "Count", "dcount": "Count",
+    "avg": "Avg", "max": "Max", "min": "Min", "none": "",
+}
+
+
+def _clean_measure_display(measure_col, measure_agg, y):
+    """Rebind a cloned measure's display-only column references.
+
+    Every measure template in ``bihome11`` comes from a real factory page, so
+    it still carries that page's ``text.cols`` (data-label column) and
+    ``topt.keys`` (total-label aggregates) — e.g. the vertical-bar donor's
+    ``pass_rate``.  Those names are not necessarily output by the new query;
+    the server adds them to the generated SQL around the query's ``SUB_QRY``
+    and Doris then fails with ``Unknown column 'pass_rate' in 'table list'``.
+    A factory measure normally has an empty ``text.cols`` and only its own
+    column in ``topt.keys``, so rebuild both slots from *this* measure.
+    """
+    text = G.get(y, "text")
+    if text is not None:
+        # "282/338" of the factory measures carry no separate label column;
+        # the mark's ``showValues`` still renders the measure.
+        G.set_(text, "cols", G.ARR([]))
+
+    topt = G.get(y, "topt")
+    if topt is not None:
+        prefix = _TOTAL_PREFIX.get(measure_agg or "sum", "Sum")
+        key = (prefix + "_" + measure_col) if prefix else measure_col
+        G.set_(topt, "keys", G.ARR([G.S(key)]))
+        formats = G.get(topt, "formats")
+        if formats is not None and formats[0] == "arr" and formats[1]:
+            fmt = deep(formats[1][0])
+            numfmt = G.get(fmt, "format")
+            if numfmt is not None and numfmt[0] == "info":
+                # the donor's pattern was built for its own rate column; a
+                # generic number pattern covers counts and percentage values.
+                G.set_(numfmt, "pattern", G.S("#,##0.###"))
+                # richPattern embeds donor column metadata (colName/refNames)
+                G.remove(numfmt, "richPattern")
+            G.set_(topt, "formats", G.ARR([fmt]))
+        else:
+            G.set_(topt, "formats", G.ARR([]))
+
+    # the mark donor (bar/line/pie template) also has total-label keys for its
+    # own columns; the total row is display-only, so drop the stale bindings.
+    mopt = G.get(y, "mopt")
+    total = G.get(mopt, "totalOpt") if mopt is not None else None
+    if total is not None and total[0] == "info":
+        if G.get(total, "keys") is not None:
+            G.set_(total, "keys", G.ARR([]))
+        if G.get(total, "formats") is not None:
+            G.set_(total, "formats", G.ARR([]))
+
+
 def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     mtype = MTYPE[spec.get("chart", "bar")]
     node = load_element("chart", bihome, mtype)
@@ -562,11 +699,10 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     _clear_donor_filters(model)
     _apply_element_filters(model, spec, column_types, qref)
     cinfo = G.get(model, "cinfo")
-    xtitle = G.get(cinfo, "xtitle") if cinfo else None
-    if spec.get("title") and xtitle is not None:
-        G.set_(xtitle, "title", G.S(spec["title"]))
-    elif not spec.get("title") and xtitle is not None:
-        G.set_(xtitle, "title", G.S(""))
+    if spec.get("title"):
+        set_chart_title(model, spec["title"], _chart_rttitle(spec))
+    else:
+        set_chart_title(model, "", None, visible=False)
     if spec.get("title") and G.get(model, "title") is not None:
         G.set_(model, "title", G.S(spec["title"]))
 
@@ -613,6 +749,7 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         # multi-series chart paints all lines in one colour unless the spec names
         # one (y[].color).  Same helper the combo-chart path uses.
         _paint(y, mtype, measure.get("color"), bihome)
+        _clean_measure_display(measure["col"], measure.get("agg", "sum"), y)
         # the cloned mark still carries the donor page's tooltip text
         # ("产品种类:{col['产品种类']}"); point it at *this* chart's columns.
         mopt = G.get(y, "mopt")
@@ -629,6 +766,9 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         legends_opt = G.get(cinfo, "legends")
         if legends_opt is not None:
             G.set_(legends_opt, "visible", G.B(True))
+            # standard: do not paint a legend title/caption
+            if G.get(legends_opt, "title") is not None:
+                G.remove(legends_opt, "title")
         for pair in G.get(cinfo, "legend") or []:
             opt = G.get(pair, "opt")
             if opt is not None:
@@ -687,12 +827,26 @@ def make_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     return node
 
 
-def set_chart_title(model, text: str):
-    """Write the chart caption.
+def _chart_rttitle(spec):
+    """The chart's runtime title: ``x/y`` column names (e.g. 铸造编号/超差量)."""
+    if spec.get("rttitle"):
+        return str(spec["rttitle"])
+    labels = [str(v) for v in (spec.get("x") or [])]
+    for measure in spec.get("y") or []:
+        if isinstance(measure, dict):
+            labels.append(str(measure.get("label") or measure.get("col")))
+        else:
+            labels.append(str(measure))
+    return "/".join(v for v in labels if v)
 
-    Factory combination charts carry the visible caption in ``cinfo.xtitle``
-    (``isX=True`` but rendered as the chart title); a few pages also have a
-    ``cinfo.ytitle`` object.  Set every title slot present on the donor.
+
+def set_chart_title(model, text: str, rttitle=None, visible=True):
+    """Write the chart caption and its runtime title.
+
+    Factory charts carry the visible caption in ``cinfo.xtitle`` (``isX=True``
+    but rendered as the chart title); a few pages also have a ``cinfo.ytitle``
+    object.  ``rttitle`` is the runtime text (usually ``x/y`` names) and must
+    not keep the donor page's columns.
     """
     cinfo = G.get(model, "cinfo")
     if cinfo is None:
@@ -703,9 +857,9 @@ def set_chart_title(model, text: str):
             continue
         G.set_(target, "title", G.S(text))
         if G.get(target, "rttitle") is not None:
-            G.set_(target, "rttitle", G.S(text))
+            G.set_(target, "rttitle", G.S(rttitle if rttitle is not None else text))
         if G.get(target, "visible") is not None:
-            G.set_(target, "visible", G.B(True))
+            G.set_(target, "visible", G.B(bool(visible)))
 
 
 _THIN_LINE_CACHE = {}
@@ -734,7 +888,9 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     if G.get(model, "script") is not None:
         G.set_(model, "script", G.S(""))
     if spec.get("title"):
-        set_chart_title(model, spec["title"])
+        set_chart_title(model, spec["title"], _chart_rttitle(spec))
+    else:
+        set_chart_title(model, "", None, visible=False)
 
     qi = G.get(G.get(model, "qinfos"), "x") if False else G.get(model, "qinfos")[1][0]
     G.set_(qi, "src", deep(qref))
@@ -812,6 +968,7 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         topt = G.get(mark, "topt")
         if topt is not None and G.get(topt, "visible") is not None:
             G.set_(topt, "visible", G.B(False))
+        _clean_measure_display(item["col"], item.get("agg", "sum"), mark)
         if spec.get("no_zero"):
             sopt = G.get(aopt, "sopt")
             if sopt is not None and G.get(sopt, "autoAxisContainZero") is not None:
@@ -864,6 +1021,11 @@ def make_combo_chart(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     return node
 
 
+#: 11.0 detail tables default to the page bar; 10.2 keeps the old scrolling
+#: table default.  ``build11`` overrides this to True.
+TABLE_PAGED_DEFAULT = False
+
+
 def make_table(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     node = load_element("table", bihome)
     model = _place(node, spec)
@@ -876,7 +1038,12 @@ def make_table(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     # should not, so hide it unless the spec asks for a title.
     if G.get(model, "showTitle") is not None:
         G.set_(model, "showTitle", G.B(bool(spec.get("title"))))
-    for key, value in (("paged", False), ("rowsPerPage", spec.get("rows_per_page", 100)),
+    # 11.0 factory detail tables use the page bar by default (84/95 tables
+    # are ``paged=true``).  A spec can opt into a single scrolling table with
+    # ``"paged": false``; ``pageScrollType=0`` + ``fitWidth=false`` still
+    # keeps the horizontal scroll.
+    for key, value in (("paged", bool(spec.get("paged", TABLE_PAGED_DEFAULT))),
+                       ("rowsPerPage", spec.get("rows_per_page", 100)),
                        ("colAutoWidth", spec.get("col_width", 100)), ("fitWidth", False),
                        ("pageScrollType", 0), ("isPageScroll", True)):
         if G.get(model, key) is not None:
@@ -888,6 +1055,20 @@ def make_table(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     qi = deep(qinfos[1][0])
     G.set_(qi, "src", deep(qref))
     G.set_(qi, "aggregate", G.B(True))
+    # ``rtqinfo`` is the table's second DBQInfo; the factory keeps its
+    # ``aggregate`` flag in sync with ``qinfos[0].aggregate``.
+    rtq = G.get(model, "rtqinfo")
+    if rtq is not None and rtq[0] == "info" and G.get(rtq, "aggregate") is not None:
+        G.set_(rtq, "aggregate", G.B(True))
+
+    # 11.0 standard: every table cell/header/title text is centred.
+    # ``alignAndWrap=5`` is the dominant factory value (593/8906) and the
+    # value used by the user-optimised TopN jar.
+    fmts = G.get(model, "fmts")
+    fmt_arr = (G.get(fmts, "dFormatArray") or ("arr", []))[1] if fmts else []
+    for fmt in fmt_arr:
+        if G.get(fmt, "alignAndWrap") is not None:
+            G.set_(fmt, "alignAndWrap", G.BY(5))
 
     cols = G.get(qi, "cols")
     proto = deep(cols[1][0]) if cols and cols[1] else None
@@ -986,12 +1167,13 @@ def INFO_PARAM_INFO(name, col=None, values=None, multi=False, dtype=2):
 
 
 def make_filter(spec, qref, column_types, bihome=DEFAULT_BIHOME):
-    """A list/date parameter bound to one column of ``qref``.
+    """A date/filter widget (``date``/``filterlist``) bound to one column of ``qref``.
 
     The product derives the option list (or the date range) from the bound
     query, so the only wiring needed is ``pqinfo``/``fqinfo`` → the query ref
     and the column name.
     """
+    spec = _with_default_size(spec, FILTER_DEFAULT_SIZE)
     kind = spec.get("filter") or spec.get("kind") or "list"
     node = load_page_element(os.path.join(bihome, PARAM_DONOR_PAGE), PARAM_DONOR[kind])
     model = _place_filter(node, spec)
@@ -1032,6 +1214,22 @@ def param_value(spec):
     return v
 
 
+def _only_placeholder_options(select_list):
+    """True when a donor combo's candidate list is empty or just the 「空」 placeholder."""
+    if select_list is None:
+        return True
+    vals = G.get(select_list, "vals")
+    items = vals[1] if vals is not None and vals[0] == "arr" else []
+    if not items:
+        return True
+    for item in items:
+        label = G.val(G.get(item, "lb"))
+        value = G.val(G.get(item, "val"))
+        if label not in (None, "空") and value not in (None, "空"):
+            return False
+    return True
+
+
 def make_param(spec, kind, qref, column_types):
     """A *parameter* control（列表参数 / 下拉参数 / 日期参数）。
 
@@ -1040,13 +1238,30 @@ def make_param(spec, kind, qref, column_types):
     can then be done once in the theme.  Only the bound column and the seeded
     values are rewritten.
     """
+    spec = _with_default_size(spec, FILTER_DEFAULT_SIZE)
+    if kind == "combo" and spec.get("multi"):
+        raise ValueError("%s: combo 是单选下拉参数；多选请用 kind:'list'" % spec.get("name"))
     tpl = {"list": "param_list.bin", "combo": "param_combo.bin",
            "date": "param_date.bin", "textparam": "param_date.bin"}[kind]
     node = G.parse(open(os.path.join(TPL_DIR, tpl), "rb").read())
     model = G.get(node, "model")
+    # 11.0 param donors (notably ``param_combo.bin``) still carry the donor
+    # page's ``filter`` (``?{车间}``).  Left in, the new page filters on a
+    # column that does not exist.  A real parameter control only publishes its
+    # value through the bound page parameter, so drop the donor filter.
+    _clear_donor_filters(model)
+    # Cascading filters: a param control may filter its own candidate query by
+    # upstream controls (机型 filtered by 工序, 模具 by 工序+机型).  Factory
+    # ListParam models store this in ``model.filter`` only (no filterMap0).
+    if spec.get("filters"):
+        G.set_(model, "filter", _filter_tree(spec["filters"], column_types))
     G.set_(model, "name", G.S(spec["name"]))
     if G.get(model, "title") is not None and spec.get("label"):
         G.set_(model, "title", G.S(spec["label"]))
+    if kind == "list" and spec.get("label"):
+        # the 11.0 list donor has no title field at all; add it so the control
+        # paints the same label as the combo/filter donors.
+        G.set_(model, "title", G.S(str(spec["label"])))
     _place_filter(node, spec)
     if kind == "textparam":
         # a TextParamModel has no pqinfo: its value lives in ``model.val``.
@@ -1087,13 +1302,40 @@ def make_param(spec, kind, qref, column_types):
     if holder is not None:
         G.set_(holder, "src", deep(qref))
         _rename_cols(holder, spec["col"], column_types.get(spec["col"], "string"))
-        gcol = G.get(holder, "value")
-        gcol = G.get(gcol, "col") if gcol is not None else None
-        if gcol is not None:
-            for key in ("view", "dlvl"):
-                if G.get(gcol, key) is not None:
-                    G.set_(gcol, key, G.S("") if key == "view" else G.SH(0))
+        if kind == "list" and G.get(holder, "label") is None:
+            # ListParamModel.pqinfo carries both ``value`` (stored) and
+            # ``label`` (displayed); the 11.0 donor only has ``value``.
+            value_col = G.get(holder, "value")
+            if value_col is not None:
+                G.set_(holder, "label", deep(value_col))
+        for ref_key in ("value", "label"):
+            gcol = G.get(holder, ref_key)
+            gcol = G.get(gcol, "col") if gcol is not None else None
+            if gcol is not None:
+                # Keep the display name on the bound column.  Clearing
+                # ``view`` (the old donor-cleanup) made the list/combo show
+                # blank candidates in the 11.0 designer.
+                if G.get(gcol, "view") is not None:
+                    G.set_(gcol, "view", G.S(spec["col"]))
+                if G.get(gcol, "dlvl") is not None:
+                    G.set_(gcol, "dlvl", G.SH(0))
         attrs = G.get(model, "attrs")
+        if kind == "list":
+            # 11.0 ``ListParamElem`` (下拉列表参数) is the *multi-select*
+            # parameter control.  The switches live in ``attrs`` (the same
+            # ``ListAttrs`` #133 shape as FilterListElem):
+            #   single=False      -> allow more than one value
+            #   isShowSelectAll   -> show the 全选 entry
+            #   isSelectAll       -> current "all selected" state; leave off
+            #                        unless the spec asks for it, otherwise the
+            #                        optional SQL block may never be dropped.
+            if attrs is None:
+                attrs = G.INFO(133, [])
+                G.set_(model, "attrs", attrs)
+            G.set_(attrs, "single", G.B(bool(spec.get("single", False))))
+            G.set_(attrs, "isShowSelectAll", G.B(bool(spec.get("show_select_all", True))))
+            G.set_(attrs, "isSelectAll", G.B(bool(spec.get("select_all", False))))
+            G.set_(attrs, "submit", G.B(True))
         vals = spec.get("values")
         # ``keep_options``: seed the page parameter default without replacing the
         # drop-down's candidate list, so the options still come from ``pqinfo``
@@ -1101,6 +1343,43 @@ def make_param(spec, kind, qref, column_types):
         # the control uses ``default_first`` to select it.
         if vals is None and spec.get("value") is not None and not spec.get("keep_options"):
             vals = [spec["value"]]
+        if kind == "list" and vals is None:
+            # The 11.0 list donor ships with the three demo lines selected.
+            # Without an explicit ``values`` seed the list must start empty so
+            # the query parameter is unset and the optional SQL block is
+            # dropped (= all data), instead of filtering on demo values.
+            sl = G.get(model, "selectList")
+            if sl is not None:
+                G.set_(sl, "vals", G.ARR([]))
+                G.set_(sl, "dtype", G.I(0))
+                G.set_(sl, "lbdtype", G.I(0))
+            # ``totalRows`` is the candidate count, not the selected count
+            # (factory ListParam: 4/5 candidates with 1 selected).  We cannot
+            # know it without running the dictionary query, so keep the donor
+            # value instead of writing 0 (0 is also the value the product's
+            # STORE-hint importer tends to drop).
+        if kind == "combo" and vals is None:
+            # 11.0 ``param_combo.bin`` ships ``selectList=[{lb:'空'}]`` and
+            # ``allowNull=true``.  Left alone, the dropdown offers 「空」 as a
+            # real option and the first candidate is not selected.  A live
+            # factory combo is normally ``selectList=[] + allowNull=false +
+            # defValAttrs.defalutSel=true`` (candidates come from pqinfo).
+            sl = G.get(model, "selectList")
+            if _only_placeholder_options(sl):
+                if sl is not None:
+                    G.set_(sl, "vals", G.ARR([]))
+                    G.set_(sl, "dtype", G.I(0))
+                    G.set_(sl, "lbdtype", G.I(0))
+                if G.get(model, "allowNull") is not None:
+                    G.set_(model, "allowNull", G.B(bool(spec.get("allow_null", False))))
+                if G.get(model, "ignoreNull") is not None:
+                    G.set_(model, "ignoreNull", G.B(True))
+                dv = G.get(model, "defValAttrs")
+                if dv is not None:
+                    default = spec.get("default_first")
+                    if default is None:
+                        default = True
+                    G.set_(dv, "defalutSel", G.B(bool(default)))
         if vals is not None:
             sl = G.get(model, "selectList")
             if sl is not None:
@@ -1126,9 +1405,17 @@ def make_param(spec, kind, qref, column_types):
                 if G.get(model, "totalRows") is not None:
                     G.set_(model, "totalRows", G.I(len(vals)))
         dv = G.get(model, "defValAttrs") or (G.get(attrs, "defValAttrs") if attrs is not None else None)
-        if dv is not None and (vals is not None or spec.get("default_first") is not None
-                               or spec.get("keep_options")):
-            G.set_(dv, "defalutSel", G.B(bool(spec.get("default_first", True))))
+        if dv is not None:
+            if kind == "list":
+                # A list parameter with no seeded values must stay unselected:
+                # selecting the first option would silently filter the page.
+                default = spec.get("default_first")
+                if default is None:
+                    default = vals is not None
+                G.set_(dv, "defalutSel", G.B(bool(default)))
+            elif vals is not None or spec.get("default_first") is not None \
+                    or spec.get("keep_options"):
+                G.set_(dv, "defalutSel", G.B(bool(spec.get("default_first", True))))
         if attrs is not None and G.get(attrs, "submit") is not None:
             G.set_(attrs, "submit", G.B(True))
     _rebind_assets(model, qref)
@@ -1214,7 +1501,7 @@ def make_element(spec, qref, column_types, bihome=DEFAULT_BIHOME):
     if kind == "text":
         return make_text(spec, bihome)
     if kind == "list":
-        return make_filter(spec, qref, column_types, bihome)
+        return make_param(spec, "list", qref, column_types)
     if kind == "date":
         return make_filter(spec, qref, column_types, bihome)
     if kind == "filterlist":
@@ -1271,11 +1558,16 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
     models = {}
     params = []
     param_infos = []
+    filter_names = []
     depth = 200
     for item in spec.get("elements", []):
         index = item.get("query", 0) if multi else 0
         qref_i = qref[index] if multi else qref
         ct_i = column_types[index] if isinstance(column_types, list) else column_types
+        if item.get("kind") in BUTTON_KINDS and not item.get("pos"):
+            item = _auto_button_spec(item, _anchor_model(models, filter_names), width)
+        elif item.get("kind") in BUTTON_KINDS:
+            item = _with_default_size(item, BUTTON_DEFAULT_SIZE)
         if item.get("kind") == "commit":
             # canvas 查询/导出 button; ``params`` narrows the option map to the
             # controls belonging to this tab (commit_type 2).  A type-5 export
@@ -1303,25 +1595,42 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
             G.set_(mdl, "id", G.S(str(uuid.uuid4())))
         elems.append((item["name"], node))
         models[item["name"]] = G.get(node, "model")
+        if item.get("kind") in FILTER_KINDS:
+            filter_names.append(item["name"])
         if item.get("kind") in ("list", "date", "filterlist", "tree",
-                                "combo", "textparam") and not filter_bar:
+                                "combo", "textparam") and not filter_bar \
+                and item.get("page_param", True) is not False:
             # the page parameter is named after the *query* parameter; the
             # element keeps its own name (same-name would raise
             # InvalidDependenceException on the server).
             pname = item.get("param") or item["name"]
             params.append((pname, G.val(G.get(mdl, "id"))))
-            default = param_value(item)
+            defaults = item.get("values")
+            if isinstance(defaults, str):
+                defaults = [defaults]
+            if defaults is None:
+                default = param_value(item)
+                defaults = [] if default in (None, "") else [default]
             param_infos.append(INFO_PARAM_INFO(
                 pname, item.get("col"),
-                values=None if default in (None, "") else [str(default)],
-                multi=bool(item.get("multi")),
+                values=[str(v) for v in defaults] or None,
+                multi=bool(item.get("multi", item.get("kind") == "list")),
                 dtype=int(item.get("dtype", 2))))
         leaves["Element/%s.element" % item["name"]] = G.INFO(I_INFO_FILE, [("changeTS", G.L(ts))])
     if param_infos:
         G.set_(base, "params", G.ARR(param_infos))
 
     commit = spec.get("commit")
-    if commit and (params or filter_bar):
+    if commit:
+        # A factory ``CommitElem`` can carry an empty ``selectedOptions`` map
+        # (see 工艺节拍/发总 的 提交1): the button still issues CommitReq and
+        # refreshes the page.  Do not drop it just because every filter control
+        # uses ``page_param:false``.
+        commit = dict(commit)
+        if not commit.get("pos"):
+            commit = _auto_button_spec(commit, _anchor_model(models, filter_names), width)
+        else:
+            commit = _with_default_size(commit, BUTTON_DEFAULT_SIZE)
         node = filterbar.make_commit(commit) if filter_bar else make_commit(commit, params, bihome)
         depth += 3
         if G.get(node, "id") is not None:
@@ -1355,8 +1664,15 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
         G.set_(tmodel, "name", G.S(spec.get("tabs_name", "页签")))
         G.set_(tmodel, "subs", G.ARR([G.S(n) for n in group_names]))
         G.set_(tmodel, "alias", G.ARR([G.S(t.get("label", "页签%d" % i)) for i, t in enumerate(tabs, 1)]))
-        # dir=5 -> labels across the top (dir=2 puts them down the left edge)
-        G.set_(tmodel, "dir", G.SH(5))
+        # User standard: tab labels sit at the top-left.  Factory tabs use
+        # ``dir=0``, ``tabStyle=0``, left/top=0; the old donor value 5 was a
+        # different caption arrangement.
+        G.set_(tmodel, "dir", G.SH(int(spec.get("tab_dir", 0))))
+        if G.get(tmodel, "tabStyle") is not None:
+            G.set_(tmodel, "tabStyle", G.BY(int(spec.get("tab_style", 0))))
+        for key in ("left", "top", "right", "bottom"):
+            if G.get(tmodel, key) is not None:
+                G.set_(tmodel, key, G.I(int(spec.get("tab_" + key, 0))))
         bbox = _bbox(group_names, {n: G.get(e, "model") for n, e in elems if n in group_names})
         G.set_(tmodel, "pos", G.PT(bbox[0], bbox[1] - 34))
         G.set_(tmodel, "size", G.DIM(bbox[2], bbox[3] + 34))

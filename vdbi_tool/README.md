@@ -206,7 +206,7 @@ PYTHONPATH=. python3 -m vdbi.cli build11 "<页面目录>/YONGHONG-BI/spec.json"
 metaInfo                         # ptype=z, over=false
 Dashboard-16640-R2-按项目/.../<page>
 Query-16897-D2-按项目/.../<query>  # live SQL / 直连表
-Query-16903-___CONNECTION___/...  # 新动力 + 永洪填报（默认都带）
+Query-16903-___CONNECTION___/...  # 只带查询实际使用的连接
 Theme-17408-custom/新动力可视化项目
 TableStyle-17920-custom/...       # 8 个
 ```
@@ -223,11 +223,24 @@ TableStyle-17920-custom/...       # 8 个
   `D2-按项目/D2-P010 HE三期可视化开发项目/` 下。
 - **多查询/多表**：`data.queries=[{name,folder,sql/table,columns,params,connection}, …]`，
   元素用 `"query": <下标>` 绑定不同查询；页签/多表页用这个。
+- **标准控件尺寸**：筛选控件默认 240×36，查询/提交按钮默认 100×36；按钮不写 `pos` 时自动贴最后一个筛选控件右侧，放不下就移到其下方。
+- **表格文字居中**：生成器把表格 `fmts.dFormatArray[].alignAndWrap` 统一写 5；图表有 `title` 时显示组件标题，图例默认不显示标题。
+- **页签默认顶部左侧**：`tabs` 生成 `dir=0 / tabStyle=0 / left=0 / top=0`；可用 `tab_dir`/`tab_style` 覆盖。
 - **简单过滤**：元素加 `filters:[{col,op,param,type?,dtype?,db_type?,dim?}]`（op=`eq|in|gt|ge|lt|le|like`），
-  写入元素的 `filter`/`filterMap0`（产品「过滤」编辑器同款），**不要再写 SQL `<...>` 块**。
+  写入元素的 `filter`/`filterMap0`（产品「过滤」编辑器同款）；不要在元素过滤里重复写 SQL `<...>` 块。
+- **级联筛选**：`list`/`combo` 控件也可加 `filters:[{col,op,param}]`，只写入控件 `model.filter`（不写 `filterMap0`），
+  `param` 是上游控件元素名；例如机型按工序过滤、模具按工序+机型过滤。
+- **详表默认分页（11.0）**：`title` 会打开表头；`build11` 的 `paged` 默认 `true`、`rows_per_page` 默认 100、`col_width` 默认 100。
+  需要单表滚动时显式 `"paged": false`（10.2 `build` 默认 `false`）。`rtqinfo.aggregate` 与 `qinfos[0].aggregate` 同步为 true。
+- **图标题**：有 `title` 时打开 `cinfo.xtitle.visible`，并写 `rttitle=x/y 列名`；无 `title` 时隐藏。
+  颜色同时写 `DefColorGuide.color` 与 `cpattern.color/rtcolor`，避免两套槽不一致。
+- **连接只带实际使用的**：查询都用 `新动力` 时资源包只带一个连接，不再附带 `永洪填报`。
+- **参数控件筛选**：控件与图/表共享同一 `query`，图/表 `filters[].param` 写控件元素名，控件加 `page_param:false`；
+  不建字典查询。需要下推到 SQL 时才用 `<NAME> … </NAME>` 可选块。
 - **元素支持**：文本、柱/折线/堆叠柱/饼、表格、`filterlist`/`date` 画布筛选、参数控件
-  （`list`/`combo`/`textparam`）、查询按钮、`filter_bar` 筛选条；`tabs` 已支持。
-- **连接默认随包**：`新动力` + `永洪填报` 两个连接都会带；目标环境已有同名连接时导入会复用/更新。
+  （`list` 多选 / `combo` 单选 / `textparam`；`textparam` + `elem_dtype:13` = 日期选择器，
+  `finput:0` = 纯文本框）、查询按钮、`filter_bar` 筛选条；`tabs` 已支持。
+- **连接按需随包**：只打包查询 `connection` 引用到的连接；全页都用 `新动力` 时只带一个连接，目标环境已有同名连接时导入会复用/更新。
 - **11.0 donor 库**：`vdbi/bihome11/` 是从工厂资源导出自动生成的，换版本后跑
   `PYTHONPATH=. python3 scripts/make_bihome11.py` 重新生成。
 - **donor 残留已清**：page_base 清空 `calcs`/`actionParameters`/`vAction`/`navigation`，
@@ -259,6 +272,8 @@ TableStyle-17920-custom/...       # 8 个
 多个 y 项就是多系列（可做组合图）。`x` 是维度列名列表。
 
 `table` 的 `cols` 是列名列表（顺序即显示顺序），列类型自动从数据推断。
+
+`textparam` 的控件类型：`elem_dtype:13` = 日期选择器（`TextParamModel dtype=13` + `DateInput type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框。日期控件元素名可直接写 `?{NAME}` 占位符并配 `page_param:false`；日期列在 `columns` 里写 `type:"date"`，SQL 用 `cast(... as date)`。详见 `kb/10-文本参数控件类型.md`。
 
 ---
 
@@ -338,21 +353,48 @@ python3 -m unittest discover -s tests -v
 ---
 
 
-### 参数化查询（页面筛选）
+### 参数控件筛选：优先「共享数据集 + 页面 filter」
 
-查询可声明参数，SQL 里用 `<NAME> … ?{NAME} … </NAME>` 包住可选条件：
+11.0 样例 `下拉列表参数_控件与下拉参数_控件的区别 (1).jar` 的写法：单选下拉、多选下拉和被过滤图表
+**用同一个 Query-16897**，控件用 `pqinfo` 从该数据集取候选，图表用页面 `filter` 引用控件名：
 
 ```jsonc
 "data": {
   "mode": "live",
+  "sql": "select 工序号, 机型号, 模具号, 被测参数名称, … from t where …"   // 不再建字典查询
+},
+"elements": [
+  {"kind": "list", "name": "工序", "query": 0, "col": "工序号", "label": "工序号",
+   "multi": true, "show_select_all": true, "page_param": false,
+   "pos": [16,60], "size": [240,34]},
+  {"kind": "combo", "name": "参数", "query": 0, "col": "被测参数名称", "label": "被测参数名称",
+   "page_param": false, "default_first": true, "pos": [270,60], "size": [240,34]},
+  {"kind": "chart", "name": "趋势图", "query": 0, "x": ["时间"], "y": [{"col": "测量值"}],
+   "filters": [
+     {"col": "工序号", "op": "in", "param": "工序"},
+     {"col": "被测参数名称", "op": "eq", "param": "参数"}
+   ]}
+]
+```
+
+- 控件 `query`/`pqinfo.src` 与被过滤图/表的 `qinfos.src` 相同；`col` 写该查询的输出列。
+- `page_param:false`：不生成页面 ParamInfo，控件名直接作为 filter 占位符名（与样例 `params=[]` 一致）。
+- 图/表 `filters[].param` 写控件元素名；单选用 `op:"eq"`（`op=1`），多选用 `op:"in"`（`op=9`、`b=['?{控件名}']`）。
+- 产品从共享数据集取候选值，并在页面层过滤；不需要字典查询，也不担心先加载全量数据。
+- `combo` 模板自带的「空」占位候选会在生成时清掉，`allowNull=false`，默认取 `pqinfo` 候选第一项（`default_first:false` 可关闭）。
+
+需要把条件下推到 SQL 时，才用查询参数 `<NAME> … ?{NAME} … </NAME>` + `data.params`：
+
+```jsonc
+"data": {
   "sql": "select production_line as 产线 from t where 1=1 <LINE> and production_line = ?{LINE} </LINE>",
   "params": [{"name": "LINE", "dtype": 2}]
 }
 ```
 
-- 参数无值时整块消失；`?{NAME}` 由产品替换成带引号的字面量（别再自己加引号）；
-- 块前必须有 `where`（`where 1=1` 最省事）；
-- 页面打开时会弹「参数」对话框要求填值，填完即执行过滤后的 SQL。
+- 参数无值时整块消失；`?{NAME}` 由产品替换成带引号的字面量（别再自己加引号）。
+- 多值下推时查询 ParamInfo 写 `multi:true`，SQL 用 `in ?{NAME}`；不要用 `(?{NAME}='全部' or 列=?{NAME})` 哨兵。
+- 块前必须有 `where`（`where 1=1` 最省事）；页面打开时可能弹「参数」对话框要求填值。
 
 ### 画布筛选条（下拉/日期 + 查询按钮）
 

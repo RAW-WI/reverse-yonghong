@@ -86,6 +86,10 @@ def build_bihome(donor_jar: str, out: str) -> dict:
     combo = _elem(z, names, "工艺管理中心/工艺技术管理/工艺节拍/机加/工艺节拍", "产线")
     datep = _elem(z, names, "工艺管理中心/工艺技术管理/工艺节拍/机加/工艺节拍", "日期过滤1")
     textp = _elem(z, names, "工艺管理中心/工艺技术管理/工艺节拍/机加/工艺节拍", "上下料节拍标准")
+    # A real 11.0 date TextParam (TextParamModel dtype=13 + DateInput type=13
+    # + DateValue def1).  ``textp`` is an integer parameter; using it as the
+    # date donor produced an IntegerInput with dtype 13.
+    dateparam = _elem(z, names, "工艺管理中心/工艺技术管理/工艺节拍/发总/发总", "工位历史_最小时间")
     commit = _elem(z, names, "工艺管理中心/工艺技术管理/工艺节拍/机加/工艺节拍", "提交1")
     filterlist = _elem(z, names, "工艺管理中心/产能规划/产能明细", "下拉列表过滤1")
     group = _elem(z, names, "工艺管理中心/产能规划/P计划产能分析/发动机/发动机", "组1")
@@ -113,7 +117,7 @@ def build_bihome(donor_jar: str, out: str) -> dict:
     os.makedirs(tpl, exist_ok=True)
     for name, element in (
             ("param_list.bin", listp), ("param_combo.bin", combo),
-            ("param_date.bin", textp),
+            ("param_date.bin", dateparam),
             ("filter_bar_filterlist.bin", filterlist),
             ("filter_bar_date.bin", datep),
             ("filter_bar_commit.bin", commit)):

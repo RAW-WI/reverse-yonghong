@@ -1,5 +1,11 @@
 # NOTES
 
+## 2026-11-26 多选列表参数补充
+
+- 共享数据集样本：`下拉列表参数_控件与下拉参数_控件的区别 (1).jar`（SHA-256 `058D1CF438EDDB89975253F1AB9FA2D28828381C4ECF6788C750DCB13196CF29`）。单选/多选控件和被过滤图表都指向同一个 Query-16897；图表 filter 用控件名（`?{年份_下拉参数_控件}` / `?{年份_下拉列表参数_控件}`，多选 op=9 数组）；页面 params 为空。**推荐：控件与图/表共享数据集 + 页面 filter，不建字典查询。**
+- 查询层样本：页面 `工艺管理中心/工装管理/模具管理/寿命管理` 的 `model_code`/`workshop_name` 是 `ListParamModel` 多选；查询 `模具寿命_缸体` 的 ParamInfo `multi=true`，SQL `<model_code> and t.model_code IN ?{model_code} </model_code>`。这是把条件下推到 SQL 的备选写法。
+- `ComboParamModel` 是单选，不能替代多选。详见 `docs/报表开发手册.md` §8.1。
+
 ## 2026-11-23 资源导出 jar 分析
 
 - 目标：判断 `资源导出/工艺管理中心.jar` 是否比「导出为模板」更完整，并提取可用的查询层资料。

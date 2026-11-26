@@ -29,9 +29,15 @@
 ## 参数
 
 16. ★ **页面打开弹「参数」对话框**：查询声明了 `?{NAME}` 但页面没有对应参数控件。修法：加参数控件（`combo`/`list`/`textparam`），或删掉 `params` 让 SQL 不带参数。
-17. ★ **`InvalidDependenceException: … 与参数组件 … 同名的参数`**：参数控件元素名与查询参数名重名。修法：元素名换掉（如 `产线参数` vs 参数 `LINE`）。
-18. ★ **`dtype=12` 的日期参数改值后不重查**：12 会绑成 JDBC `?`，SQL 文本不变 → 命中结果缓存。修法：用 `dtype=2`（字符串）让值内联；日期控件选值不回写是本机产品的已知缺陷，交互式时间筛选暂不可靠。
+17. ★ **`InvalidDependenceException: … 与参数组件 … 同名的参数`**：10.2 页面 ParamInfo 模式下参数控件元素名与查询参数名重名。修法：元素名换掉（如 `产线参数` vs 参数 `LINE`）。11.0 直接用控件名引用 `?{控件名}` 时允许同名（日期控件 `STIME`、工厂 `送检日期开始日`），不要再建同名页面 ParamInfo。
+18. ★ **`dtype=12` 的日期参数改值后不重查**：12 会绑成 JDBC `?`，SQL 文本不变 → 命中结果缓存。修法：用 `dtype=2`（字符串）让值内联；10.2 日期控件「选值不回写页面参数」是已知缺陷，交互式时间筛选暂不可靠。
+18a. ★ **11.0 日期选择器要用 `TextParamModel dtype=13` + `fInput DateInput type=13`**，不是 `CalendarElem`，也不是 `finput:0` 文本框。工厂做法：元素 `name` 直接写 `?{…}` 占位符（如 `STIME`/`送检日期开始日`）、`page_param:false`、不建同名页面 ParamInfo；图表 filter `type=13/dtype=13/db_type=91`。样本与证据见 `kb/10-文本参数控件类型.md`。日期过滤列必须是 `date` 类型（SQL `cast(... as date)`），时间列用 `timestamp`（`cast(... as datetime)`）；不要 `substr` 出字符串再套日期控件。
 19. **参数默认值为空 / 显示「空」**：`defValAttrs.defalutSel` 默认 false，且 `allowNull` 会先给一个空选项。修法：`default_first: true`（生成器会同时置 `allowNull=false`），或显式 `values`。
+19a. ★ **用 `(?{NAME}='全部' or 列=?{NAME})` 模拟全选**：把业务值 `'全部'` 塞进参数和字典，SQL 里多一次判断，且用户永远无法只筛真实值。修法：多选用 `kind:"list"`（`ListParamModel`，`multi:true`、`show_select_all:true`），并让筛选控件与被过滤图/表**共享同一查询数据集**：控件 `query`/`pqinfo.src` 指向该数据集，图/表 `filters` 用 `{"col":"工序号","op":"in","param":"控件元素名"}`。控件加 `page_param:false`，不用建字典查询、不写 SQL 参数。需要把条件下推 SQL 时，才用 `<NAME> and 列 in ?{NAME} </NAME>` + 查询 ParamInfo `multi:true`。
+19b. ★ **为下拉筛选单独建字典查询**：多一套 Query 资产、页面参数和候选数据，候选与图/表数据可能不一致，还要维护 `?{NAME}`。修法：控件与被过滤图/表共享 `query`，`col` 写输出列，控件 `page_param:false`，图/表 `filters[].param` 写控件元素名；多选 `op:"in"`。19a 的共享数据集写法见 [filter-controls.md](filter-controls.md)。
+19c. ★ **级联筛选（机型依赖工序、模具依赖工序+机型）**：给下游控件写 `filters:[{col:"工序号",op:"in",param:"工序下拉"}]`，生成器写到控件 `model.filter`，不要写 `filterMap0`。样本见 `铸造二-尺寸超差TopN.jar` 的 `机型下拉`/`模具下拉`；详见 [filter-controls.md](filter-controls.md) §2.1。
+19d. ★ **下拉候选显示空白**：`pqinfo.value/label.col.view` 被清空（旧 donor 清理逻辑）。生成器现在把 `view` 写成控件 `col`；自定义脚本不要只改 `name` 不改 `view`。
+19e. ★ **明细表只显示一页/没有表头**：表 `showTitle` 默认关、`paged` 被写死 false。生成器现在：有 `title` 自动 `showTitle=true`，`paged` 默认 true（工厂 84/95、用户优化样板都分页）；需要一屏滚全量时显式 `paged:false`。
 
 ## 图表
 
@@ -40,6 +46,9 @@
 22. **悬停提示出现别的页面列名**（如 `产品种类/利润_总和`）：克隆的 `LineMarkOpt` 自带 `tipFmt`；生成器已用 `_tip_format(spec)` 重写，spec 里给 `tip` 可再覆盖。
 23. **图例不渲染**：`cinfo.legends.visible` + `LegendOpt.visible` 都无效（10.2 已知）。修法：把图例写进标题。
 24. **饼图渲染成「列表 + 圆点」**：本机 10.2.5 没有可参考的已绑定饼图样例，饼图未打通；优先用折线/柱状。
+24a. ★ **打开图表报 `Unknown column 'pass_rate' in 'table list'`**：克隆度量的 `text.cols`（`pass_rate/合格百分比`）和 `topt.keys`（`Count_pass_rate/Sum_pass_rate`）残留 donor 列，服务端把它们拼进 `SUB_QRY` 外层 SQL。生成器 `_clean_measure_display()` 已清空并重绑自身列；**旧 jar 必须用当前工具重新 `build11`**。同时注意 `_mopt_donor` 的缓存对象要 `deepcopy` 后再挂到度量，否则多图会共享同一个 `mopt`，后建的图会覆盖前面的提示语/合计键。
+24b. ★ **柱/线颜色不生效或出现两套颜色**：`DefColorGuide` 同时有直接 `color` 和 `cpattern.color/rtcolor` 两个槽；只改一个，UI 保存后可能被另一个覆盖。生成器 `_paint()` 现在两个槽都写同一个颜色。用户优化样板 `铸造二-尺寸超差TopN.jar` 的 TOP 柱用 `#357ABD`。
+24c. ★ **图标题不显示 / 悬停运行时标题还是 donor 列名**：`cinfo.xtitle.visible=false`，`rttitle` 残留 `产线/合格百分比_总和`。生成器有 `title` 时现在打开 `visible`，并把 `rttitle` 写成 `x/y` 列名（如 `铸造编号/超差量`）；spec 可用 `rttitle` 覆盖。
 
 ## 环境 / 工具
 
@@ -52,5 +61,6 @@
 
 29. ★ **对工厂平台自动 import 会真的建资源**：内网不允许随意新增模板。修法：本地只 build+verify，jar 交用户手动导入（见 [handoff.md](handoff.md)）。
 30. **连接/assetId 跨环境失效**：`data.connection`、`connectionId`、查询 `assetId` 都是环境相关的；本机示例值到工厂一定解析不到。修法：交付说明写「导入后绑定贵方数据源」，或先拿用户提供的连接信息再 build。
+30a. **资源包多带一个用不到的连接**：旧 `build11` 无条件打包 `新动力` + `永洪填报`。现在只打包查询实际引用到的连接；全页只查 `新动力` 时导入后不会再出现 `永洪填报`。用户优化样板 `铸造二-尺寸超差TopN.jar` 即只带 `新动力`。
 31. **无头浏览器在平台上点操作**：可能误建/误改生产资源。修法：只读（截图、读 DOM）；需要 SQL 证据时请用户导出日志。
 
