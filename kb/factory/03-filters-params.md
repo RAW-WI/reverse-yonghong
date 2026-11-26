@@ -86,7 +86,7 @@
 | `showTitle`/`isMultiLine`/`definedPlaceHolder` | 50/7；False:53/True:4；False:37/True:20 | 20 个用 `placeholder`：`请输入...`13、`最小值`4、`最大值`2 |
 | `def1`/`val`/`titlePType`/`title` | None:33/DateValue:24；40:6、5:6、None:6、`2026-08-01`×3、0.8；-5:53、-7:4；50 个有 title | `日期`8、`开始日期`、`目标值` |
 
-**控件类型由 `dtype` + `fInput.type` 决定（11.0.6b 实测）**：`2`=字符串（`TextInput`，无 `fInput.type`）、`12`=时间戳（`DateInput type=12`）、`13`=日期（`DateInput type=13`，带 `def1`）、`14`=时间（`DateInput type=14`）。工厂日期参数（如 `送检日期开始日`、`工位历史_最小时间`）都是 `dtype=13`，且元素名直接写进 `?{…}`，页面 `params` 不建同名 ParamInfo。详见 [../10-文本参数控件类型.md](../10-文本参数控件类型.md)。
+**控件类型由 `dtype` + `fInput.type` 决定（11.0.6b 实测）**：`2`=字符串（`TextInput`，无 `fInput.type`）、`12`=时间戳（`DateInput type=12`）、`13`=日期（`DateInput type=13`，带 `def1`）、`14`=时间（`DateInput type=14`）。工厂日期参数（如 `送检日期开始日`、`工位历史_最小时间`）都是 `dtype=13`，且元素名直接写进 `?{…}`，页面 `params` 不建同名 ParamInfo。详见 [../14-文本参数控件类型.md](../14-文本参数控件类型.md)。
 
 日期参数绑定的查询输出列必须是 `date`/`timestamp` 类型：`cast(substr(measure_time,1,10) as date) as 检测日期`、`cast(substr(measure_time,1,16) as datetime) as 检测时间`，`columns` 写 `type:"date"/"timestamp"`；不要用 `substr` 直接输出字符串。日期 filter 的 `Condition` 用 `type=13/dtype=13/db_type=91`（时间戳才是 `12/12/93`）。
 
@@ -97,8 +97,8 @@
 - **参数元素 141 个，115 个（82%）被同名 `?{名}` 引用** → 硬约定：**控件 name = 占位符名**。
 - `defValue` 91 处全是 `?{_NOW_}` / `?{_USER_}` 系统宏。
 
-配套 `#23 ColumnFilter`（1534 个 / 57 页）：op1 单值 950、op5 206、op3 198、op9 89（**数组** `["?{产线}"]`）、op12 20、op0 6（**只有 a、无 b**，a 指向 `#52` 参数列）、op17 6（`negated`）、其余零星。
-`a` 类：`#8` 列 897、`FormMeasureCol` 312、`FormDimCol` 135、`#10` 表达式列 58、`ChartMeasureCol` 55、`#52` 28。**op 语义无文档，别自造。**
+配套过滤节点统计（1534 个 / 57 页）：op1 单值 950、op5 206、op3 198、op9 89（**数组** `["?{产线}"]`）、op12 20、op0 6（**只有 a、无 b**，a 指向 `#52` 参数列）、op17 6（`negated`）、其余零星。
+`a` 类：`#8` 列 897、`FormMeasureCol` 312、`FormDimCol` 135、`#10` 表达式列 58、`ChartMeasureCol` 55、`#52` 28。菜单语义、节点类型和版本对照见[图表过滤运算符](../10-控件对照实验.md#图表过滤运算符)。
 
 ## 7. 两种落位形态
 
@@ -130,7 +130,7 @@
 
 ## 9. 按钮（275 / 79 页）
 
-资源部署包中按钮的链接可能存于 `links.links` 的复杂键 map，其目标页面可用字符串 `url` 表示。详见 [工艺节拍实例](07-资源部署工艺节拍.md)。
+资源部署包中按钮的链接可能存于 `links.links` 的复杂键 map，其目标页面可用字符串 `url` 表示。下表保留 95 页模板的统计口径。动作编号、多个动作和目标组件绑定见[导出、导入与填报按钮](../12-动态系列与报表动作.md#导出导入与填报按钮)。
 
 | commitType | 个数 | 语义 | 文案 |
 |---|---|---|---|

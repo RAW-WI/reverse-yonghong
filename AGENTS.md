@@ -104,11 +104,11 @@ PYTHONPATH=. python3 -m vdbi.cli build11 "<页面目录>/YONGHONG-BI/spec.json"
 
 - 产物：原生 11.0 `dashboard` + `Query-16897`（SQL/直连表）+ `Query-16903`（新动力 + 永洪填报）+ 主题/样式，
   `metaInfo(ptype=z, over=false)`，走「资源部署」导入。
-- spec：`data.mode=live`、`data.sql`（或 `data.table`+`schema`）、`data.columns`、`data.params`、
-  `elements`；`resource_folder` 默认 `AI生成`；`data.folder` 默认页面名。
+- spec 包含 `data.mode=live`、`data.sql`（或 `data.table`+`schema`）、`data.columns` 和 `elements`。
+  `resource_folder` 默认 `AI生成`，`data.folder` 默认页面名，查询参数按需声明。
 - 多查询/多表：`data.queries=[…]`，元素用 `"query": <下标>` 绑定；页签/多表页用这个。
-- 简单过滤：元素 `filters:[{col,op,param}]`（`eq`/`in`/`gt`/`ge`/`lt`/`le`/`like`），写入元素
-  `filter`/`filterMap0`；不要写 SQL `<...>` 块。
+- 简单筛选默认用组件过滤。单个图表或表格的固定条件用 `filters:[{col,op,value}]`，用户切换维度用
+  `filter_bar:true` 和 `barfilter`。查询 SQL 保持可独立预览。见[过滤配方](.claude/skills/vividime-report/references/recipes.md#0-110-无-sql-参数的过滤)。
 - 支持：文本/柱/折线/堆叠柱/饼、表格、`filterlist`/`date`、参数控件、查询按钮、`filter_bar`；`tabs` 已支持。
 - 连接默认两个都带；换工厂/版本后重跑 `PYTHONPATH=. python3 scripts/make_bihome11.py` 更新 donor 库。
 - 详见 `vdbi_tool/README.md` §「原生 11.0 资源部署包」。

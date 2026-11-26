@@ -62,7 +62,7 @@
 | `CalendarModel` 10 | `fqinfo, mode, stype(=4), drop(true), dropHeight, showTitle(true), unselectedTip`、`def1/def2`、`sdates1`3 |
 | `ComboParamModel` 63 / `ListParamModel` 39 | `pqinfo, selectList, rows(=0), page(=0), totalRows, stype(=0), dropRow(=10), editable(false), mustSel(false), allowNull, ignoreNull(true), isDropAdaptive(true), pselection(false), detailQuery(false), titlePType(=-5)` → `title`47/24、`allLB`36、`filter`22/23 |
 | `TextParamModel` 57 | `dtype, nblank, isMultiLine(false), showTitle(true), titlePType(=-5), definedPlaceHolder, dateLevel, fInput` → `val`51、`title`50、`def1`24、`placeholder`20 |
-| ↑ 控件类型 | `dtype`/`fInput` 决定：`2`=字符串、`12`=时间戳、`13`=日期选择器（`DateInput type=13` + `def1`）、`14`=时间；见 [../10-文本参数控件类型.md](../10-文本参数控件类型.md) |
+| ↑ 控件类型 | `dtype`/`fInput` 决定：`2`=字符串、`12`=时间戳、`13`=日期选择器（`DateInput type=13` + `def1`）、`14`=时间；见 [../14-文本参数控件类型.md](../14-文本参数控件类型.md) |
 | `TextElem`(model=`#100`) 51 | `data`（文本本体，如 `NE-需求产能（单位：万）`）、`commitModel`、`qinfos` |
 | 其余 | `EmptyElem` 77 **只有 23 公共键**；`Line`2 `start,end,width,startStyle,endStyle`；`Rect`4/`Ellipse`3 仅公共键+`fmts`；`Range`1(`#106`) `showTick,showCurrent,showMin`；`Pivot`1(`#101`) `clickSortType,expand` |
 

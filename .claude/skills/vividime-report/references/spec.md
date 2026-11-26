@@ -28,15 +28,15 @@
   "folder": "质量数据",              // 资产树目录
   "connection": "___CONNECTION___/vividime/dataphin湖仓结果数据",
   "connectionId": "3113cc87-00f7-4334-9ec3-cb6e70252ec1",
-  "sql": "select `id` as `序号`, … from vividime.some_table where 1=1 <DAY> and d = ?{DAY} </DAY>",
-  "columns": [ {"name": "序号", "logical": "string"}, {"name": "电压", "logical": "number"} ],
-  "params": [ {"name": "DAY", "dtype": 2} ]   // dtype 用 2（字符串），别用 12
+  "sql": "select `id` as `序号`, `voltage` as `电压` from vividime.some_table",
+  "columns": [ {"name": "序号", "logical": "int"}, {"name": "电压", "logical": "number"} ]
+  // 只有需要动态 SQL 时才加："params": [ {"name": "DAY", "dtype": 2} ]（dtype 用 2，别用 12）
 }
 ```
 
 - `columns[].type` 与 `logical` 均可声明类型（string、number、double、int、bool、date、timestamp）。11.0 写端 `date` 编码为 dtype 13 / db_type 91，`timestamp` 为 12 / 93；日期过滤列必须是 `date`，SQL 用 `cast(... as date)`。
 - 多查询写在 `data.queries` 列表，每项含 `name/folder/sql/columns`，共用 `data.connection/connectionId`。元素的 `query: 0` 指向第一项。多查询使用 live 模式。
-- 参数化可选块：`<NAME> … ?{NAME} … </NAME>`，值为空时整块消失；块前要有 `where 1=1`。
+- 需要动态 SQL 时，才声明查询的 `params:[{"name":"NAME","dtype":2}]`。可选块 `<NAME> and … = ?{NAME} </NAME>` 为空时整块消失，块前保留有效的 `WHERE`（如 `where 1=1`）。
 - 筛选控件与被过滤图/表**共享同一查询数据集**时，不要建字典查询、也不要写 SQL 参数：控件 `query` 指向该数据集，元素 `filters` 用控件名，见下方参数控件。
 - 需要把条件下推到 SQL 时，才用查询参数 `<NAME> … ?{NAME} … </NAME>`；多值参数查询 ParamInfo 写 `multi:true`。
 - 服务端会给参数值**自动加引号**，SQL 里不要再包引号。
@@ -73,7 +73,7 @@
  "y":[{"col":"一线正常","color":"#2E86DE"},{"col":"一线超限","color":"#E74C3C"}],
  "tip": "可选：悬停文案"}
 ```
-- `chart`：`line` / `bar` / `stack_bar` / `area` / `pie`。组合图使用 `chart:"bar"` 加 `series:[{"col":"产能","type":"bar"},{"col":"需求","type":"line"}]`，见 P111 样例。
+- `chart`：`line` / `bar` / `stack_bar` / `area` / `pie`。组合图使用 `chart:"bar"` 加 `series:[{"col":"产能","type":"bar"},{"col":"需求","type":"line"}]`，见 P111 样例；交付前逐系列核对标记和预览（曾有折线系列沿用柱形类型的反例），见[组合图与双轴](../../../../kb/11-报表功能研究.md#组合图与双轴)。
 - 每条 `y` 都给 `color`（不写会全部同色）。生成器同时写 `DefColorGuide.color` 和 `cpattern.color/rtcolor`，避免两套颜色槽不一致。
 - 有 `title` 时生成器打开 `cinfo.xtitle.visible`，并写 `rttitle` = `x/y` 列名（如 `铸造编号/超差量`）；`rttitle` 也可在 spec 里显式覆盖。没有 `title` 时标题隐藏。
 - 图例默认不显示标题（`LegendsOpt` 不写 `title` 字段）；图例本身仍可见。
@@ -92,7 +92,21 @@
 - 柱默认**分组**（`stackValues=false`），不会把同图多柱叠起来。
 - 标题写入 `cinfo.xtitle`；Y 轴单位标题当前不写入。
 
-### 筛选控件（`filter_bar: true` 时用）
+### 图表或表格自己的过滤
+
+```json
+"filters": [
+  {"col":"生产线","op":"in","value":["铸造一线","铸造二线"]},
+  {"col":"检测次数","op":"gt","value":0}
+]
+```
+
+- `col` 写元素绑定查询的输出别名。多条条件按 AND 合并，作用范围是当前图表或表格。
+- 简单比较使用 `eq`（默认）、`in`、`gt`、`ge`、`lt`、`le`。`value` 支持与输出列匹配的字符串、整数或数字，`in` 使用非空数组。闭区间用 `ge` 和 `le` 两条条件。
+- 当前生成器的 `ne`、`like`、`contains` 别名与原生语义有偏差。使用前核对[图表过滤运算符](../../../../kb/10-控件对照实验.md#图表过滤运算符)中的编码和支持情况。
+- 条件值按固定 `value` 或参数引用 `param` 二选一。需要参数引用时须提供参数的来源和首屏取值。固定值会写入永洪的 `filter` / `filterMap0`，无需查询参数。
+
+### 页面筛选控件（`filter_bar: true`）
 ```jsonc
 {"kind":"barfilter","filter":"filterlist","name":"产线过滤","label":"铸造产线",
  "col":"生产线","pos":[16,60],"size":[240,34]}
@@ -103,6 +117,7 @@
 - **标准尺寸**：筛选控件默认 240×36；查询按钮默认 100×36。按钮不写 `pos` 时生成器自动放在最后一个筛选控件右侧（间距 16），右侧超出画布就移到该控件下方。
 - `filterlist` 的 attrs 固定：`drop/ignoreNull/isShowSelectAll/submit=true, single=false, dropRow=10`。
 - `barcommit` 会写 `commitType=2`（提交）；页面级自动写 `filterArea=1 / hasFilterArea=false / commitType=-1`。
+- 无参数的页面筛选使用上面的 `barfilter` 写法。当前生成器在 `filter_bar` 关闭时会为普通 `kind:"filterlist"` 或 `kind:"date"` 登记页面参数。
 
 ### 参数控件（`params` 非空时用）
 ```jsonc
@@ -131,7 +146,7 @@
             {"col":"检测类型","op":"eq","param":"类型"}]}
 ```
 - 模板来自样例 jar 的默认样式（`vdbi/templates/param_*.bin`），只改 name/title/pos/size/src/列名/值。
-- `textparam` 的控件类型由 `elem_dtype`/`finput` 决定：`elem_dtype:13` = 日期选择器（`TextParamModel.dtype=13` + `DateInput.type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框（dtype=2，删 `fInput/def1/dateLevel`）。详见 [../../../../kb/10-文本参数控件类型.md](../../../../kb/10-文本参数控件类型.md)。日期控件绑定的输出列必须声明 `type:"date"`，SQL 用 `cast(... as date)`，不要输出 `substr` 字符串。
+- `textparam` 的控件类型由 `elem_dtype`/`finput` 决定：`elem_dtype:13` = 日期选择器（`TextParamModel.dtype=13` + `DateInput.type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框（dtype=2，删 `fInput/def1/dateLevel`）。详见 [../../../../kb/14-文本参数控件类型.md](../../../../kb/14-文本参数控件类型.md)。日期控件绑定的输出列必须声明 `type:"date"`，SQL 用 `cast(... as date)`，不要输出 `substr` 字符串。
 - `combo` = `ComboParamModel` **单选**；`list` = `ListParamModel` **多选**（`attrs.single=false`）。
 - **共享数据集模式（推荐）**：控件 `query`/`pqinfo.src` 与被过滤图/表的 `qinfos.src` 相同；`col` 写该查询的输出列；控件加 `page_param:false`；图/表 `filters[].param` 写控件元素名。单选用 `op:"eq"`，多选用 `op:"in"`（生成器写 `op=9`、`b=['?{控件名}']`）。详见 [filter-controls.md](filter-controls.md)。
 - 这样产品会从同一个数据集取候选值，并在页面层过滤，不需要字典查询，也不担心先加载全量数据。

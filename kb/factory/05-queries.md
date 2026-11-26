@@ -83,11 +83,11 @@
 | `elems{name: Elem}` | `elements[]` | 容器摊平，name 可留中文流水号 |
 | `qryRoot/…/<名>.eqry`(16902) | `data{name,sql,columns}` + `mode` | 快照→`snapshot`，重建 SQL→`live` |
 | `bcols[].name` / `.view` | `data.columns[].name` / `logical` | name 用**输出列名**；dtype 2→string、5/10/11/4→number、13→date |
-| `params`（空） | `data.params[{name,dtype:2}]` | 工厂没有 SQL 参数，我方要写 |
+| `params`（空） | 简单组件过滤可省略 `data.params` | 动态 SQL 按需声明 `data.params[{name,dtype:2}]` |
 | `16903` 连接 | `data.connection` + `connectionId` | 工厂 `永洪填报`/`新动力` |
 | `17408` 主题 | `theme` | 工厂 94 个不同主题 |
 | `17920` TableStyle(`CUSTOM_9D84450F`) | 无（生成器内置） | 113/115 表用同一自定义样式 |
-| `#23 ColumnFilter`(1534) | 写进 SQL `where` | spec 过滤器只做页面筛选 |
+| `model.filter` / `filterMap0` | 组件的 `filters` | 节点和运算符见[图表过滤运算符](../10-控件对照实验.md#图表过滤运算符) |
 | `?{NAME}`(841) | `?{NAME}` + `<NAME>…</NAME>` | dtype 用 2 |
 | `CommitElem commitType=2` | `barcommit`/`commit` | 触发刷新 |
 | `links`(→16640) / `interactions`(28) | 无对应 | 生成器不支持页跳转/联动，交付时 BI 里手配或不实现 |

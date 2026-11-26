@@ -4,7 +4,7 @@
 
 ## 生成 / 导入
 
-1. ★ **导入后表格空、但点一次查询就有数**：页面里有筛选元素时，产品首屏走 `DefGQuery`（不发 SQL、空网格）；这是产品行为（用户自己的 jar 同样如此）。修法：让默认展示页不带筛选元素，筛选页接受「点一次查询」。
+1. ★ **导入后表格空、但点一次查询就有数**：10.2 带筛选控件的页面实测可在首屏进入 `DefGQuery`（空网格）。仅需固定筛选时用图表或表格的 `filters.value`。需要交互时按目标版本检查首次加载与提交行为。
 2. ★ **build 之后页面空表 / `资源 … 不存在`**：`build_jar` 每次生成新的 query uuid，没 import 就打开 → assetId 未注册。修法：build 一次立刻 import 一次。
 3. ★ **改了 SQL 但页面还是旧数据 / `Unknown column 'xxx' in field list`**：服务端**不覆盖同名查询资产**。修法：每次改 SQL 都换 `data.name`。
 4. **导入报 `class g5.common.rep.AssetRef cannot be cast to class g5.meta.QInfo`**：把表格 `rtqinfo` 整体换成了裸 AssetRef。修法：保持 QInfo 形状，只改 `rtqinfo.src`。
@@ -28,10 +28,10 @@
 
 ## 参数
 
-16. ★ **页面打开弹「参数」对话框**：查询声明了 `?{NAME}` 但页面没有对应参数控件。修法：加参数控件（`combo`/`list`/`textparam`），或删掉 `params` 让 SQL 不带参数。
+16. ★ **查询预览或页面打开时弹「参数」对话框**：查询声明了 `?{NAME}` 但页面没有对应参数控件。修法：加参数控件（`combo`/`list`/`textparam`），或删掉 `params` 让 SQL 不带参数；简单筛选优先按[无 SQL 参数配方](recipes.md#0-110-无-sql-参数的过滤)迁移，并删掉已弃用的参数声明和控件。
 17. ★ **`InvalidDependenceException: … 与参数组件 … 同名的参数`**：10.2 页面 ParamInfo 模式下参数控件元素名与查询参数名重名。修法：元素名换掉（如 `产线参数` vs 参数 `LINE`）。11.0 直接用控件名引用 `?{控件名}` 时允许同名（日期控件 `STIME`、工厂 `送检日期开始日`），不要再建同名页面 ParamInfo。
 18. ★ **`dtype=12` 的日期参数改值后不重查**：12 会绑成 JDBC `?`，SQL 文本不变 → 命中结果缓存。修法：用 `dtype=2`（字符串）让值内联；10.2 日期控件「选值不回写页面参数」是已知缺陷，交互式时间筛选暂不可靠。
-18a. ★ **11.0 日期选择器要用 `TextParamModel dtype=13` + `fInput DateInput type=13`**，不是 `CalendarElem`，也不是 `finput:0` 文本框。工厂做法：元素 `name` 直接写 `?{…}` 占位符（如 `STIME`/`送检日期开始日`）、`page_param:false`、不建同名页面 ParamInfo；图表 filter `type=13/dtype=13/db_type=91`。样本与证据见 `kb/10-文本参数控件类型.md`。日期过滤列必须是 `date` 类型（SQL `cast(... as date)`），时间列用 `timestamp`（`cast(... as datetime)`）；不要 `substr` 出字符串再套日期控件。
+18a. ★ **11.0 日期选择器要用 `TextParamModel dtype=13` + `fInput DateInput type=13`**，不是 `CalendarElem`，也不是 `finput:0` 文本框。工厂做法：元素 `name` 直接写 `?{…}` 占位符（如 `STIME`/`送检日期开始日`）、`page_param:false`、不建同名页面 ParamInfo；图表 filter `type=13/dtype=13/db_type=91`。样本与证据见 `kb/14-文本参数控件类型.md`。日期过滤列必须是 `date` 类型（SQL `cast(... as date)`），时间列用 `timestamp`（`cast(... as datetime)`）；不要 `substr` 出字符串再套日期控件。
 19. **参数默认值为空 / 显示「空」**：`defValAttrs.defalutSel` 默认 false，且 `allowNull` 会先给一个空选项。修法：`default_first: true`（生成器会同时置 `allowNull=false`），或显式 `values`。
 19a. ★ **用 `(?{NAME}='全部' or 列=?{NAME})` 模拟全选**：把业务值 `'全部'` 塞进参数和字典，SQL 里多一次判断，且用户永远无法只筛真实值。修法：多选用 `kind:"list"`（`ListParamModel`，`multi:true`、`show_select_all:true`），并让筛选控件与被过滤图/表**共享同一查询数据集**：控件 `query`/`pqinfo.src` 指向该数据集，图/表 `filters` 用 `{"col":"工序号","op":"in","param":"控件元素名"}`。控件加 `page_param:false`，不用建字典查询、不写 SQL 参数。需要把条件下推 SQL 时，才用 `<NAME> and 列 in ?{NAME} </NAME>` + 查询 ParamInfo `multi:true`。
 19b. ★ **为下拉筛选单独建字典查询**：多一套 Query 资产、页面参数和候选数据，候选与图/表数据可能不一致，还要维护 `?{NAME}`。修法：控件与被过滤图/表共享 `query`，`col` 写输出列，控件 `page_param:false`，图/表 `filters[].param` 写控件元素名；多选 `op:"in"`。19a 的共享数据集写法见 [filter-controls.md](filter-controls.md)。

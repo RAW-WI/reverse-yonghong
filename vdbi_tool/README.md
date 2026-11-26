@@ -226,8 +226,11 @@ TableStyle-17920-custom/...       # 8 个
 - **标准控件尺寸**：筛选控件默认 240×36，查询/提交按钮默认 100×36；按钮不写 `pos` 时自动贴最后一个筛选控件右侧，放不下就移到其下方。
 - **表格文字居中**：生成器把表格 `fmts.dFormatArray[].alignAndWrap` 统一写 5；图表有 `title` 时显示组件标题，图例默认不显示标题。
 - **页签默认顶部左侧**：`tabs` 生成 `dir=0 / tabStyle=0 / left=0 / top=0`；可用 `tab_dir`/`tab_style` 覆盖。
-- **简单过滤**：元素加 `filters:[{col,op,param,type?,dtype?,db_type?,dim?}]`（op=`eq|in|gt|ge|lt|le|like`），
-  写入元素的 `filter`/`filterMap0`（产品「过滤」编辑器同款）；不要在元素过滤里重复写 SQL `<...>` 块。
+- **简单过滤**：固定值用 `filters:[{col,op,value}]`（如 `{"col":"生产线","op":"eq","value":"铸造一线"}`，
+  `col` 为查询输出列名，`in` 的 `value` 为非空数组）；组件确实依赖参数时用
+  `filters:[{col,op,param,type?,dtype?,db_type?,dim?}]`（op=`eq|in|gt|ge|lt|le|like`）。两者都写入元素的
+  `filter`/`filterMap0`（产品「过滤」编辑器同款）；不要在元素过滤里重复写 SQL `<...>` 块。用户切换维度用
+  `filter_bar:true` + `barfilter`。
 - **级联筛选**：`list`/`combo` 控件也可加 `filters:[{col,op,param}]`，只写入控件 `model.filter`（不写 `filterMap0`），
   `param` 是上游控件元素名；例如机型按工序过滤、模具按工序+机型过滤。
 - **详表默认分页（11.0）**：`title` 会打开表头；`build11` 的 `paged` 默认 `true`、`rows_per_page` 默认 100、`col_width` 默认 100。
@@ -273,7 +276,7 @@ TableStyle-17920-custom/...       # 8 个
 
 `table` 的 `cols` 是列名列表（顺序即显示顺序），列类型自动从数据推断。
 
-`textparam` 的控件类型：`elem_dtype:13` = 日期选择器（`TextParamModel dtype=13` + `DateInput type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框。日期控件元素名可直接写 `?{NAME}` 占位符并配 `page_param:false`；日期列在 `columns` 里写 `type:"date"`，SQL 用 `cast(... as date)`。详见 `kb/10-文本参数控件类型.md`。
+`textparam` 的控件类型：`elem_dtype:13` = 日期选择器（`TextParamModel dtype=13` + `DateInput type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框。日期控件元素名可直接写 `?{NAME}` 占位符并配 `page_param:false`；日期列在 `columns` 里写 `type:"date"`，SQL 用 `cast(... as date)`。详见 `kb/14-文本参数控件类型.md`。
 
 ---
 
