@@ -1,6 +1,6 @@
 # Windows 逆向环境（2026-11-22 安装）
 
-这份文档记录本机（Windows 10 Pro 19045 / AMD64）按 Mac 上 `配置信息.md` 的
+这份文档记录本机（Windows 10 Pro 19045 / AMD64）按 Mac 上 [macOS 本地环境记录](Mac本地环境.md) 的
 「核心逆向链」对齐安装的结果，以及 Windows 与 macOS 的差异和已知坑。
 
 > 范围：JDK + Ghidra + Rizin + CFR + REA + Playwright + Reqable/Bruno + Python
@@ -121,7 +121,7 @@ py -m vdbi.cli verify out.jar
 因此 `data.sql` 取数、`vdbi import`、`mysql_query()` 都不可用。
 交付工厂的路径不受影响：只产出 jar，由用户手动导入。
 
-需要时再装 Docker Desktop，并按 `配置信息.md` 起 `local-mysql84` 容器。
+需要时再装 Docker Desktop，并按 [macOS 本地环境记录](Mac本地环境.md) 起 `local-mysql84` 容器。
 
 ### 4.4 CFR 在 Windows 上要用绝对路径
 

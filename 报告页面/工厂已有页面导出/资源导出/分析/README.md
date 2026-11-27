@@ -18,10 +18,12 @@
 - [`bundle.json`](bundle.json) —— 全部查询/页面/连接/表的结构化目录（约 1.4 MB）
 - [`sql/`](sql/) —— 89 条可读 SQL（Oracle 38 / MySQL 51），原样保留参数占位符
 - [`connections.json`](connections.json) —— 6 个连接（密码已脱敏）
-- [`tables.csv`](tables.csv) —— 表 → 查询 → 页面
+- `tables.csv` —— 表 → 查询 → 页面
 - [`query-pages.json`](query-pages.json) —— 查询 → 页面
 - [`manifest.json`](manifest.json) —— 341 个资产的依赖清单
-- [`queries.csv`](queries.csv) / [`pages.csv`](pages.csv) —— 扁平索引
+- `queries.csv` / `pages.csv` —— 扁平索引
+
+CSV 为当次分析生成的本地索引，Git 中提供 `bundle.json`、`query-pages.json` 和 `manifest.json`。
 
 ## 关键数字
 

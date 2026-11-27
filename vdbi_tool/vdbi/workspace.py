@@ -1,10 +1,9 @@
-"""页面工作区（yonghong/）——把一页报表的「输入、产物、上下文」收进同一个目录。
+"""将一页报表的输入、产物和上下文收进同一个目录。
 
-约定：每个要还原/新建的页面，都在其页面目录下建一个 `yonghong/` 子目录，
-里面放**这一页**需要的全部东西（spec、SQL、jar、截图、上下文卡、决策记录），
-让没有历史上下文的 agent 也能一眼看懂：在做什么、做到哪、下一步能改什么。
+11.0 资源部署页面使用 `YONGHONG-BI/`，10.2 模板页面使用 `yonghong/`。
+工作区包含本页的 spec、SQL、jar、截图、上下文卡和决策记录。
 
-    <页面目录>/yonghong/
+    <页面目录>/YONGHONG-BI/ 或 <页面目录>/yonghong/
       README.md     上下文卡（目标/上游/数据/结构/状态/怎么改/怎么验证）
       NOTES.md      决策与变更日志（追加写：为什么这么选、踩了什么坑）
       spec.json     生成器输入（唯一真源）
@@ -30,7 +29,7 @@ WORKDIR = "yonghong"
 README_TMPL = """# {title} —— vividime（永洪）还原工作区
 
 > 这页的**全部**输入、产物、上下文都在本目录（`{rel}/`）。
-> 换一个 agent/人接手时：先读本文件 → 再看 `NOTES.md` → 然后只改 `spec.json`。
+> 接手时先读本文件与 `NOTES.md`，再修改 `spec.json` 及相关输入。
 
 ## 1. 这是什么
 
@@ -67,10 +66,10 @@ README_TMPL = """# {title} —— vividime（永洪）还原工作区
 
 ## 5. 怎么改（最常见的三类需求）
 
-1. **加列/改列**：改 `spec.json` 的 `data.sql`（带中文别名）+ `data.columns` + 表格 `columns`；**换 `data.name`**（服务端不覆盖同名查询）。
+1. **加列/改列**：同步修改 spec 中对应查询的 SQL、输出列和组件列引用。改 SQL 时换对应查询名（服务端不覆盖同名查询）。
 2. **改布局/加元素**：改 `elements`（坐标/尺寸/标题）；元素类型与字段见
-   `.claude/skills/vividime-report/references/spec.md`。
-3. **改筛选/参数**：抄 `.claude/skills/vividime-report/references/recipes.md` 对应配方；
+   仓库内 `kb/README.md` 的功能索引及 `kb/guides/spec.md`。
+3. **改筛选/参数**：参考 `kb/guides/recipes.md` 的对应配方；
    过滤器列名必须写**查询输出列名**。
 
 ## 6. 怎么生成 + 验证
@@ -82,8 +81,7 @@ bash build.sh
 - 有最终 ADS MySQL 建表文件时，在 `vdbi_tool/` 执行 `python3 -m vdbi.cli preflight "{spec_rel}" --ddl "<DDL 路径>"`。可选依赖见该目录的 `requirements-preflight.txt`。
 - **本机自测**（有本地 BI 时）：在 `vdbi_tool/` 执行 `python3 -m vdbi.cli import "{jar_rel}" --overwrite` 后打开
   `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` 截图，存到 `img/`。
-- **交付工厂**：只交 `out/*.jar` + 本 README + spec；由用户手动导入并绑定数据源
-  （清单见 `.claude/skills/vividime-report/references/handoff.md`）。
+- **交付工厂**：核对 `out/*.jar`、本 README、最终 spec、SQL 和验收证据。由用户手动导入并绑定数据源，操作见 `docs/workflows/handoff.md`。
 - ⚠️ 不要对工厂平台自动 `import`、不要用无头浏览器点提交/新建。
 
 ## 7. 产物清单
@@ -217,9 +215,6 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
         readme = readme.replace(
             "python3 -m vdbi.cli build {spec_rel} -o {jar_rel}".format(spec_rel=spec_rel, jar_rel=jar_rel),
             "python3 -m vdbi.cli build11 {spec_rel} -o {jar_rel}".format(spec_rel=spec_rel, jar_rel=jar_rel))
-        readme = readme.replace(
-            "- **交付工厂**：只交 `out/*.jar` + 本 README + spec；由用户手动导入并绑定数据源",
-            "- **交付工厂**：只交 `out/*.jar` + 本 README + spec；走「资源部署」由用户手动导入")
         readme = readme.replace(
             "`http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db`",
             "`资源部署` 导入后的页面（11.0 dashboard）")

@@ -3,8 +3,8 @@
 每个 `*.json` 都是一页报表的完整 spec，配套 `out/*.jar` 保留了历史验证产物。新交付按当前 spec 在页面工作区重新构建。
 状态含义：✅ 已端到端验证（页面出数 + 关键交互进 SQL）；⚠️ 实验/有已知缺陷；📦 仅产物（无 spec 或仅供导入验证）。
 
-> 新写页面时的最快路径：**找一张同类 ✅ 样例 → 复制 → 改 `data.name`/`data.sql`/`columns`/元素坐标 → build → verify**。
-> 之后分两种落法：**本地自测**才 `import` + 截图；**交付长安工厂**是把 jar 交给用户**手动导入**并绑定数据源（见 [handoff 清单](../.claude/skills/vividime-report/references/handoff.md)）。
+> 新页面从[开发流程](../docs/workflows/report-development.md)选择同版本样例，将 spec 复制到页面工作区，再改查询名、SQL、输出列和组件。11.0 工作区 `build.sh` 使用 `build11`。
+> 之后分两种落法：**本地自测**才 `import` + 截图；**交付长安工厂**是把 jar 交给用户**手动导入**并绑定数据源（见 [handoff 清单](../docs/workflows/handoff.md)）。
 
 ## 一、明细表 + 筛选条（点筛选 → SQL 出现 WHERE）
 
@@ -71,7 +71,7 @@ docker exec -i local-mysql84 mysql -uroot -p123456 --default-character-set=utf8m
 | 一张能滚动的明细表 | [型砂分析-筛选.json](型砂分析-筛选.json)（去掉 barfilter 即可） |
 | 明细表 + 点筛选过滤 | [型砂分析-筛选.json](型砂分析-筛选.json) |
 | 打开时弹框让用户输参数 | [型砂分析.json](型砂分析.json) |
-| 页面上放参数控件（下拉/列表/日期） | [型砂分析-参数版.json](型砂分析-参数版.json) + 技能 `references/spec.md` 参数节 |
+| 页面上放参数控件（下拉/列表/日期） | [型砂分析-参数版.json](型砂分析-参数版.json) + [spec 参数节](../kb/guides/spec.md#参数控件params-非空时用) |
 | 多系列折线 | [电压趋势.json](电压趋势.json) |
 | 超过阈值的那段标红 | [电压趋势5min.json](电压趋势5min.json) |
 | 默认只看今天 | 任意样例 + SQL 里 `where date(col)=curdate()` |

@@ -40,8 +40,8 @@
 
 1. **加列/改列**：改 `spec.json` 的 `data.sql`（带中文别名）+ `data.columns` + 表格 `columns`；**换 `data.name`**（服务端不覆盖同名查询）。
 2. **改布局/加元素**：改 `elements`（坐标/尺寸/标题）；元素类型与字段见
-   `.claude/skills/vividime-report/references/spec.md`。
-3. **改筛选/参数**：抄 `.claude/skills/vividime-report/references/recipes.md` 对应配方；
+   `kb/guides/spec.md`。
+3. **改筛选/参数**：抄 `kb/guides/recipes.md` 对应配方；
    过滤器列名必须写**查询输出列名**。
 
 ## 6. 怎么生成 + 验证
@@ -54,7 +54,7 @@ bash build.sh
 - **本机自测**（有本地 BI 时）：在 `vdbi_tool/` 执行 `python3 -m vdbi.cli import "../报告页面/HE缸体区间分析示范/yonghong/out/HE缸体区间分析示范.jar" --overwrite` 后打开
   `http://127.0.0.1:8090/bi/Viewer?proc=1&action=viewer&db=__template__/<page_id>/<name>.db` 截图，存到 `img/`。
 - **交付工厂**：只交 `out/*.jar` + 本 README + spec；由用户手动导入并绑定数据源
-  （清单见 `.claude/skills/vividime-report/references/handoff.md`）。
+  （清单见 `docs/workflows/handoff.md`）。
 - ⚠️ 不要对工厂平台自动 `import`、不要用无头浏览器点提交/新建。
 
 ## 7. 产物清单

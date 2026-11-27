@@ -1890,7 +1890,7 @@ def mysql_query(sql: str, container: str = None, database: str = None,
                 user: str = None, password: str = None):
     """Run a read-only query through the local MySQL container, return (header, rows).
 
-    The container is the one described in 配置信息.md.  Using ``docker exec``
+    The container is the one described in docs/Mac本地环境.md.  Using ``docker exec``
     keeps the tool dependency-free (no JDBC/driver needed) and works with the
     exact server the dashboards are built from.
     """

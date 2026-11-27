@@ -50,7 +50,7 @@ python3 -m vdbi.cli build11 "../jdy/铸造五/.../缸盖机加上线/YONGHONG-BI
 ```
 
 运行环境：Python 3.11+（实测 3.14），macOS。要连本地 MySQL 需要 `docker` 与容器 `local-mysql84`
-（见 `配置信息.md`）。
+（见 [macOS 本地环境](../docs/Mac本地环境.md)）。Windows 见[本机环境说明](../docs/Windows逆向环境.md)。
 
 ---
 
@@ -470,7 +470,7 @@ G.set_version_profile("11.0")   # 读工厂样本；"10.2" 复位
 
   ```bash
   python3 -m vdbi.cli import out.jar --overwrite \
-      --desktop-account 18064251902 --desktop-password 'Yonghong123456.'
+      --desktop-account "$VDBI_DESKTOP_ACCOUNT" --desktop-password "$VDBI_DESKTOP_PASSWORD"
   ```
   Web 版（工厂场景）没有这个限制，用的就是浏览器自己的会话。
 - 「实时取数」模式已端到端验证：jar 里带 `Query-16897-<folder>/<name>` 条目，导入后服务端把它
@@ -501,9 +501,7 @@ python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 
 
 ## Agent skill（Claude Code / Codex 用）
 
-从数据到绘制页面的完整能力已打包成技能：`.claude/skills/vividime-report/SKILL.md`
-（`references/spec.md` 全字段、`references/recipes.md` 配方、`references/pitfalls.md` 28 条坑、`references/verification.md` 验证手册）。
-其它 agent（codex 等）从仓库根 `AGENTS.md` 进入。
+从 [AGENTS.md](../AGENTS.md) 选择[报表生成](../.claude/skills/vividime-report/SKILL.md)或[逆向取证](../.claude/skills/vividime-learn/SKILL.md)入口。配置见[功能索引](../kb/README.md)，产物与验证见[项目文档](../docs/README.md)。
 
 现有示例的分类索引：`../examples/README.md`（明细表 / 图表 / 筛选 / 参数 / 页签，含 ✅ 状态与截图）。
 

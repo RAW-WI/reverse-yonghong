@@ -1,6 +1,8 @@
 # 验证与排错
 
-## 三件套
+工厂交付先构建并做结构检查。若有可用环境，补同版本运行、筛选与数值对账，再由用户在目标工厂人工验收。11.0 对应命令见[页面开发流程](report-development.md)。
+
+## 本地 10.2 模板验证
 
 ```bash
 cd vdbi_tool
@@ -63,7 +65,7 @@ tail -n 200 /Applications/vividimeBI/vividime/log/bi.log | grep -E "execData|GQu
 | 码 | 含义 | 修法 |
 |---|---|---|
 | 110000038 | `资源 "…" 不存在` | 查询资产没注册（build 后没 import，或 `data.name` 写错） |
-| 120000028 | `数据集没有定义连接` | `connection`/`connectionId` 写错，抄 examples 里的值 |
+| 120000028 | `数据集没有定义连接` | 核对目标环境的连接与 `connection`/`connectionId`，必要时重新绑定 |
 | 190000045 | 执行 SQL 失败 | 看弹框里的原因：列不存在 → 别名/列名不匹配 |
 | 110099999 | `ClassCastException` | 页面骨架类型与元素不匹配（tab 页与普通页混用） |
 

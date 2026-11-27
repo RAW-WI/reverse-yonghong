@@ -1,7 +1,7 @@
 # 06 · 照抄配方（9 条）
 
 每条按参考页列出控件与坐标，片段用于布局设计。
-这些片段保留工厂控件语义。录入、导入、跨页跳转需要单独实现，按钮文本仅供布局参考。可执行语法以 [spec 参考](../../.claude/skills/vividime-report/references/spec.md) 和 [完整样例](../../examples/README.md) 为准。
+这些片段保留工厂控件语义。录入、导入、跨页跳转需要单独实现，按钮文本仅供布局参考。可执行语法以 [spec 参考](../guides/spec.md) 和 [完整样例](../../examples/README.md) 为准。
 
 改宽高时按 `04-layout.md` 的步长等比调；`user`/`theme` 按项目默认补。
 

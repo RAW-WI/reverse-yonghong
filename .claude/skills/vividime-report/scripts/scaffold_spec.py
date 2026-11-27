@@ -7,7 +7,7 @@
         --x ts --y voltage --out examples/电压趋势.json
 
 生成的 spec 之后仍需人工/AI 补：SQL 别名、columns、元素 pos/size、筛选与图表类型。
-只做骨架，不替代 references/spec.md。
+只做骨架，不替代 kb/guides/spec.md。
 """
 from __future__ import annotations
 
