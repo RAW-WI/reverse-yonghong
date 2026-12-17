@@ -52,6 +52,29 @@ python3 -m vdbi.cli build11 "../jdy/铸造五/.../缸盖机加上线/YONGHONG-BI
 运行环境：Python 3.11+（实测 3.14），macOS。要连本地 MySQL 需要 `docker` 与容器 `local-mysql84`
 （见 [macOS 本地环境](../docs/Mac本地环境.md)）。Windows 见[本机环境说明](../docs/Windows逆向环境.md)。
 
+## 项目默认主题 theme.json（仓库根目录）
+
+生成器的默认主题统一读**项目根目录的 `theme.json`**（不再每个 spec 写 theme）：
+
+```jsonc
+{
+  "name": "新动力可视化项目",
+  "local":   { "themeId": "SYSTEM_CLASSIC_BLUE", "themePath": "system/Classic Blue",
+               "themeFile": "themes/Classic Blue.thm" },
+  "factory": { "themeId": "custom_4D9370CF-650C-4D7E-95AB-7D08AD6E530B",
+               "themePath": "custom/新动力可视化项目",
+               "themeFile": "themes/新动力可视化项目.theme" }
+}
+```
+
+- `local` → 10.2 `build`（`theming.apply_local_theme`：themeId + uniqueTheme 的 .thm 同键覆盖 + ref）；
+  `factory` → 11.0 `build11`（theme 资产取自 `themeFile`，没有则用 donor 里的主题）。
+- 每节可简写为字符串；`themeFile` 相对 theme.json，10.2 `.thm` zlib 条目，11.0 theme 资产原始字节；主题资产在 `themes/`。
+- 查找：`VDBI_THEME_CONFIG` → 从 cwd 向上找 `theme.json` → 仓库根。显式 `spec.theme` 仍可覆盖（优先级最高）。
+- `python3 -m vdbi.cli theme [--json]` 查看当前生效主题；改主题只改 theme.json，项目所有页面默认一致。
+- 例子/workspace 模板中的 `"theme"` 已去掉（继承项目主题）。
+- 10.2 提醒：只改 themeId/uniqueTheme 肉眼可能看不到变化（元素模板自带显式 fmt）。
+
 ---
 
 ## 规格（spec）格式
@@ -61,7 +84,7 @@ python3 -m vdbi.cli build11 "../jdy/铸造五/.../缸盖机加上线/YONGHONG-BI
   "name": "发动机节拍看板",          // 页面名（也是 jar 里的目录名）
   "size": [1180, 760],               // 画布像素尺寸
   "user": "admin",                   // creator/modifier
-  "theme": "SYSTEM_CLASSIC_BLUE",    // 主题 id
+  // theme 可省：默认取仓库根 theme.json（见「项目默认主题 theme.json」）
   "id": "可选，自定义页面 id",        // 默认 <名>_<毫秒>_32
 
   "data": {                          // 二选一：sql 或 columns+rows
@@ -488,7 +511,7 @@ G.set_version_profile("11.0")   # 读工厂样本；"10.2" 复位
 - **饼图（`mtype=528`）外观还没定型**：本机 10.2.5 的组件库里饼图都是「分组饼」（一个分组一张饼），
   生成的页面会渲染成「每个类别一个小饼」而不是一张扇形饼；柱/折线/面积/表格均已正常。
   工厂 11.x 的组件库更全，拿到那边的饼图组件模板后可以补上。
-- 主题只支持产品自带主题 id（`SYSTEM_CLASSIC_BLUE` 等），自定义主题需要额外写 `theme/` 资产。
+- 主题默认读仓库根 `theme.json`（见上）；10.2 可用 `.thm`、11.0 用 theme 资产文件（`themes/`）。
 
 ## 页面知识库（kb/）
 

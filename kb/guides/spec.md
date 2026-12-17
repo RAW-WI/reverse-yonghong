@@ -10,7 +10,7 @@
   "name": "页面名（同时是 jar 内页面名与文件名，默认每次构建生成新页面目录）",
   "size": [1920, 1080],             // 画布尺寸：宽度默认 1920，高度按内容取 900~1080
   "user": "admin",
-  "theme": "SYSTEM_CLASSIC_BLUE",
+  // theme 可省：默认取仓库根 theme.json 的 local 节（见「主题配置」）
   "filter_bar": false,              // true = 顶部筛选条形态（见 §筛选）
 
   "data": { … },                    // 见 §data
@@ -35,6 +35,31 @@
 - 目录固定为 `外部导入/<本地|工厂>/<板块>/<指标名称>_<yyyymmdd>`；`build` → 本地（10.2 页面 id 以 `本地_` 开头），`build11` → 工厂（11.0 资源包）。
 - 别名：local/本地/10/10.2 → 本地，factory/工厂/11/11.0 → 工厂；`spec.env` 与 profile 冲突会抛 `ValueError`。
 - 显式写的 `resource_folder` 缺少环境层会被自动补成当前环境；写成另一个环境或不在 `外部导入/` 下会直接报错（本地与工厂产物不得同目录混放）。
+
+## 主题配置（theme.json）
+
+仓库根目录的 `theme.json` 是**项目默认主题**——所有不写 `theme` 的 spec 都用它，因此同一项目里生成的页面
+默认主题一致（规格、代码、模板都不需要逐个写主题）：
+
+```jsonc
+{
+  "name": "新动力可视化项目",
+  "local":   { "themeId": "SYSTEM_CLASSIC_BLUE", "themePath": "system/Classic Blue",
+               "themeFile": "themes/Classic Blue.thm" },
+  "factory": { "themeId": "custom_4D9370CF-650C-4D7E-95AB-7D08AD6E530B",
+               "themePath": "custom/新动力可视化项目",
+               "themeFile": "themes/新动力可视化项目.theme" }
+}
+```
+
+- `local` → 10.2 `build`；`factory` → 11.0 `build11`。每节也可以直接写字符串（local 即 themeId，factory 即 themePath）。
+- `themeFile` 相对 `theme.json` 所在目录：10.2 是 `.thm`（zlib 压缩的 theme 条目），11.0 是 Theme-17408 主题资产原始字节。
+  11.0 不给 `themeFile` 时沿用 donor 的主题资产；`themePath` 决定输出 jar 里的 `Theme-17408-<themePath>` 条目名。
+- 优先级：`spec.theme`（显式写了才覆盖） > `theme.json` > 内置默认（10.2 `SYSTEM_CLASSIC_BLUE`）。
+- 查看生效配置：`python3 -m vdbi.cli theme`（`--json` 机器可读）；临时换一套主题：`VDBI_THEME_CONFIG=<另一个 theme.json>`。
+- 仓库自带主题资产在 `themes/`（`Classic Blue.thm` 10.2；`新动力可视化项目.theme` 11.0，取自工厂导出）。
+- 注意：10.2 只改 themeId（+ uniqueTheme 覆盖）**肉眼可能看不出变化**（很多元素的颜色来自模板里显式 fmt）；
+  11.0 的 `themeId` + `themePath` + `themeFile` 是完整生效路径。
 
 ## data
 

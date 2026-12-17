@@ -30,7 +30,7 @@ import zlib
 from sys import float_info
 
 from . import g5io as G
-from . import bindings, filterbar, png, query
+from . import bindings, filterbar, png, query, theming
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TPL_DIR = os.path.join(HERE, "templates")
@@ -1617,7 +1617,12 @@ def build_page(spec, query_name: str, column_types, bihome=DEFAULT_BIHOME, live=
     G.set_(props, "modifyTS", G.L(ts))
     G.set_(props, "id", G.S(str(uuid.uuid4())))
 
-    G.set_(base, "themeId", G.S(spec.get("theme", "SYSTEM_CLASSIC_BLUE")))
+    # 项目默认主题来自仓库根 theme.json（local 节）；spec.theme 显式写着时以 spec 为准。
+    _theme = spec.get("theme")
+    if _theme in (None, "", "auto", "default", "project"):
+        theming.apply_local_theme(base)
+    else:
+        G.set_(base, "themeId", G.S(_theme))
     G.set_(base, "usize", G.DIM(width, -1))
     G.set_(base, "deviceType", G.S("pc"))
     G.set_(base, "layoutType", G.BY(1))

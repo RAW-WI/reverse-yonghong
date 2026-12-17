@@ -1,5 +1,12 @@
 # 变更记录
 
+## 2026-12-17 项目主题配置文件（仓库根 theme.json）
+
+- 新增 `vdbi_tool/vdbi/theming.py`：读取仓库根 `theme.json`（`local` = 10.2 / `factory` = 11.0；可简写字符串；`themeFile` 相对配置；`VDBI_THEME_CONFIG` 覆盖；cwd 向上查找）。
+- `build.py` 的 `themeId` 缺省改为项目主题（并 `apply_local_theme`：themeId + uniqueTheme 的 .thm 同键覆盖 + ref）；显式 `spec.theme` 仍优先。
+- `build11.py` 的 theme 改由 theme.json 决定：`themePath`/`themeFile`（主题资产，没有则用 donor）。
+- 资产：`themes/Classic Blue.thm`、`themes/新动力可视化项目.theme`；新增 `theme.json`；8 个 examples 与 workspace 模板去掉 `"theme"`；CLI 新增 `theme [--json]`；`tests/test_theming.py` 8 条；文档 `kb/guides/spec.md`「主题配置」、pitfalls 35、README、AGENTS 第 6 条。
+
 ## 2026-12-17 环境目录固定规则（本地 / 工厂）
 
 - 环境层固化到资源目录：`外部导入/<本地|工厂>/<板块>/<指标名称>_<yyyymmdd>`。`build` → 本地（10.2 本地 vividimeDesktop），`build11` → 工厂（11.0 长安工厂平台），`rebuild` 自动判；spec 可写 `"env":"本地"|"工厂"`（别名 local/factory/10/11），与 profile 冲突会抛 `ValueError`。

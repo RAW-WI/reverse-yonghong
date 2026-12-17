@@ -2,7 +2,6 @@
   "name": "发动机节拍看板",
   "size": [1180, 760],
   "user": "admin",
-  "theme": "SYSTEM_CLASSIC_BLUE",
   "data": {
     "name": "发动机节拍明细",
     "sql": "select production_line, part_type, shift, station_name, date(start_time) as 生产日期, cycle_time_s, standard_takt_s, is_qualified from engine_machining_takt order by start_time"

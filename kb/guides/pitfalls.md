@@ -90,3 +90,11 @@
 - 环境由构建 profile 决定：`build` → 本地（10.2），`build11` → 工厂（11.0）；`rebuild` 自动判 profile。也可以在 spec 里显式写 `"env":"本地"` / `"env":"工厂"`（别名 local/factory/10/11）；与 profile 冲突会抛 `ValueError`。
 - 显式写的 `resource_folder` 也必须带环境层：旧写法 `外部导入/<板块>/...` 会自动补上 `<环境>/`；写成另一个环境（例如 11.0 却写 `外部导入/本地/...`）或不在 `外部导入/` 之下会直接报错，不会混放。
 - 不要把本地和工厂的产物混在同一目录；本地 10.2 服务导入 11.0 资源包会报「资源不适配」。
+
+## 35. 主题不统一 / 写了 spec.theme 后用 theme.json 改主题无效
+
+**现象**：改了根 `theme.json`，重出的页面主题没变（还带着旧的 themeId）。
+**根因**：spec 里显式写了 `"theme": "SYSTEM_CLASSIC_BLUE"`，优先级高于项目主题配置；10.2 旧模板/旧 workspace 骨架自带这行。
+**修法**：新 spec 不要写 `theme`，让它继承仓库根 `theme.json`（`local` 10.2 / `factory` 11.0 两节）。
+要统一整项目主题，只改 `theme.json`（并保留 `themes/` 下的资产文件）；`python3 -m vdbi.cli theme` 可查生效配置。
+10.2 仅改 themeId/uniqueTheme 可能看不到视觉变化（元素显式 fmt 覆盖），不要据此断言主题未生效。

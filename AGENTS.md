@@ -17,3 +17,4 @@
 3. SQL 显式列和中文别名。改 SQL 时同步改对应查询名 `data.name` 或 `data.queries[].name`。过滤器 `col` 用查询输出列名；SQL 字符串参数 `?{NAME}` 的 `dtype` 用 `2`；本地 MySQL 客户端指定 `--default-character-set=utf8mb4`。
 4. 新页面显式指定业务 `resource_folder`，且必须带执行环境层：`外部导入/本地/<板块>/<指标>_<yyyymmdd>`（10.2 本地 vividimeDesktop）或 `外部导入/工厂/<板块>/<指标>_<yyyymmdd>`（11.0 长安工厂平台）；`build`→本地、`build11`→工厂，`rebuild` 自动判，spec 可写 `"env":"本地"|"工厂"`。本机地址、连接和账户等按环境配置。参照[开发流程](docs/workflows/report-development.md)选择组件过滤、布局和构建方式。
 5. 工厂平台由用户人工导入、绑定数据源和验收。脚本导入只用于本地 BI，线上由用户授权的核对限于只读。结构检查、本地同版本运行、数值对账、工厂验收分别留证。
+6. 主题统一由仓库根 `theme.json` 决定（`local` 10.2 / `factory` 11.0）；新 spec 不要写 `theme`。换主题只改 `theme.json`（资产在 `themes/`），`python3 -m vdbi.cli theme` 查看生效配置。

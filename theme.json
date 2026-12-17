@@ -1,0 +1,13 @@
+{
+  "name": "新动力可视化项目",
+  "local": {
+    "themeId": "SYSTEM_CLASSIC_BLUE",
+    "themePath": "system/Classic Blue",
+    "themeFile": "themes/Classic Blue.thm"
+  },
+  "factory": {
+    "themeId": "custom_4D9370CF-650C-4D7E-95AB-7D08AD6E530B",
+    "themePath": "custom/新动力可视化项目",
+    "themeFile": "themes/新动力可视化项目.theme"
+  }
+}

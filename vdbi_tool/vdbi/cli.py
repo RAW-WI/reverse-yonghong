@@ -172,6 +172,27 @@ def _preflight_report(spec, ddl_path, database):
         return {"ok": False, "problems": [str(exc)]}
 
 
+def cmd_theme(args):
+    import json as _json
+    from . import theming
+    d = theming.describe()
+    if args.json:
+        print(_json.dumps(d, ensure_ascii=False, indent=2))
+        return 0
+    if not d["config"]:
+        print("theme.json: (none — built-in defaults)")
+    else:
+        print("theme.json: %s" % d["config"])
+    if d["name"]:
+        print("name: %s" % d["name"])
+    print("local (10.2): themeId=%s path=%s file=%s" % (
+        d["local"]["themeId"], d["local"]["themePath"] or "-", d["local"]["themeFile"] or "-"))
+    print("factory (11.0): themeId=%s path=%s file=%s" % (
+        d["factory"]["themeId"] or "-", d["factory"]["themePath"] or "-",
+        d["factory"]["themeFile"] or "-"))
+    return 0
+
+
 def cmd_preflight(args):
     try:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
@@ -326,6 +347,10 @@ def main(argv=None):
     p = sub.add_parser("example", help="print an example spec")
     p.set_defaults(func=cmd_example)
 
+    p = sub.add_parser("theme", help="show the project theme config (repo root theme.json)")
+    p.add_argument("--json", action="store_true", help="print JSON")
+    p.set_defaults(func=cmd_theme)
+
     p = sub.add_parser("preflight", help="按 MySQL ADS DDL 离线检查 SQL 输出与页面绑定")
     p.add_argument("spec")
     p.add_argument("--ddl", required=True, help="最终出湖表结构，支持 MySQL CREATE TABLE / VIEW")
@@ -396,7 +421,6 @@ EXAMPLE = {
     "name": "发动机节拍看板",
     "size": [1000, 700],
     "user": "admin",
-    "theme": "SYSTEM_CLASSIC_BLUE",
     "data": {
         "name": "发动机节拍",
         "columns": [

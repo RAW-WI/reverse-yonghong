@@ -38,3 +38,7 @@
 改完 spec 运行本页 `build.sh`，确认 `verify` 并在 `NOTES.md` 追加变更。可用对应版本 JDK 和产品类库追加解析校验。11.0 工作区脚本用 `VDBI_ROOT` 和 `VDBI_JAVA_CHECK_11=1` 启用对应解析校验。10.2 本地 BI 只验证其支持的模板。
 
 按[验证手册](verification.md)和[交付清单](handoff.md)记录结构、同版本运行与交互、ADS 数值对账和工厂人工验收。首次打开和查询提交要分别核对。截图归单页 `img/`，把未验证的条件或动作写到交付说明。工厂导入和数据源绑定由用户人工完成。
+
+## 项目主题
+
+默认主题统一读仓库根 `theme.json`（`local` 10.2 / `factory` 11.0，资产在 `themes/`）；spec 不写 `theme` 即继承。`python3 -m vdbi.cli theme` 查看；细节见 `kb/guides/spec.md`「主题配置（theme.json）」。

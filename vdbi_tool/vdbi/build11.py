@@ -27,7 +27,7 @@ import zipfile
 from . import bindings, build
 from . import filterbar
 from . import g5io as G
-from . import naming
+from . import naming, theming
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BIHOME11 = os.path.join(HERE, "bihome11")
@@ -241,8 +241,14 @@ def param_donor_bcol(node):
     raise ValueError("donor query has no bcols prototype")
 
 
-def _read_donor_assets(donor_zip, names):
-    """Connection/theme/style bytes + props ids from the donor bundle."""
+def _read_donor_assets(donor_zip, names, theme_path=None, theme_raw=None):
+    """Connection/theme/style bytes + props ids from the donor bundle.
+
+    ``theme_path`` / ``theme_raw`` come from the project ``theme.json``: when
+    given they replace the donor's own theme (theme asset bytes can come from a
+    repo file, so the project theme is not tied to the donor jar).
+    """
+    theme_path = theme_path or THEME_PATH
     conns = {}
     for name, (path, cid) in CONNECTIONS.items():
         entry = _entry(names, "Query-16903-" + path)
@@ -252,8 +258,10 @@ def _read_donor_assets(donor_zip, names):
         pid = G.val(G.get(props, "id")) if props and props[0] == "info" else cid
         conns[name] = {"path": path, "id": pid, "entry": entry, "raw": raw}
 
-    theme_entry = _entry(names, "Theme-17408-" + THEME_PATH)
-    theme_raw = donor_zip.read(theme_entry)
+    theme_entry = "Theme-17408-" + theme_path
+    if theme_raw is None:
+        theme_entry = _entry(names, theme_entry)
+        theme_raw = donor_zip.read(theme_entry)
     theme_node = _parse(theme_raw)
     theme_props = G.get(theme_node, "props")
     theme_id = G.val(G.get(theme_props, "id")) if theme_props and theme_props[0] == "info" else THEME_ID
@@ -317,7 +325,14 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             direct_donor = _parse(z.read(direct_donor_entry))
             param_query = _parse(z.read(param_entry))
             param_proto = G.get(param_query, "params")[1][0]
-            conns, theme_entry, theme_raw, theme_id, styles = _read_donor_assets(z, names)
+            _theme_cfg = theming.factory_theme()
+            _theme_path = _theme_cfg.get("themePath") or THEME_PATH
+            _theme_raw = None
+            if _theme_cfg.get("themeFile"):
+                with open(_theme_cfg["themeFile"], "rb") as _f:
+                    _theme_raw = _f.read()
+            conns, theme_entry, theme_raw, theme_id, styles = _read_donor_assets(
+                z, names, theme_path=_theme_path, theme_raw=_theme_raw)
             meta_donor = _parse(z.read("metaInfo"))
 
         query_specs = []
@@ -395,7 +410,7 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
         G.remove(page, "actionParameters")
         ut = G.get(page, "uniqueTheme")
         if ut is not None and ut[0] == "info":
-            G.set_(ut, "ref", G.ASSETREF(17408, THEME_PATH, theme_id))
+            G.set_(ut, "ref", G.ASSETREF(17408, _theme_path, theme_id))
         # page parameter owners -> this page
         pnode = G.get(page, "params")
         if pnode and pnode[0] == "arr":
@@ -421,13 +436,13 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
         rename = G.get(meta_donor, "renameMap")
         dash_ref = (16640, page_path, pid)
         q_refs = [(16897, q["path"], q["id"]) for q in query_specs]
-        theme_ref = (17408, THEME_PATH, theme_id)
+        theme_ref = (17408, _theme_path, theme_id)
         # The factory's own resource export lists theme/styles/connections/
         # queries BEFORE dashboards.  The deployment importer resolves assets in
         # this order; a dashboard placed first can be materialised before its
         # theme/queries and opens with a null elems map (RTDashboard NPE).
         infos = []
-        infos.append(_asset_info(17408, THEME_PATH, theme_id, False, [dash_ref]))
+        infos.append(_asset_info(17408, _theme_path, theme_id, False, [dash_ref]))
         for s in styles:
             infos.append(_asset_info(17920, s["path"], s["id"], False, [dash_ref, theme_ref]))
         for name, c in conns.items():
@@ -491,7 +506,7 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             "connections": [c["path"] for c in conns.values()],
             "columns": query_columns[0] if len(query_columns) == 1 else query_columns,
             "elements": [e["name"] for e in spec.get("elements", [])],
-            "theme": THEME_PATH,
+            "theme": _theme_path,
             "styles": len(styles),
             "entries": [e for e, _ in out_entries],
             "self_check": "ok",
