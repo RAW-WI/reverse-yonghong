@@ -102,6 +102,54 @@ def cmd_import(args):
     return 0
 
 
+def cmd_rebuild(args):
+    """一步：spec → jar → verify（自动判断 10.2/11.0），并打印各步耗时。"""
+    import time
+
+    from . import verify
+
+    t0 = time.perf_counter()
+    spec = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
+    if args.ddl:
+        report = _preflight_report(spec, args.ddl, args.database)
+        if not report["ok"]:
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 1
+    name = spec.get("name") or "page"
+    out = args.out
+    if not out:
+        spec_dir = os.path.dirname(os.path.abspath(args.spec))
+        if os.path.basename(spec_dir).lower() in ("yonghong", "yonghong-bi"):
+            out = os.path.join(spec_dir, "out", name + ".jar")
+        else:
+            out = os.path.join(spec_dir, "YONGHONG-BI", "out", name + ".jar")
+    profile = args.profile
+    if profile == "auto":
+        profile = "11" if ("resource_folder" in spec or "board" in spec
+                           or "indicator" in spec) else "10"
+    t1 = time.perf_counter()
+    try:
+        if profile == "11":
+            from . import build11 as builder11
+            result = builder11.build11_jar(spec, out, donor_jar=args.donor,
+                                           bihome=args.bihome11, folder=args.folder)
+        else:
+            result = build.build_jar(spec, out, args.bihome)
+    except (ValueError, FileNotFoundError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False, indent=2))
+        return 1
+    t2 = time.perf_counter()
+    report = verify.verify_jar(out)
+    t3 = time.perf_counter()
+    result = dict(result)
+    result["verify"] = {"ok": report.get("ok"), "problems": report.get("problems", [])}
+    result["timings_s"] = {"build": round(t2 - t1, 3), "verify": round(t3 - t2, 3),
+                           "total": round(t3 - t0, 3)}
+    result["ok"] = bool(report.get("ok"))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if report.get("ok") else 1
+
+
 def cmd_verify(args):
     from . import verify
 
@@ -207,6 +255,8 @@ def cmd_workspace(args):
         force=args.force,
         dir_name=args.dir_name,
         builder=args.builder,
+        board=getattr(args, "board", "") or "",
+        indicator=getattr(args, "indicator", "") or "",
     )
     print(json.dumps({
         "ok": True, "workdir": work, "created": created,
@@ -235,12 +285,24 @@ def main(argv=None):
     p.add_argument("-o", "--out", default=None,
                    help="输出 jar；在 yonghong 或 YONGHONG-BI 内默认输出至其 out/ 目录")
     p.add_argument("--folder", default=None,
-                   help="资源目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/），默认 AI生成")
+                   help="资源目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/），默认 外部导入/<板块>/<指标名称>_<yyyymmdd>")
     p.add_argument("--donor", default=None, help="11.0 donor 资源导出 jar（默认工厂整包）")
     p.add_argument("--bihome11", default=None, help="11.0 donor 库目录（默认 vdbi/bihome11）")
     p.add_argument("--ddl", help="构建前使用 MySQL ADS DDL 预检")
     p.add_argument("--database", help="预检未限定库名的表时使用的 MySQL 库")
     p.set_defaults(func=cmd_build11)
+
+    p = sub.add_parser("rebuild", help="spec → jar → verify 一步到位（自动判断 10.2/11.0），打印耗时")
+    p.add_argument("spec")
+    p.add_argument("-o", "--out", default=None)
+    p.add_argument("--profile", choices=["auto", "10", "11"], default="auto")
+    p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
+    p.add_argument("--bihome11", default=None)
+    p.add_argument("--donor", default=None)
+    p.add_argument("--folder", default=None)
+    p.add_argument("--ddl", default=None)
+    p.add_argument("--database", default=None)
+    p.set_defaults(func=cmd_rebuild)
 
     p = sub.add_parser("learn", help="re-mine the shipped pages into kb/ (fields + catalogue)")
     p.add_argument("--bihome", default=build.DEFAULT_BIHOME)
@@ -317,6 +379,8 @@ def main(argv=None):
                        help="工作区目录名（默认 %s）" % dir_name)
         p.add_argument("--builder", choices=("build", "build11"), default=builder,
                        help="build=10.2 模板 jar；build11=11.0 资源部署包")
+        p.add_argument("--board", default="", help="指标所属板块（默认目录 外部导入/<board>/<指标>_<日期>）")
+        p.add_argument("--indicator", default="", help="指标名称（默认目录 外部导入/<板块>/<indicator>_<日期>）")
         p.set_defaults(func=cmd_workspace)
 
     add_workspace("workspace", "init/inspect the per-page workdir (spec, jar, context)",

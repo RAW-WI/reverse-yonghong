@@ -46,7 +46,7 @@
 
 | 字段 | 说明 |
 |---|---|
-| `kind` | `text` / `table` / `chart` / `filterlist` / `date` / `list` / `combo` / `textparam` / `barfilter` / `barcommit` |
+| `kind` | `text` / `table` / `chart` / `filterlist` / `date` / `list` / `combo` / `textparam` / `dateparam` / `barfilter` / `barcommit` |
 | `name` | 页面内唯一；10.2 页面 ParamInfo 模式下不能与查询参数同名；11.0 用控件名直接引用 `?{控件名}` 时（日期/共享数据集筛选），控件名就是占位符名，不建同名页面 ParamInfo |
 | `pos`, `size` | `[x, y]`, `[w, h]` |
 | `title` | 控件/图表标题 |
@@ -147,6 +147,22 @@
 ```
 - 模板来自样例 jar 的默认样式（`vdbi/templates/param_*.bin`），只改 name/title/pos/size/src/列名/值。
 - `textparam` 的控件类型由 `elem_dtype`/`finput` 决定：`elem_dtype:13` = 日期选择器（`TextParamModel.dtype=13` + `DateInput.type=13` + `def1`）；`12`=时间戳、`14`=时间、`2`=字符串；`finput:0` = 纯文本框（dtype=2，删 `fInput/def1/dateLevel`）。详见 [../14-文本参数控件类型.md](../14-文本参数控件类型.md)。日期控件绑定的输出列必须声明 `type:"date"`，SQL 用 `cast(... as date)`，不要输出 `substr` 字符串。
+
+### 日期控件（避免被生成为文本框）
+
+要「点击选日期」用下面两种写法之一，生成器会强制写成 `TextParamModel.dtype=13` + `DateInput.type=13`：
+
+```json
+{"kind":"dateparam","name":"DAY","label":"日期","value":"","col":"检测日期","page_param":false,"pos":[300,60],"size":[180,34]}
+// 等价的显式写法：
+{"kind":"textparam","name":"DAY","label":"日期","elem_dtype":13,"page_param":false,"col":"检测日期","value":""}
+```
+
+- `dateparam` 是 `textparam` 的日期别名，生成器自动补 `elem_dtype:13`，不会再出文本框。
+- 用 `textparam` 时，如果 `col` 绑定的输出列类型是 `date`、又没有写 `elem_dtype`，会**自动推断为 13**（`timestamp/datetime`→12、`time`→14、其它→12）。
+- 日期控件同时写 `elem_dtype:13` 和 `finput:0` 会直接报错（`finput:0` 是纯文本框，两者互斥）。
+- 作为查询占位符的日期参数要 `page_param:false`，元素 `name` 就是 `?{NAME}` 的名字，列声明 `type:"date"`、SQL 用 `cast(... as date)`。
+
 - `combo` = `ComboParamModel` **单选**；`list` = `ListParamModel` **多选**（`attrs.single=false`）。
 - **共享数据集模式（推荐）**：控件 `query`/`pqinfo.src` 与被过滤图/表的 `qinfos.src` 相同；`col` 写该查询的输出列；控件加 `page_param:false`；图/表 `filters[].param` 写控件元素名。单选用 `op:"eq"`，多选用 `op:"in"`（生成器写 `op=9`、`b=['?{控件名}']`）。详见 [filter-controls.md](filter-controls.md)。
 - 这样产品会从同一个数据集取候选值，并在页面层过滤，不需要字典查询，也不担心先加载全量数据。

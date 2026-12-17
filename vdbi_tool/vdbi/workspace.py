@@ -159,7 +159,8 @@ def _scan_upstream(page_dir: str, skip: str = WORKDIR):
 def init_workspace(page_dir: str, title: str = "", page_name: str = "",
                    table: str = "", purpose: str = "", sql_files=None,
                    elements=None, state=None, from_spec: str = "", force: bool = False,
-                   dir_name: str = WORKDIR, builder: str = "build"):
+                   dir_name: str = WORKDIR, builder: str = "build",
+                   board: str = "", indicator: str = ""):
     """在 page_dir 下创建（或补全）工作区，返回创建的文件列表。
 
     ``dir_name`` defaults to ``yonghong``; the 11.0 resource-deployment workflow
@@ -256,7 +257,12 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
     if builder == "build11" and "spec.json" in created:
         with open(spec_path, encoding="utf-8") as f:
             spec = json.load(f)
-        spec.setdefault("resource_folder", "AI生成")
+        from . import naming
+        if board:
+            spec["board"] = board
+        if indicator:
+            spec["indicator"] = indicator
+        spec.setdefault("resource_folder", naming.default_resource_folder(spec))
         spec.setdefault("data", {})
         if not from_spec:
             spec["data"]["connection"] = "新动力"

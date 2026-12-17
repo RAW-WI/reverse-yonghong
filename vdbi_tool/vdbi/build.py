@@ -345,7 +345,7 @@ def _clear_donor_filters(model):
 #: standard control sizes (user 2026-11-26)
 FILTER_DEFAULT_SIZE = (240, 36)
 BUTTON_DEFAULT_SIZE = (100, 36)
-FILTER_KINDS = {"list", "combo", "textparam", "date", "filterlist", "tree", "barfilter"}
+FILTER_KINDS = {"list", "combo", "textparam", "dateparam", "date", "filterlist", "tree", "barfilter"}
 BUTTON_KINDS = {"commit", "barcommit"}
 
 
@@ -1255,6 +1255,36 @@ def _only_placeholder_options(select_list):
     return True
 
 
+def _resolve_textparam_dtype(spec, column_types):
+    """TextParamModel 的控件类型：2 文本 / 12 时间戳 / 13 日期选择器 / 14 时间。
+
+    日期型列（column type == date）默认必须是 **13 日期选择器**，
+    不能退化成 12（时间戳输入框）/2（纯文本框）。显式 ``finput:0``（纯文本）
+    与日期选择器冲突时直接报错，避免「本该点日历、结果要手输」。
+    """
+    explicit = spec.get("elem_dtype")
+    if explicit is not None:
+        ed = int(explicit)
+    elif spec.get("finput") is not None and int(spec["finput"]) == 0:
+        ed = 2
+    else:
+        col = spec.get("col")
+        ctype = str((column_types or {}).get(col, spec.get("col_type") or "")).lower()
+        if ctype == "date":
+            ed = 13
+        elif ctype in ("timestamp", "datetime"):
+            ed = 12
+        elif ctype == "time":
+            ed = 14
+        else:
+            ed = 12
+    if ed == 13 and spec.get("finput") is not None and int(spec["finput"]) == 0:
+        raise ValueError(
+            "%s: 日期控件不能用 finput:0（那是纯文本框）。去掉 finput，"
+            "用 elem_dtype:13 日期选择器" % spec.get("name"))
+    return ed
+
+
 def make_param(spec, kind, qref, column_types):
     """A *parameter* control（列表参数 / 下拉参数 / 日期参数）。
 
@@ -1266,6 +1296,7 @@ def make_param(spec, kind, qref, column_types):
     spec = _with_default_size(spec, FILTER_DEFAULT_SIZE)
     if kind == "combo" and spec.get("multi"):
         raise ValueError("%s: combo 是单选下拉参数；多选请用 kind:'list'" % spec.get("name"))
+
     tpl = {"list": "param_list.bin", "combo": "param_combo.bin",
            "date": "param_date.bin", "textparam": "param_date.bin"}[kind]
     node = G.parse(open(os.path.join(TPL_DIR, tpl), "rb").read())
@@ -1287,6 +1318,7 @@ def make_param(spec, kind, qref, column_types):
         # the 11.0 list donor has no title field at all; add it so the control
         # paints the same label as the combo/filter donors.
         G.set_(model, "title", G.S(str(spec["label"])))
+
     _place_filter(node, spec)
     if kind == "textparam":
         # a TextParamModel has no pqinfo: its value lives in ``model.val``.
@@ -1295,7 +1327,8 @@ def make_param(spec, kind, qref, column_types):
         # dropped) until the user actually picks a date.
         G.set_(model, "val", G.S(str(param_value(spec) or "")))
         # ``dtype``/``fInput.type``: 12 = timestamp, 13 = date-only widget.
-        ed = int(spec.get("elem_dtype", 12))
+        # 日期列（column type == date）自动用 13 日期选择器（见 _resolve_textparam_dtype）。
+        ed = _resolve_textparam_dtype(spec, column_types)
         G.set_(model, "dtype", G.BY(ed))
         fi = G.get(model, "fInput")
         if fi is not None:
@@ -1540,6 +1573,13 @@ def make_element(spec, qref, column_types, bihome=DEFAULT_BIHOME):
         return make_filter(dict(spec, filter="filterlist"), qref, column_types, bihome)
     if kind == "combo":
         return make_param(spec, "combo", qref, column_types)
+    if kind == "dateparam":
+        # 显式日期选择器：elem_dtype 缺省 13；拒绝 finput:0 的纯文本框写法
+        if "finput" in spec and int(spec["finput"]) == 0:
+            raise ValueError("%s: dateparam 是日期选择器，不能写 finput:0" % spec.get("name"))
+        spec = dict(spec)
+        spec.setdefault("elem_dtype", 13)
+        return make_param(spec, "textparam", qref, column_types)
     if kind == "textparam":
         return make_param(spec, "textparam", qref, column_types)
     if kind == "barfilter":

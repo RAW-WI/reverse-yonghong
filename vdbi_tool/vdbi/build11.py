@@ -27,6 +27,7 @@ import zipfile
 from . import bindings, build
 from . import filterbar
 from . import g5io as G
+from . import naming
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BIHOME11 = os.path.join(HERE, "bihome11")
@@ -298,8 +299,9 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             raise ValueError("build11 only supports data.mode='live'")
         page_name = spec["name"]
         pid = spec.get("id") or "%s_%d_32" % (page_name, int(time.time() * 1000))
-        resource_folder = folder or spec.get("resource_folder") or "AI生成"
-        page_path = "%s/%s/%s" % (RS, resource_folder.strip("/"), page_name)
+        # 默认 外部导入/<板块>/<指标>_<yyyymmdd>，并与仓库内已有资源路径查重（冲突自动 _2/_3）
+        resource_folder, page_path = naming.resolve(
+            folder or spec.get("resource_folder"), RS, page_name, spec=spec)
 
         qitems = data.get("queries") or [data]
         if not isinstance(qitems, list) or not qitems:
@@ -471,12 +473,17 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             for entry_name in zf.namelist():
                 _parse(zf.read(entry_name))
 
+        try:
+            naming.record(page_path, spec)
+        except Exception:
+            pass
         return {
             "out": out,
             "format": "resource",
             "page": page_name,
             "page_id": pid,
             "page_path": page_path,
+            "resource_folder": resource_folder,
             "queries": query_specs,
             "query": query_specs[0]["path"],
             "query_id": query_specs[0]["id"],

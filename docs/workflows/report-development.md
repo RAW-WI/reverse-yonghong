@@ -11,6 +11,8 @@
 | 根据 11.x 资源导出复用原页 | `clone <源包> -o <页面工作区>/out/<新页面>.jar --format resource --name <新页面>`。多选中页时用 `--page`，需要控制部署位置时用 `--folder`。核对依赖页、查询、连接、主题、样式和可能复用的已有资产 |
 | 根据资源导出生成报告模板 | `clone --format template`。模板 live 包默认省略连接，确认目标环境连接可用 |
 
+一步完成：`python3 -m vdbi.cli rebuild <spec.json>`（自动识别 10.2/11.0，build → verify，打印耗时）。`resource_folder` 不填时默认 `外部导入/<板块>/<指标名称>_<yyyymmdd>`，撞上已有路径会自动加后缀；日期控件用 `kind:"dateparam"` 或 `textparam` + `elem_dtype:13`（date 列会自动推断）。
+
 新建 11.0 页面用 `data.mode:"live"`、`data.sql`（或 `data.table` + `schema`）、`data.columns` 和 `elements`。多查询使用 `data.queries`，元素 `query` 下标从 0 起。显式填写业务 `resource_folder`；数据集目录、页面及交付 README、NOTES 和用户可见文案使用业务名称。`build11` 只打包查询实际引用的连接，根据数据来源设置 `新动力` 或 `永洪填报`；`clone` 的 `resource` 模式按原资产依赖处理连接。donor 库和完整命令见 [CLI 手册](../../vdbi_tool/README.md)的「原生 11.0 资源部署包」。
 
 ## 筛选与查询

@@ -24,3 +24,7 @@ jdy-main/
 # 逆向临时产物、未归档的原始证据及本地文档构建目录
 /.local/
 /.obsidian/
+
+# vdbi 生成路径 ledger（本机状态：记录自己生成过的 resource_folder，重生成允许同路径）
+vdbi_tool/.generated_paths.json
+vdbi_tool/.generated_paths.json.tmp
