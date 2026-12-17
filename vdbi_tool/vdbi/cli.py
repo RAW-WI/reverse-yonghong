@@ -285,7 +285,7 @@ def main(argv=None):
     p.add_argument("-o", "--out", default=None,
                    help="输出 jar；在 yonghong 或 YONGHONG-BI 内默认输出至其 out/ 目录")
     p.add_argument("--folder", default=None,
-                   help="资源目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/），默认 外部导入/<板块>/<指标名称>_<yyyymmdd>")
+                   help="资源目录（相对 R2-按项目/R2_P010 HE三期可视化开发项目/），默认 外部导入/<本地|工厂>/<板块>/<指标名称>_<yyyymmdd>")
     p.add_argument("--donor", default=None, help="11.0 donor 资源导出 jar（默认工厂整包）")
     p.add_argument("--bihome11", default=None, help="11.0 donor 库目录（默认 vdbi/bihome11）")
     p.add_argument("--ddl", help="构建前使用 MySQL ADS DDL 预检")
@@ -379,8 +379,8 @@ def main(argv=None):
                        help="工作区目录名（默认 %s）" % dir_name)
         p.add_argument("--builder", choices=("build", "build11"), default=builder,
                        help="build=10.2 模板 jar；build11=11.0 资源部署包")
-        p.add_argument("--board", default="", help="指标所属板块（默认目录 外部导入/<board>/<指标>_<日期>）")
-        p.add_argument("--indicator", default="", help="指标名称（默认目录 外部导入/<板块>/<indicator>_<日期>）")
+        p.add_argument("--board", default="", help="指标所属板块（默认目录 外部导入/<本地|工厂>/<board>/<指标>_<日期>）")
+        p.add_argument("--indicator", default="", help="指标名称（默认目录 外部导入/<本地|工厂>/<板块>/<indicator>_<日期>）")
         p.set_defaults(func=cmd_workspace)
 
     add_workspace("workspace", "init/inspect the per-page workdir (spec, jar, context)",

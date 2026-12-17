@@ -75,4 +75,18 @@
 ## 33. 默认资源目录撞上已有页面（导入会覆盖）
 
 **现象**：生成页面默认落在 `AI生成` 目录，多次生成/不同人生成同名页会覆盖旧页面。
-**修法**：`build11` 在 `resource_folder` 未填时默认用 `外部导入/<指标所属板块>/<指标名称>_<yyyymmdd>`（板块取 spec 的 `board`，指标取 `indicator`，缺省 `未分类`/页面名）。生成时会对照仓库里已有 jar / manifest 路径与自建 ledger（`vdbi_tool/.generated_paths.json`），撞名自动追加 `_2`、`_3`。**同一 spec 重生成同一路径允许**（ledger 里记为自己生成的）。想固定业务目录就显式写 `resource_folder`。
+**修法**：`build11` 在 `resource_folder` 未填时默认用 `外部导入/<本地|工厂>/<指标所属板块>/<指标名称>_<yyyymmdd>`（环境见第 34 条；板块取 spec 的 `board`，指标取 `indicator`，缺省 `未分类`/页面名）。生成时会对照仓库里已有 jar / manifest 路径与自建 ledger（`vdbi_tool/.generated_paths.json`），撞名自动追加 `_2`、`_3`。**同一 spec 重生成同一路径允许**（ledger 里记为自己生成的）。想固定业务目录就显式写 `resource_folder`。
+
+## 34. 执行环境目录必须区分（本地 / 工厂）
+
+**固定规则**（2026-12-17 起）：生成物的资源目录一律为 `外部导入/<环境>/<指标所属板块>/<指标名称>_<yyyymmdd>`，
+`<环境>` 只有两个值：
+
+| 执行环境 | 版本 | 目录层 | 另外的标识 |
+| --- | --- | --- | --- |
+| 本地 vividimeDesktop / 本地服务 | 10.2 | `本地` | 10.2 页面 id 以 `本地_` 开头（bihome 目录 `dashboard/__template__/本地_<名字>_<ts>_32/`） |
+| 长安工厂平台 | 11.0 | `工厂` | `resource_folder` = `外部导入/工厂/...`（无 `resource_folder` 时 `build11`/`workspace11` 自动生成） |
+
+- 环境由构建 profile 决定：`build` → 本地（10.2），`build11` → 工厂（11.0）；`rebuild` 自动判 profile。也可以在 spec 里显式写 `"env":"本地"` / `"env":"工厂"`（别名 local/factory/10/11）；与 profile 冲突会抛 `ValueError`。
+- 显式写的 `resource_folder` 也必须带环境层：旧写法 `外部导入/<板块>/...` 会自动补上 `<环境>/`；写成另一个环境（例如 11.0 却写 `外部导入/本地/...`）或不在 `外部导入/` 之下会直接报错，不会混放。
+- 不要把本地和工厂的产物混在同一目录；本地 10.2 服务导入 11.0 资源包会报「资源不适配」。

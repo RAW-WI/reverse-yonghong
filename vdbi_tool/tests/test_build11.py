@@ -15,7 +15,7 @@ def _spec():
     return {
         "name": "11页测试",
         "size": [1000, 600],
-        "resource_folder": "AI生成",
+        "resource_folder": "外部导入/工厂/测试/11页测试_20261217",
         "data": {
             "mode": "live",
             "name": "11页测试查询",

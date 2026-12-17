@@ -28,15 +28,15 @@ class NamingTest(unittest.TestCase):
         f = naming.default_resource_folder(
             {"name": "电压趋势5min", "board": "能源动力", "indicator": "母线电压"},
             today="20261217")
-        self.assertEqual(f, "外部导入/能源动力/母线电压_20261217")
+        self.assertEqual(f, "外部导入/本地/能源动力/母线电压_20261217")
 
     def test_default_folder_fallbacks(self):
         f = naming.default_resource_folder({"name": "某页"}, today="20261217")
-        self.assertEqual(f, "外部导入/未分类/某页_20261217")
+        self.assertEqual(f, "外部导入/本地/未分类/某页_20261217")
         # 中文键也接受
         f2 = naming.default_resource_folder(
             {"name": "x", "指标所属板块": "质量", "指标名称": "一次合格率"}, today="20260101")
-        self.assertEqual(f2, "外部导入/质量/一次合格率_20260101")
+        self.assertEqual(f2, "外部导入/本地/质量/一次合格率_20260101")
 
     def test_unique_folder_suffixes_on_conflict(self):
         rs = "R2-按项目/R2_P010 HE三期可视化开发项目"
@@ -49,10 +49,10 @@ class NamingTest(unittest.TestCase):
 
     def test_resolve_uses_default_when_empty(self):
         with patch.object(naming, "known_paths", return_value=set()), \
-                patch.object(naming, "default_resource_folder", return_value="外部导入/a/b_20261217"):
+                patch.object(naming, "default_resource_folder", return_value="外部导入/本地/a/b_20261217"):
             folder, path = naming.resolve("", "RS", "页", spec={"name": "页"})
-        self.assertEqual(folder, "外部导入/a/b_20261217")
-        self.assertEqual(path, "RS/外部导入/a/b_20261217/页")
+        self.assertEqual(folder, "外部导入/本地/a/b_20261217")
+        self.assertEqual(path, "RS/外部导入/本地/a/b_20261217/页")
 
     def test_record_and_own_paths(self):
         naming.record("RS/a/b", {"name": "b"})
@@ -108,7 +108,7 @@ class Build11NamingTest(unittest.TestCase):
                 try:
                     out = os.path.join(td, "a.jar")
                     res = build11.build11_jar(self._spec(), out)
-                    self.assertIn("/外部导入/能源动力/母线电压_", res["page_path"])
+                    self.assertIn("/外部导入/工厂/能源动力/母线电压_", res["page_path"])
                     self.assertTrue(res["page_path"].endswith("/11页测试"))
                     self.assertEqual(res["resource_folder"].split("/")[0], "外部导入")
                     # 重生成同一 spec：允许复用同一路径
@@ -150,6 +150,51 @@ class Build11NamingTest(unittest.TestCase):
                 model = G.get(node, "model")
                 self.assertEqual(G.val(G.get(model, "dtype")), 13)
                 self.assertEqual(G.val(G.get(G.get(model, "fInput"), "type")), 13)
+
+
+class EnvironmentRuleTest(unittest.TestCase):
+    """固定规则：环境目录 外部导入/<本地|工厂>/<板块>/<指标>_<yyyymmdd>。"""
+
+    def test_default_env_by_profile(self):
+        spec = {"name": "电压", "board": "能源动力", "indicator": "母线电压"}
+        self.assertEqual(
+            naming.default_resource_folder(spec, today="20261217", profile="10"),
+            "外部导入/本地/能源动力/母线电压_20261217")
+        self.assertEqual(
+            naming.default_resource_folder(spec, today="20261217", profile="11"),
+            "外部导入/工厂/能源动力/母线电压_20261217")
+
+    def test_spec_env_explicit_and_conflict(self):
+        self.assertEqual(naming.environment({"env": "factory"}, "11"), "工厂")
+        self.assertEqual(naming.environment({"env": "local"}, "10"), "本地")
+        with self.assertRaises(ValueError):
+            naming.environment({"env": "本地"}, "11")
+        with self.assertRaises(ValueError):
+            naming.normalize_env("火星")
+
+    def test_legacy_folder_gets_env_layer(self):
+        self.assertEqual(naming.env_prefix("外部导入/能源动力/母线电压_20261217", "本地"),
+                         "外部导入/本地/能源动力/母线电压_20261217")
+        self.assertEqual(naming.env_prefix("外部导入/工厂/能源动力/母线电压_20261217", "工厂"),
+                         "外部导入/工厂/能源动力/母线电压_20261217")
+
+    def test_wrong_env_or_foreign_folder_rejected(self):
+        with self.assertRaises(ValueError):
+            naming.env_prefix("外部导入/工厂/能源动力/母线电压_20261217", "本地")
+        with self.assertRaises(ValueError):
+            naming.env_prefix("其他目录/能源动力/母线电压_20261217", "本地")
+
+    def test_resolve_applies_profile(self):
+        with patch.object(naming, "known_paths", return_value=set()):
+            folder, path = naming.resolve(
+                "", "RS", "页",
+                spec={"name": "页", "board": "质量", "indicator": "合格率"}, profile="11")
+        self.assertTrue(folder.startswith("外部导入/工厂/质量/合格率_"), folder)
+        self.assertEqual(path, "RS/" + folder + "/页")
+
+    def test_10_2_page_id_has_local_env_prefix(self):
+        pid = build.page_id_for("电压趋势")
+        self.assertTrue(pid.startswith("本地_电压趋势_"), pid)
 
 
 if __name__ == "__main__":

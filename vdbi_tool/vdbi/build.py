@@ -1807,8 +1807,9 @@ def build_meta(name: str, page_id: str, width: int, height: int, user: str = "ad
     return G.serialize(G.INFO(I_META_INFO, entries))
 
 
-def page_id_for(name: str) -> str:
-    return "%s_%d_%d" % (name, now_ms(), 32)
+def page_id_for(name: str, env: str = "本地") -> str:
+    """10.2 页面 id（也是 bihome 的目录名）：以执行环境开头，本地/工厂分开。"""
+    return "%s_%s_%d_%d" % (env, name, now_ms(), 32)
 
 
 def build_jar(spec, out_path: str, bihome: str = DEFAULT_BIHOME) -> dict:

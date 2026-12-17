@@ -299,9 +299,10 @@ def build11_jar(spec, out, donor_jar=None, bihome=None, folder=None):
             raise ValueError("build11 only supports data.mode='live'")
         page_name = spec["name"]
         pid = spec.get("id") or "%s_%d_32" % (page_name, int(time.time() * 1000))
-        # 默认 外部导入/<板块>/<指标>_<yyyymmdd>，并与仓库内已有资源路径查重（冲突自动 _2/_3）
+        # 固定规则：11.0 工厂环境 → 外部导入/工厂/<板块>/<指标>_<yyyymmdd>；
+        # 并与仓库内已有资源路径查重（冲突自动 _2/_3）。
         resource_folder, page_path = naming.resolve(
-            folder or spec.get("resource_folder"), RS, page_name, spec=spec)
+            folder or spec.get("resource_folder"), RS, page_name, spec=spec, profile="11")
 
         qitems = data.get("queries") or [data]
         if not isinstance(qitems, list) or not qitems:

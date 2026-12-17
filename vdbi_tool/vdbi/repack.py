@@ -440,7 +440,7 @@ def _clone_resource_jar(src: str, out: str, page: str = None, name: str = None,
     source_name = selected["path"].split("/")[-1]
     # default to a distinct name so importing cannot overwrite the source page
     page_name = name or (source_name + "-live")
-    pid = "%s_%d_32" % (page_name, int(time.time() * 1000))
+    pid = "本地_%s_%d_32" % (page_name, int(time.time() * 1000))
     if output_format == "resource":
         # 资源部署: keep the report tree path, only rename the page
         parts = selected["path"].split("/")

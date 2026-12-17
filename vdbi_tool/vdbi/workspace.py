@@ -262,7 +262,7 @@ def init_workspace(page_dir: str, title: str = "", page_name: str = "",
             spec["board"] = board
         if indicator:
             spec["indicator"] = indicator
-        spec.setdefault("resource_folder", naming.default_resource_folder(spec))
+        spec.setdefault("resource_folder", naming.default_resource_folder(spec, profile="11"))
         spec.setdefault("data", {})
         if not from_spec:
             spec["data"]["connection"] = "新动力"

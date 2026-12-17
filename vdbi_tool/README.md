@@ -218,9 +218,12 @@ TableStyle-17920-custom/...       # 8 个
 - **spec 沿用现有格式**：`data.mode="live"`，`data.sql`（或 `data.table` + `data.schema`）、
   `data.columns`、`data.params`、`elements`；`data.connection` 写 `新动力` / `永洪填报`。
 - **资源目录**：`resource_folder` 或 `--folder`，拼在
-  `R2-按项目/R2_P010 HE三期可视化开发项目/` 下。**不填时默认 `外部导入/<板块>/<指标名称>_<yyyymmdd>`**
+  `R2-按项目/R2_P010 HE三期可视化开发项目/` 下。**不填时默认 `外部导入/<本地|工厂>/<板块>/<指标名称>_<yyyymmdd>`**
   （板块取 spec 的 `board`，指标取 `indicator`，缺省 `未分类`/页面名）；生成前查已有 jar/manifest 路径 +
   `vdbi_tool/.generated_paths.json` ledger，撞名自动加 `_2`/`_3`（同一 spec 重生成同路径允许）。
+- **执行环境目录（固定规则）**：`<环境>` 只能是 `本地`（10.2 本地 vividimeDesktop / 本地服务，页面 id 也以 `本地_` 开头）
+  或 `工厂`（11.0 长安工厂平台）。`build`→本地、`build11`→工厂，`rebuild` 自动判；spec 可显式写 `"env":"本地"|"工厂"`（与 profile 冲突报错）。
+  显式 `resource_folder` 缺少环境层会自动补；写成另一个环境或不在 `外部导入/` 下会抛 `ValueError`。
 - **日期控件**：用 `kind:"dateparam"`（= `textparam` + `elem_dtype:13`）或 `textparam` 且 `col` 绑定 date 列
   （生成器会自动推断 `elem_dtype:13`）；`finput:0` 是纯文本框，与日期选择器互斥，同时写会报错。
 - **一步重建**：`python3 -m vdbi.cli rebuild <spec.json>`（自动识别 10.2/11.0，build → verify 并打印耗时）。
@@ -509,4 +512,3 @@ python3 -m vdbi.cli learn   # 一条命令重采：fields.json + 页面目录 + 
 从 [AGENTS.md](../AGENTS.md) 选择[报表生成](../.claude/skills/vividime-report/SKILL.md)或[逆向取证](../.claude/skills/vividime-learn/SKILL.md)入口。配置见[功能索引](../kb/README.md)，产物与验证见[项目文档](../docs/README.md)。
 
 现有示例的分类索引：`../examples/README.md`（明细表 / 图表 / 筛选 / 参数 / 页签，含 ✅ 状态与截图）。
-
